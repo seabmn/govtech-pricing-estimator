@@ -1,0 +1,47 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Pricing.Infrastructure;
+
+[Index(nameof(CreatedAt))]
+public class Estimate
+{
+    public Guid Id { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    [Precision(18, 2)]
+    public decimal Subtotal { get; set; }
+
+    [Precision(18, 2)]
+    public decimal DiscountPercent { get; set; }
+
+    [Precision(18, 2)]
+    public decimal DiscountAmount { get; set; }
+
+    [Precision(18, 2)]
+    public decimal DiscountedSubtotal { get; set; }
+
+    [Precision(18, 2)]
+    public decimal ContingencyPercent { get; set; }
+
+    [Precision(18, 2)]
+    public decimal ContingencyAmount { get; set; }
+
+    [Precision(18, 2)]
+    public decimal NetTotal { get; set; }
+
+    [Precision(18, 2)]
+    public decimal VatPercent { get; set; }
+
+    [Precision(18, 2)]
+    public decimal VatAmount { get; set; }
+
+    [Precision(18, 2)]
+    public decimal GrossTotal { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public ICollection<EstimateAllocation> Allocations { get; set; } = new List<EstimateAllocation>();
+}

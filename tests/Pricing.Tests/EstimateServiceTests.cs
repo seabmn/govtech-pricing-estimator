@@ -1,0 +1,124 @@
+using Microsoft.EntityFrameworkCore;
+using Pricing.Api;
+using Pricing.Application;
+using Pricing.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
+using System.Net.Http.Json;
+
+namespace Pricing.Tests;
+
+public class EstimateServiceTests
+{
+    private EstimatorDbContext GetInMemoryDbContext()
+    {
+        var options = new DbContextOptionsBuilder<EstimatorDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+        return new EstimatorDbContext(options);
+    }
+
+    [Fact]
+    public async Task CreateAndGetEstimate_Success()
+    {
+        using var dbContext = GetInMemoryDbContext();
+        var repo = new SqlEstimateRepository(dbContext);
+        var service = new EstimateService(repo);
+
+        var dto = new CreateEstimateDto
+        {
+            Title = "GovTech Portal",
+            DiscountPercent = 10m,
+            Allocations = new List<WorkstreamAllocationDto>
+            {
+                new() { Workstream = "Discovery", Role = "Senior Dev", Days = 10m }
+            }
+        };
+
+        var created = await service.CreateEstimateAsync(dto);
+        Assert.NotNull(created);
+        Assert.Equal("GovTech Portal", created.Title);
+        Assert.Equal(6500.00m, created.Subtotal);
+        Assert.Equal(650.00m, created.DiscountAmount);
+
+        var fetched = await service.GetEstimateByIdAsync(created.Id);
+        Assert.NotNull(fetched);
+        Assert.Equal(created.Id, fetched.Id);
+        Assert.Single(fetched.Allocations);
+    }
+
+    [Fact]
+    public async Task UpdateEstimate_Success()
+    {
+        using var dbContext = GetInMemoryDbContext();
+        var repo = new SqlEstimateRepository(dbContext);
+        var service = new EstimateService(repo);
+
+        var created = await service.CreateEstimateAsync(new CreateEstimateDto
+        {
+            Title = "V1",
+            Allocations = new List<WorkstreamAllocationDto>
+            {
+                new() { Workstream = "Core", Role = "Junior Dev", Days = 5m }
+            }
+        });
+
+        var updatedDto = new UpdateEstimateDto
+        {
+            Title = "V2",
+            DiscountPercent = 5m,
+            Allocations = new List<WorkstreamAllocationDto>
+            {
+                new() { Workstream = "Core", Role = "Junior Dev", Days = 10m }
+            }
+        };
+
+        var updated = await service.UpdateEstimateAsync(created.Id, updatedDto);
+        Assert.NotNull(updated);
+        Assert.Equal("V2", updated.Title);
+        Assert.Equal(4500.00m, updated.Subtotal);
+        Assert.Equal(225.00m, updated.DiscountAmount);
+    }
+
+    [Fact]
+    public async Task DeleteEstimate_Success()
+    {
+        using var dbContext = GetInMemoryDbContext();
+        var repo = new SqlEstimateRepository(dbContext);
+        var service = new EstimateService(repo);
+
+        var created = await service.CreateEstimateAsync(new CreateEstimateDto
+        {
+            Title = "ToDelete",
+            Allocations = new List<WorkstreamAllocationDto>()
+        });
+
+        var deleted = await service.DeleteEstimateAsync(created.Id);
+        Assert.True(deleted);
+
+        var fetched = await service.GetEstimateByIdAsync(created.Id);
+        Assert.Null(fetched);
+    }
+}
+
+public class EstimatesApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly WebApplicationFactory<Program> _factory;
+
+    public EstimatesApiIntegrationTests(WebApplicationFactory<Program> factory)
+    {
+        _factory = factory;
+    }
+
+    [Fact]
+    public async Task GetRoles_ReturnsRoleRates()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/api/roles");
+        response.EnsureSuccessStatusCode();
+
+        var rates = await response.Content.ReadFromJsonAsync<Dictionary<string, decimal>>();
+        Assert.NotNull(rates);
+        Assert.True(rates.ContainsKey("Senior Dev"));
+        Assert.Equal(650m, rates["Senior Dev"]);
+    }
+}

@@ -1,0 +1,159 @@
+using Microsoft.EntityFrameworkCore;
+using Pricing.Application;
+
+namespace Pricing.Infrastructure;
+
+public class SqlEstimateRepository : IEstimateRepository
+{
+    private readonly EstimatorDbContext _context;
+
+    public SqlEstimateRepository(EstimatorDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IEnumerable<EstimateDataModel>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        var estimates = await _context.Estimates
+            .Include(e => e.Allocations)
+            .OrderByDescending(e => e.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return estimates.Select(MapToModel);
+    }
+
+    public async Task<EstimateDataModel?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var estimate = await _context.Estimates
+            .AsNoTracking()
+            .Include(e => e.Allocations)
+            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+
+        return estimate == null ? null : MapToModel(estimate);
+    }
+
+    public async Task<Guid> CreateAsync(EstimateDataModel estimate, CancellationToken cancellationToken = default)
+    {
+        var entity = new Estimate
+        {
+            Id = estimate.Id == Guid.Empty ? Guid.NewGuid() : estimate.Id,
+            Title = estimate.Title,
+            Subtotal = estimate.Subtotal,
+            DiscountPercent = estimate.DiscountPercent,
+            DiscountAmount = estimate.DiscountAmount,
+            DiscountedSubtotal = estimate.DiscountedSubtotal,
+            ContingencyPercent = estimate.ContingencyPercent,
+            ContingencyAmount = estimate.ContingencyAmount,
+            NetTotal = estimate.NetTotal,
+            VatPercent = estimate.VatPercent,
+            VatAmount = estimate.VatAmount,
+            GrossTotal = estimate.GrossTotal,
+            CreatedAt = estimate.CreatedAt == default ? DateTime.UtcNow : estimate.CreatedAt,
+            UpdatedAt = estimate.UpdatedAt,
+            Allocations = estimate.Allocations.Select(a => new EstimateAllocation
+            {
+                Id = a.Id == Guid.Empty ? Guid.NewGuid() : a.Id,
+                Workstream = a.Workstream,
+                Role = a.Role,
+                Days = a.Days,
+                DayRate = a.DayRate,
+                TotalCost = a.TotalCost
+            }).ToList()
+        };
+
+        _context.Estimates.Add(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+        estimate.Id = entity.Id;
+        return entity.Id;
+    }
+
+    public async Task UpdateAsync(EstimateDataModel estimate, CancellationToken cancellationToken = default)
+    {
+        var existing = await _context.Estimates
+            .Include(e => e.Allocations)
+            .FirstOrDefaultAsync(e => e.Id == estimate.Id, cancellationToken);
+
+        if (existing == null)
+        {
+            throw new KeyNotFoundException($"Estimate with ID {estimate.Id} was not found.");
+        }
+
+        _context.EstimateAllocations.RemoveRange(existing.Allocations);
+        _context.Estimates.Remove(existing);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        var entity = new Estimate
+        {
+            Id = estimate.Id,
+            Title = estimate.Title,
+            Subtotal = estimate.Subtotal,
+            DiscountPercent = estimate.DiscountPercent,
+            DiscountAmount = estimate.DiscountAmount,
+            DiscountedSubtotal = estimate.DiscountedSubtotal,
+            ContingencyPercent = estimate.ContingencyPercent,
+            ContingencyAmount = estimate.ContingencyAmount,
+            NetTotal = estimate.NetTotal,
+            VatPercent = estimate.VatPercent,
+            VatAmount = estimate.VatAmount,
+            GrossTotal = estimate.GrossTotal,
+            CreatedAt = estimate.CreatedAt == default ? DateTime.UtcNow : estimate.CreatedAt,
+            UpdatedAt = estimate.UpdatedAt ?? DateTime.UtcNow,
+            Allocations = estimate.Allocations.Select(a => new EstimateAllocation
+            {
+                Id = a.Id == Guid.Empty ? Guid.NewGuid() : a.Id,
+                EstimateId = estimate.Id,
+                Workstream = a.Workstream,
+                Role = a.Role,
+                Days = a.Days,
+                DayRate = a.DayRate,
+                TotalCost = a.TotalCost
+            }).ToList()
+        };
+
+        _context.Estimates.Add(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var entity = await _context.Estimates.FindAsync(new object[] { id }, cancellationToken);
+        if (entity == null)
+        {
+            return false;
+        }
+
+        _context.Estimates.Remove(entity);
+        await _context.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private static EstimateDataModel MapToModel(Estimate entity)
+    {
+        return new EstimateDataModel
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Subtotal = entity.Subtotal,
+            DiscountPercent = entity.DiscountPercent,
+            DiscountAmount = entity.DiscountAmount,
+            DiscountedSubtotal = entity.DiscountedSubtotal,
+            ContingencyPercent = entity.ContingencyPercent,
+            ContingencyAmount = entity.ContingencyAmount,
+            NetTotal = entity.NetTotal,
+            VatPercent = entity.VatPercent,
+            VatAmount = entity.VatAmount,
+            GrossTotal = entity.GrossTotal,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+            Allocations = entity.Allocations.Select(a => new EstimateAllocationDataModel
+            {
+                Id = a.Id,
+                Workstream = a.Workstream,
+                Role = a.Role,
+                Days = a.Days,
+                DayRate = a.DayRate,
+                TotalCost = a.TotalCost
+            }).ToList()
+        };
+    }
+}

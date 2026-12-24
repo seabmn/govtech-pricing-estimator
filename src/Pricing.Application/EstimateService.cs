@@ -1,0 +1,203 @@
+using Pricing.Domain;
+
+namespace Pricing.Application;
+
+public class EstimateService : IEstimateService
+{
+    private readonly IEstimateRepository _repository;
+
+    public EstimateService(IEstimateRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task<IEnumerable<EstimateDto>> ListEstimatesAsync(CancellationToken cancellationToken = default)
+    {
+        var models = await _repository.GetAllAsync(cancellationToken);
+        return models.Select(MapToDto);
+    }
+
+    public async Task<EstimateDto?> GetEstimateByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var model = await _repository.GetByIdAsync(id, cancellationToken);
+        return model == null ? null : MapToDto(model);
+    }
+
+    public async Task<EstimateDto> CreateEstimateAsync(CreateEstimateDto dto, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        var domainAllocations = dto.Allocations.Select(a => 
+            new WorkstreamAllocation(
+                a.Workstream,
+                a.Role,
+                a.Days,
+                a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 0m)
+            )).ToList();
+
+        var breakdown = PricingCalculator.Calculate(
+            domainAllocations,
+            dto.DiscountPercent,
+            dto.ContingencyPercent,
+            dto.VatPercent);
+
+        var model = new EstimateDataModel
+        {
+            Id = Guid.NewGuid(),
+            Title = dto.Title,
+            Subtotal = breakdown.Subtotal,
+            DiscountPercent = breakdown.DiscountPercent,
+            DiscountAmount = breakdown.DiscountAmount,
+            DiscountedSubtotal = breakdown.DiscountedSubtotal,
+            ContingencyPercent = breakdown.ContingencyPercent,
+            ContingencyAmount = breakdown.ContingencyAmount,
+            NetTotal = breakdown.NetTotal,
+            VatPercent = breakdown.VatPercent,
+            VatAmount = breakdown.VatAmount,
+            GrossTotal = breakdown.GrossTotal,
+            CreatedAt = DateTime.UtcNow,
+            Allocations = breakdown.Allocations.Select(a => new EstimateAllocationDataModel
+            {
+                Id = Guid.NewGuid(),
+                Workstream = a.Workstream,
+                Role = a.Role,
+                Days = a.Days,
+                DayRate = a.DayRate,
+                TotalCost = a.TotalCost
+            }).ToList()
+        };
+
+        await _repository.CreateAsync(model, cancellationToken);
+        return MapToDto(model);
+    }
+
+    public async Task<EstimateDto?> UpdateEstimateAsync(Guid id, UpdateEstimateDto dto, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        var existing = await _repository.GetByIdAsync(id, cancellationToken);
+        if (existing == null)
+        {
+            return null;
+        }
+
+        var domainAllocations = dto.Allocations.Select(a =>
+            new WorkstreamAllocation(
+                a.Workstream,
+                a.Role,
+                a.Days,
+                a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 0m)
+            )).ToList();
+
+        var breakdown = PricingCalculator.Calculate(
+            domainAllocations,
+            dto.DiscountPercent,
+            dto.ContingencyPercent,
+            dto.VatPercent);
+
+        existing.Title = dto.Title;
+        existing.Subtotal = breakdown.Subtotal;
+        existing.DiscountPercent = breakdown.DiscountPercent;
+        existing.DiscountAmount = breakdown.DiscountAmount;
+        existing.DiscountedSubtotal = breakdown.DiscountedSubtotal;
+        existing.ContingencyPercent = breakdown.ContingencyPercent;
+        existing.ContingencyAmount = breakdown.ContingencyAmount;
+        existing.NetTotal = breakdown.NetTotal;
+        existing.VatPercent = breakdown.VatPercent;
+        existing.VatAmount = breakdown.VatAmount;
+        existing.GrossTotal = breakdown.GrossTotal;
+        existing.UpdatedAt = DateTime.UtcNow;
+        existing.Allocations = breakdown.Allocations.Select(a => new EstimateAllocationDataModel
+        {
+            Id = Guid.NewGuid(),
+            Workstream = a.Workstream,
+            Role = a.Role,
+            Days = a.Days,
+            DayRate = a.DayRate,
+            TotalCost = a.TotalCost
+        }).ToList();
+
+        await _repository.UpdateAsync(existing, cancellationToken);
+        return MapToDto(existing);
+    }
+
+    public async Task<EstimateDto?> UpdateAllocationsAsync(Guid id, UpdateAllocationsDto dto, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        var existing = await _repository.GetByIdAsync(id, cancellationToken);
+        if (existing == null)
+        {
+            return null;
+        }
+
+        var domainAllocations = dto.Allocations.Select(a =>
+            new WorkstreamAllocation(
+                a.Workstream,
+                a.Role,
+                a.Days,
+                a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 0m)
+            )).ToList();
+
+        var breakdown = PricingCalculator.Calculate(
+            domainAllocations,
+            existing.DiscountPercent,
+            existing.ContingencyPercent,
+            existing.VatPercent);
+
+        existing.Subtotal = breakdown.Subtotal;
+        existing.DiscountAmount = breakdown.DiscountAmount;
+        existing.DiscountedSubtotal = breakdown.DiscountedSubtotal;
+        existing.ContingencyAmount = breakdown.ContingencyAmount;
+        existing.NetTotal = breakdown.NetTotal;
+        existing.VatAmount = breakdown.VatAmount;
+        existing.GrossTotal = breakdown.GrossTotal;
+        existing.UpdatedAt = DateTime.UtcNow;
+        existing.Allocations = breakdown.Allocations.Select(a => new EstimateAllocationDataModel
+        {
+            Id = Guid.NewGuid(),
+            Workstream = a.Workstream,
+            Role = a.Role,
+            Days = a.Days,
+            DayRate = a.DayRate,
+            TotalCost = a.TotalCost
+        }).ToList();
+
+        await _repository.UpdateAsync(existing, cancellationToken);
+        return MapToDto(existing);
+    }
+
+    public async Task<bool> DeleteEstimateAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _repository.DeleteAsync(id, cancellationToken);
+    }
+
+    private static EstimateDto MapToDto(EstimateDataModel model)
+    {
+        return new EstimateDto
+        {
+            Id = model.Id,
+            Title = model.Title,
+            Subtotal = model.Subtotal,
+            DiscountPercent = model.DiscountPercent,
+            DiscountAmount = model.DiscountAmount,
+            DiscountedSubtotal = model.DiscountedSubtotal,
+            ContingencyPercent = model.ContingencyPercent,
+            ContingencyAmount = model.ContingencyAmount,
+            NetTotal = model.NetTotal,
+            VatPercent = model.VatPercent,
+            VatAmount = model.VatAmount,
+            GrossTotal = model.GrossTotal,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
+            Allocations = model.Allocations.Select(a => new WorkstreamAllocationDto
+            {
+                Workstream = a.Workstream,
+                Role = a.Role,
+                Days = a.Days,
+                DayRate = a.DayRate,
+                TotalCost = a.TotalCost
+            }).ToList()
+        };
+    }
+}

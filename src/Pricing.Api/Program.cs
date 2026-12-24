@@ -1,10 +1,31 @@
+using Microsoft.EntityFrameworkCore;
+using Pricing.Application;
+using Pricing.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Database & EF Core
+builder.Services.AddDbContext<EstimatorDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection") ?? EstimatorDbContext.DefaultConnectionString));
+
+// Application & Infrastructure Services
+builder.Services.AddScoped<IEstimateRepository, SqlEstimateRepository>();
+builder.Services.AddScoped<IEstimateService, EstimateService>();
+
+// CORS configuration for http://localhost:4200
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 var app = builder.Build();
 
@@ -15,6 +36,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("CorsPolicy");
 
 app.UseAuthorization();
 

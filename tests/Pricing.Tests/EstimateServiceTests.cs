@@ -38,7 +38,7 @@ public class EstimateServiceTests
         Assert.NotNull(created);
         Assert.Equal("GovTech Portal", created.Title);
         Assert.Equal(6500.00m, created.Subtotal);
-        Assert.Equal(650.00m, created.DiscountAmount);
+        Assert.Equal(747.50m, created.DiscountAmount);
 
         var fetched = await service.GetEstimateByIdAsync(created.Id);
         Assert.NotNull(fetched);
@@ -76,7 +76,7 @@ public class EstimateServiceTests
         Assert.NotNull(updated);
         Assert.Equal("V2", updated.Title);
         Assert.Equal(4500.00m, updated.Subtotal);
-        Assert.Equal(225.00m, updated.DiscountAmount);
+        Assert.Equal(258.75m, updated.DiscountAmount);
     }
 
     [Fact]

@@ -6,11 +6,11 @@ namespace Pricing.Tests;
 public class UnitTest1
 {
     [Theory]
-    [InlineData(12000.00, 10.00, 1200.00, 10800.00, 15.00, 1620.00, 12420.00, 20.00, 2484.00, 14904.00)]
-    [InlineData(8500.00, 15.00, 1275.00, 7225.00, 15.00, 1083.75, 8308.75, 20.00, 1661.75, 9970.50)]
-    [InlineData(25000.00, 5.00, 1250.00, 23750.00, 15.00, 3562.50, 27312.50, 20.00, 5462.50, 32775.00)]
-    [InlineData(42000.00, 20.00, 8400.00, 33600.00, 15.00, 5040.00, 38640.00, 20.00, 7728.00, 46368.00)]
-    [InlineData(15000.00, 7.50, 1125.00, 13875.00, 15.00, 2081.25, 15956.25, 20.00, 3191.25, 19147.50)]
+    [InlineData(12000.00, 10.00, 1380.00, 12420.00, 15.00, 1800.00, 12420.00, 20.00, 2484.00, 14904.00)]
+    [InlineData(8500.00, 15.00, 1466.25, 8308.75, 15.00, 1275.00, 8308.75, 20.00, 1661.75, 9970.50)]
+    [InlineData(25000.00, 5.00, 1437.50, 27312.50, 15.00, 3750.00, 27312.50, 20.00, 5462.50, 32775.00)]
+    [InlineData(42000.00, 20.00, 9660.00, 38640.00, 15.00, 6300.00, 38640.00, 20.00, 7728.00, 46368.00)]
+    [InlineData(15000.00, 7.50, 1293.75, 15956.25, 15.00, 2250.00, 15956.25, 20.00, 3191.25, 19147.50)]
     public void Calculate_GoldenTestCases_AssertAllProperties(
         decimal subtotal,
         decimal discountPercent,
@@ -51,11 +51,10 @@ public class UnitTest1
 
         Assert.Equal(8750.00m, breakdown.Subtotal);
         Assert.Equal(10.00m, breakdown.DiscountPercent);
-        Assert.Equal(875.00m, breakdown.DiscountAmount);
-        Assert.Equal(7875.00m, breakdown.DiscountedSubtotal);
+        Assert.Equal(1006.25m, breakdown.DiscountAmount);
+        Assert.Equal(9056.25m, breakdown.DiscountedSubtotal);
         Assert.Equal(2, breakdown.Allocations.Count);
         Assert.Equal("Discovery", breakdown.Allocations[0].Workstream);
         Assert.Equal(6500.00m, breakdown.Allocations[0].TotalCost);
     }
 }
-

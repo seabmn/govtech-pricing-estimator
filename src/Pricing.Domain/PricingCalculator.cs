@@ -23,10 +23,11 @@ public static class PricingCalculator
         decimal vatPercent = DefaultVatPercent)
     {
         var roundedSubtotal = Round(subtotal);
-        var discountAmount = Round(roundedSubtotal * (discountPercent / 100m));
-        var discountedSubtotal = roundedSubtotal - discountAmount;
-        var contingencyAmount = Round(discountedSubtotal * (contingencyPercent / 100m));
-        var netTotal = discountedSubtotal + contingencyAmount;
+        var contingencyAmount = Round(roundedSubtotal * (contingencyPercent / 100m));
+        var subtotalWithContingency = roundedSubtotal + contingencyAmount;
+        var discountAmount = Round(subtotalWithContingency * (discountPercent / 100m));
+        var discountedSubtotal = subtotalWithContingency - discountAmount;
+        var netTotal = discountedSubtotal;
         var vatAmount = Round(netTotal * (vatPercent / 100m));
         var grossTotal = netTotal + vatAmount;
 

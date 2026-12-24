@@ -10,7 +10,7 @@
         "projectUniqueName": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Api\\Pricing.Api.csproj",
         "projectName": "Pricing.Api",
         "projectPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Api\\Pricing.Api.csproj",
-        "packagesPath": "E:\\dev\\cache\\nuget",
+        "packagesPath": "C:\\Users\\seabm\\.nuget\\packages\\",
         "outputPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Api\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
@@ -517,7 +517,7 @@
         "projectUniqueName": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Application\\Pricing.Application.csproj",
         "projectName": "Pricing.Application",
         "projectPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Application\\Pricing.Application.csproj",
-        "packagesPath": "E:\\dev\\cache\\nuget",
+        "packagesPath": "C:\\Users\\seabm\\.nuget\\packages\\",
         "outputPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Application\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
@@ -862,7 +862,7 @@
         "projectUniqueName": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Domain\\Pricing.Domain.csproj",
         "projectName": "Pricing.Domain",
         "projectPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Domain\\Pricing.Domain.csproj",
-        "packagesPath": "E:\\dev\\cache\\nuget",
+        "packagesPath": "C:\\Users\\seabm\\.nuget\\packages\\",
         "outputPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
@@ -1203,7 +1203,7 @@
         "projectUniqueName": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Infrastructure\\Pricing.Infrastructure.csproj",
         "projectName": "Pricing.Infrastructure",
         "projectPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Infrastructure\\Pricing.Infrastructure.csproj",
-        "packagesPath": "E:\\dev\\cache\\nuget",
+        "packagesPath": "C:\\Users\\seabm\\.nuget\\packages\\",
         "outputPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [

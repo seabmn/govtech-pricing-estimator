@@ -3716,7 +3716,7 @@
     ]
   },
   "packageFolders": {
-    "E:\\dev\\cache\\nuget": {},
+    "C:\\Users\\seabm\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
@@ -3725,7 +3725,7 @@
       "projectUniqueName": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Infrastructure\\Pricing.Infrastructure.csproj",
       "projectName": "Pricing.Infrastructure",
       "projectPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Infrastructure\\Pricing.Infrastructure.csproj",
-      "packagesPath": "E:\\dev\\cache\\nuget",
+      "packagesPath": "C:\\Users\\seabm\\.nuget\\packages\\",
       "outputPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Infrastructure\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [

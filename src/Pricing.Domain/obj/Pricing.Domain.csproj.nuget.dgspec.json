@@ -10,7 +10,7 @@
         "projectUniqueName": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Domain\\Pricing.Domain.csproj",
         "projectName": "Pricing.Domain",
         "projectPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Domain\\Pricing.Domain.csproj",
-        "packagesPath": "E:\\dev\\cache\\nuget",
+        "packagesPath": "C:\\Users\\seabm\\.nuget\\packages\\",
         "outputPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [

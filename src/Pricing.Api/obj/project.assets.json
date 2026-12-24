@@ -3229,7 +3229,7 @@
     ]
   },
   "packageFolders": {
-    "E:\\dev\\cache\\nuget": {},
+    "C:\\Users\\seabm\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
@@ -3238,7 +3238,7 @@
       "projectUniqueName": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Api\\Pricing.Api.csproj",
       "projectName": "Pricing.Api",
       "projectPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Api\\Pricing.Api.csproj",
-      "packagesPath": "E:\\dev\\cache\\nuget",
+      "packagesPath": "C:\\Users\\seabm\\.nuget\\packages\\",
       "outputPath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Api\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [

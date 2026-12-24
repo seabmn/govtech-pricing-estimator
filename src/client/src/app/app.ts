@@ -141,6 +141,13 @@ export class App implements OnInit {
     this.allocations.update(list => list.filter(a => a.id !== id));
   }
 
+  updateDays(id: string, days: any) {
+    const num = Number(days);
+    this.allocations.update(list =>
+      list.map(a => a.id === id ? { ...a, days: isNaN(num) ? 0 : num } : a)
+    );
+  }
+
   getAllocationsForWorkstream(workstream: string) {
     return this.allocations().filter(a => a.workstream === workstream);
   }

@@ -116,7 +116,8 @@
                           type="number" 
                           min="0" 
                           step="1"
-                          [(ngModel)]="alloc.days" 
+                          [ngModel]="alloc.days" 
+                          (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
                           aria-label="Days"
                         />
@@ -167,7 +168,8 @@
                           type="number" 
                           min="0" 
                           step="1"
-                          [(ngModel)]="alloc.days" 
+                          [ngModel]="alloc.days" 
+                          (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
                           aria-label="Days"
                         />
@@ -218,7 +220,8 @@
                           type="number" 
                           min="0" 
                           step="1"
-                          [(ngModel)]="alloc.days" 
+                          [ngModel]="alloc.days" 
+                          (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
                           aria-label="Days"
                         />
@@ -269,7 +272,8 @@
                           type="number" 
                           min="0" 
                           step="1"
-                          [(ngModel)]="alloc.days" 
+                          [ngModel]="alloc.days" 
+                          (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
                           aria-label="Days"
                         />

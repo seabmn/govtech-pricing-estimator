@@ -1,6 +1,6 @@
 ﻿---
 description: Read-only security, architecture, and spec-compliance code reviewer
-mode: subagent
+mode: all
 tools:
   write: false
   edit: false

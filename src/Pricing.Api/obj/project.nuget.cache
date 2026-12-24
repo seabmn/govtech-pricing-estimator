@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "O6f5rvC5hX4=",
+  "success": true,
+  "projectFilePath": "E:\\dev\\govtech-pricing-estimator\\src\\Pricing.Api\\Pricing.Api.csproj",
+  "expectedPackageFiles": [
+    "E:\\dev\\cache\\nuget\\microsoft.aspnetcore.openapi\\10.0.13\\microsoft.aspnetcore.openapi.10.0.13.nupkg.sha512",
+    "E:\\dev\\cache\\nuget\\microsoft.openapi\\2.12.2\\microsoft.openapi.2.12.2.nupkg.sha512"
+  ],
+  "logs": []
+}

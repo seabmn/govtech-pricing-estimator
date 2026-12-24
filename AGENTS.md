@@ -10,5 +10,5 @@
 
 ## Mandatory Verification Gates
 Before declaring any task complete, run:
-1. `dotnet build GovTechEstimator.sln --warnaserror`
+1. `dotnet build GovTechEstimator.slnx --warnaserror`
 2. `dotnet test tests/Pricing.Tests/Pricing.Tests.csproj`

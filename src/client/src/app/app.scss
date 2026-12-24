@@ -1,0 +1,486 @@
+$primary-color: #2563eb;
+$primary-hover: #1d4ed8;
+$bg-color: #f8fafc;
+$card-bg: #ffffff;
+$border-color: #e2e8f0;
+$text-main: #1e293b;
+$text-muted: #64748b;
+$danger-color: #ef4444;
+
+* {
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background-color: $bg-color;
+  color: $text-main;
+  height: 100vh;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-header {
+  background: $card-bg;
+  border-bottom: 1px solid $border-color;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+
+  h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    color: $text-main;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+
+    .title-input {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid $border-color;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 240px;
+      &:focus {
+        outline: none;
+        border-color: $primary-color;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+      }
+    }
+  }
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.2s, border-color 0.2s;
+
+  &.btn-primary {
+    background-color: $primary-color;
+    color: white;
+    &:hover {
+      background-color: $primary-hover;
+    }
+  }
+
+  &.btn-secondary {
+    background-color: white;
+    color: $text-main;
+    border-color: $border-color;
+    &:hover {
+      background-color: $bg-color;
+    }
+  }
+
+  &.btn-block {
+    width: 100%;
+  }
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.left-panel {
+  width: 280px;
+  background: $card-bg;
+  border-right: 1px solid $border-color;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+
+  .panel-section {
+    padding: 1.25rem;
+    border-bottom: 1px solid $border-color;
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .panel-hint {
+      font-size: 0.8rem;
+      color: $text-muted;
+      margin: 0 0 1rem 0;
+    }
+  }
+
+  .role-palette-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .role-card {
+    background: $bg-color;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: grab;
+    transition: transform 0.1s, box-shadow 0.1s;
+
+    &:hover {
+      border-color: $primary-color;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    .role-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+
+      .role-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .role-rate {
+        font-size: 0.8rem;
+        color: $text-muted;
+      }
+    }
+
+    .drag-handle {
+      color: $text-muted;
+      font-size: 0.9rem;
+      letter-spacing: -2px;
+    }
+  }
+
+  .saved-section {
+    flex: 1;
+    background: #fafafa;
+
+    .empty-text {
+      font-size: 0.85rem;
+      color: $text-muted;
+      font-style: italic;
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .saved-item {
+      background: white;
+      border: 1px solid $border-color;
+      border-radius: 6px;
+      padding: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+
+      &:hover {
+        border-color: $primary-color;
+      }
+
+      .saved-details {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        .saved-title {
+          font-weight: 500;
+          font-size: 0.85rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .saved-total {
+          font-size: 0.8rem;
+          color: $primary-color;
+          font-weight: 600;
+        }
+      }
+
+      .btn-icon-danger {
+        background: none;
+        border: none;
+        color: $text-muted;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 0 0.25rem;
+        &:hover {
+          color: $danger-color;
+        }
+      }
+    }
+  }
+}
+
+.center-board {
+  flex: 1;
+  background: $bg-color;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+
+  .board-header {
+    margin-bottom: 1.25rem;
+    h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .board-hint {
+      font-size: 0.85rem;
+      color: $text-muted;
+      margin: 0.2rem 0 0 0;
+    }
+  }
+
+  .workstreams-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    flex: 1;
+    align-items: start;
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .workstream-column {
+    background: $card-bg;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    min-height: 400px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+
+    .workstream-header {
+      padding: 1rem;
+      border-bottom: 1px solid $border-color;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .badge {
+        font-size: 0.75rem;
+        background: $bg-color;
+        color: $text-muted;
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        border: 1px solid $border-color;
+      }
+    }
+
+    .workstream-content {
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+
+      .drop-placeholder {
+        border: 2px dashed $border-color;
+        border-radius: 6px;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $text-muted;
+        font-size: 0.85rem;
+        min-height: 120px;
+        background: #fafafa;
+      }
+
+      .allocations-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .allocation-row {
+        background: $bg-color;
+        border: 1px solid $border-color;
+        border-radius: 6px;
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        .alloc-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          .alloc-role {
+            font-weight: 600;
+            font-size: 0.85rem;
+          }
+
+          .btn-delete {
+            background: none;
+            border: none;
+            color: $text-muted;
+            font-size: 1rem;
+            cursor: pointer;
+            &:hover {
+              color: $danger-color;
+            }
+          }
+        }
+
+        .alloc-details {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 0.8rem;
+          color: $text-muted;
+
+          .days-input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+
+            .days-input {
+              width: 55px;
+              padding: 0.2rem 0.4rem;
+              border: 1px solid $border-color;
+              border-radius: 4px;
+              font-size: 0.8rem;
+              text-align: center;
+            }
+          }
+
+          .alloc-cost {
+            font-weight: 600;
+            color: $text-main;
+          }
+        }
+      }
+    }
+  }
+}
+
+.right-panel {
+  width: 320px;
+  background: $card-bg;
+  border-left: 1px solid $border-color;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+
+  .panel-section {
+    padding: 1.25rem;
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 1rem 0;
+    }
+  }
+
+  .settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid $border-color;
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: $text-muted;
+
+      .setting-input {
+        width: 80px;
+        padding: 0.3rem 0.5rem;
+        border: 1px solid $border-color;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        text-align: right;
+        &:focus {
+          outline: none;
+          border-color: $primary-color;
+        }
+      }
+    }
+  }
+
+  .summary-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      color: $text-muted;
+
+      .val {
+        font-weight: 500;
+        color: $text-main;
+      }
+
+      &.discount-row {
+        color: #16a34a;
+        .val {
+          color: #16a34a;
+        }
+      }
+
+      &.gross-row {
+        border-top: 2px solid $border-color;
+        padding-top: 0.75rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: $text-main;
+
+        .val {
+          color: $primary-color;
+        }
+      }
+    }
+  }
+
+  .summary-actions {
+    margin-top: auto;
+  }
+}

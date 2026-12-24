@@ -1,12 +1,233 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
+  standalone: true,
+  imports: [CommonModule, FormsModule, DragDropModule],
   templateUrl: './app.html',
+  styleUrl: './app.scss'
 })
-export class App {
-  protected readonly title = signal('client');
+export class App implements OnInit {
+  private http = inject(HttpClient);
+
+  readonly rolePalette = [
+    { name: 'Junior Dev', rate: 450 },
+    { name: 'Senior Dev', rate: 650 },
+    { name: 'Principal Architect', rate: 850 },
+    { name: 'Delivery Lead', rate: 750 }
+  ];
+
+  readonly workstreams = ['Discovery', 'Alpha', 'Beta', 'Live'];
+
+  readonly roles = signal<Record<string, number>>({
+    'Junior Dev': 450,
+    'Senior Dev': 650,
+    'Principal Architect': 850,
+    'Delivery Lead': 750
+  });
+
+  readonly estimateTitle = signal<string>('GovTech Project Estimate');
+  readonly discountPercent = signal<number>(0);
+  readonly contingencyPercent = signal<number>(15);
+  readonly vatPercent = signal<number>(20);
+
+  readonly allocations = signal<Array<{
+    id: string;
+    workstream: string;
+    role: string;
+    days: number;
+    dayRate: number;
+  }>>([]);
+
+  readonly savedEstimates = signal<any[]>([]);
+  readonly currentEstimateId = signal<string | null>(null);
+
+  // Computed summary
+  readonly subtotal = computed(() => {
+    return this.allocations().reduce((sum, item) => sum + (Number(item.days) || 0) * Number(item.dayRate), 0);
+  });
+
+  readonly discountAmount = computed(() => {
+    return Math.round((this.subtotal() * (Number(this.discountPercent()) || 0) / 100) * 100) / 100;
+  });
+
+  readonly discountedSubtotal = computed(() => {
+    return this.subtotal() - this.discountAmount();
+  });
+
+  readonly contingencyAmount = computed(() => {
+    return Math.round((this.discountedSubtotal() * (Number(this.contingencyPercent()) || 0) / 100) * 100) / 100;
+  });
+
+  readonly netTotal = computed(() => {
+    return this.discountedSubtotal() + this.contingencyAmount();
+  });
+
+  readonly vatAmount = computed(() => {
+    return Math.round((this.netTotal() * (Number(this.vatPercent()) || 0) / 100) * 100) / 100;
+  });
+
+  readonly grossTotal = computed(() => {
+    return this.netTotal() + this.vatAmount();
+  });
+
+  readonly noReturnPredicate = () => false;
+
+  ngOnInit() {
+    this.loadRoles();
+    this.loadEstimates();
+  }
+
+  loadRoles() {
+    this.http.get<Record<string, number>>('/api/roles').subscribe({
+      next: (rates) => {
+        if (rates && Object.keys(rates).length > 0) {
+          this.roles.set(rates);
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  loadEstimates() {
+    this.http.get<any[]>('/api/estimates').subscribe({
+      next: (estimates) => {
+        this.savedEstimates.set(estimates || []);
+      },
+      error: () => {
+        this.savedEstimates.set([]);
+      }
+    });
+  }
+
+  drop(event: CdkDragDrop<any>, targetWorkstream: string) {
+    const item = event.item.data;
+    if (item && item.name) {
+      // Dragged from palette
+      const rate = this.roles()[item.name] ?? item.rate ?? 500;
+      const newAlloc = {
+        id: Math.random().toString(36).substring(2, 9),
+        workstream: targetWorkstream,
+        role: item.name,
+        days: 5,
+        dayRate: rate
+      };
+      this.allocations.update(list => [...list, newAlloc]);
+    } else if (item && item.id) {
+      // Moved between workstreams
+      this.allocations.update(list =>
+        list.map(a => a.id === item.id ? { ...a, workstream: targetWorkstream } : a)
+      );
+    }
+  }
+
+  addRole(role: { name: string; rate: number }, workstream: string = 'Discovery') {
+    const rate = this.roles()[role.name] ?? role.rate ?? 500;
+    const newAlloc = {
+      id: Math.random().toString(36).substring(2, 9),
+      workstream: workstream,
+      role: role.name,
+      days: 5,
+      dayRate: rate
+    };
+    this.allocations.update(list => [...list, newAlloc]);
+  }
+
+  removeAllocation(id: string) {
+    this.allocations.update(list => list.filter(a => a.id !== id));
+  }
+
+  getAllocationsForWorkstream(workstream: string) {
+    return this.allocations().filter(a => a.workstream === workstream);
+  }
+
+  newEstimate() {
+    this.currentEstimateId.set(null);
+    this.estimateTitle.set('New Estimate');
+    this.discountPercent.set(0);
+    this.contingencyPercent.set(15);
+    this.vatPercent.set(20);
+    this.allocations.set([]);
+  }
+
+  saveEstimate() {
+    const payload = {
+      title: this.estimateTitle(),
+      discountPercent: Number(this.discountPercent()) || 0,
+      contingencyPercent: Number(this.contingencyPercent()) || 15,
+      vatPercent: Number(this.vatPercent()) || 20,
+      allocations: this.allocations().map(a => ({
+        workstream: a.workstream,
+        role: a.role,
+        days: Number(a.days) || 0,
+        dayRate: Number(a.dayRate) || 0,
+        totalCost: (Number(a.days) || 0) * Number(a.dayRate)
+      }))
+    };
+
+    const id = this.currentEstimateId();
+    if (id) {
+      this.http.put<any>(`/api/estimates/${id}`, payload).subscribe({
+        next: () => {
+          this.loadEstimates();
+          alert('Estimate updated successfully!');
+        },
+        error: (err) => {
+          alert('Error updating estimate: ' + (err.error?.message || err.message));
+        }
+      });
+    } else {
+      this.http.post<any>('/api/estimates', payload).subscribe({
+        next: (created) => {
+          this.currentEstimateId.set(created.id);
+          this.loadEstimates();
+          alert('Estimate saved successfully!');
+        },
+        error: (err) => {
+          alert('Error saving estimate: ' + (err.error?.message || err.message));
+        }
+      });
+    }
+  }
+
+  loadEstimate(est: any) {
+    this.currentEstimateId.set(est.id);
+    this.estimateTitle.set(est.title || 'Untitled Estimate');
+    this.discountPercent.set(est.discountPercent ?? 0);
+    this.contingencyPercent.set(est.contingencyPercent ?? 15);
+    this.vatPercent.set(est.vatPercent ?? 20);
+    const loadedAllocs = (est.allocations || []).map((a: any) => ({
+      id: Math.random().toString(36).substring(2, 9),
+      workstream: a.workstream,
+      role: a.role,
+      days: a.days,
+      dayRate: a.dayRate
+    }));
+    this.allocations.set(loadedAllocs);
+  }
+
+  deleteEstimate(id: string, event: Event) {
+    event.stopPropagation();
+    if (confirm('Are you sure you want to delete this estimate?')) {
+      this.http.delete(`/api/estimates/${id}`).subscribe({
+        next: () => {
+          this.loadEstimates();
+          if (this.currentEstimateId() === id) {
+            this.newEstimate();
+          }
+        },
+        error: () => {
+          alert('Error deleting estimate');
+        }
+      });
+    }
+  }
+
+  formatCurrency(amount: number): string {
+    return '£' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
 }

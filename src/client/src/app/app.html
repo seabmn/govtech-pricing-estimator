@@ -53,13 +53,31 @@
               class="role-card" 
               cdkDrag 
               [cdkDragData]="role"
-              (click)="addRole(role)"
               tabindex="0"
               [attr.aria-label]="t(role.name)"
             >
-              <div class="role-info">
+              <div class="role-info" (click)="addRole(role)">
                 <span class="role-name">{{ t(role.name) }}</span>
                 <span class="role-rate">{{ formatCurrency(role.rate) }}{{ t('daySuffix') }}</span>
+              </div>
+              <div class="role-actions-touch">
+                <select 
+                  [ngModel]="selectedTargetWorkstreams()[role.name]" 
+                  (ngModelChange)="setTargetWorkstream(role.name, $event)"
+                  class="touch-ws-select"
+                  [attr.aria-label]="t('selectTargetWorkstream')"
+                >
+                  @for (ws of workstreams; track ws) {
+                    <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
+                  }
+                </select>
+                <button 
+                  class="btn btn-primary btn-sm" 
+                  (click)="addRoleToSelectedWorkstream(role)"
+                  [attr.aria-label]="t('addToWorkstream') + ' ' + t(role.name)"
+                >
+                  + {{ t('add') }}
+                </button>
               </div>
               <div class="drag-handle" aria-hidden="true">⋮⋮</div>
             </div>
@@ -119,7 +137,19 @@
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
                       <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      <div class="alloc-actions-mobile">
+                        <select 
+                          [ngModel]="alloc.workstream" 
+                          (ngModelChange)="moveAllocation(alloc.id, $event)"
+                          class="move-ws-select"
+                          [attr.aria-label]="t('moveToWorkstream')"
+                        >
+                          @for (ws of workstreams; track ws) {
+                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
+                          }
+                        </select>
+                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      </div>
                     </div>
                     <div class="alloc-details">
                       <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
@@ -171,7 +201,19 @@
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
                       <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      <div class="alloc-actions-mobile">
+                        <select 
+                          [ngModel]="alloc.workstream" 
+                          (ngModelChange)="moveAllocation(alloc.id, $event)"
+                          class="move-ws-select"
+                          [attr.aria-label]="t('moveToWorkstream')"
+                        >
+                          @for (ws of workstreams; track ws) {
+                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
+                          }
+                        </select>
+                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      </div>
                     </div>
                     <div class="alloc-details">
                       <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
@@ -223,7 +265,19 @@
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
                       <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      <div class="alloc-actions-mobile">
+                        <select 
+                          [ngModel]="alloc.workstream" 
+                          (ngModelChange)="moveAllocation(alloc.id, $event)"
+                          class="move-ws-select"
+                          [attr.aria-label]="t('moveToWorkstream')"
+                        >
+                          @for (ws of workstreams; track ws) {
+                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
+                          }
+                        </select>
+                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      </div>
                     </div>
                     <div class="alloc-details">
                       <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
@@ -275,7 +329,19 @@
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
                       <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      <div class="alloc-actions-mobile">
+                        <select 
+                          [ngModel]="alloc.workstream" 
+                          (ngModelChange)="moveAllocation(alloc.id, $event)"
+                          class="move-ws-select"
+                          [attr.aria-label]="t('moveToWorkstream')"
+                        >
+                          @for (ws of workstreams; track ws) {
+                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
+                          }
+                        </select>
+                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
+                      </div>
                     </div>
                     <div class="alloc-details">
                       <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>

@@ -46,7 +46,11 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     selectLanguage: 'Select Language',
     english: 'English (en-GB)',
     welsh: 'Cymraeg (cy-GB)',
-    gaelic: 'Gàidhlig (gd-GB)'
+    gaelic: 'Gàidhlig (gd-GB)',
+    add: 'Add',
+    addToWorkstream: 'Add to workstream',
+    moveToWorkstream: 'Move to workstream',
+    selectTargetWorkstream: 'Select target workstream'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -93,7 +97,11 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     selectLanguage: 'Dewis Iaith',
     english: 'English (en-GB)',
     welsh: 'Cymraeg (cy-GB)',
-    gaelic: 'Gàidhlig (gd-GB)'
+    gaelic: 'Gàidhlig (gd-GB)',
+    add: 'Ychwanegu',
+    addToWorkstream: 'Ychwanegu at ffrydwaith',
+    moveToWorkstream: 'Symud i ffrydwaith',
+    selectTargetWorkstream: 'Dewis ffrydwaith targed'
   },
   'gd-GB': {
     appTitle: 'Measgaiche Prìsean GovTech',
@@ -140,6 +148,10 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     selectLanguage: 'Tagh Cànan',
     english: 'English (en-GB)',
     welsh: 'Cymraeg (cy-GB)',
-    gaelic: 'Gàidhlig (gd-GB)'
+    gaelic: 'Gàidhlig (gd-GB)',
+    add: 'Cuir ris',
+    addToWorkstream: 'Cuir ris sruth-obrach',
+    moveToWorkstream: 'Gluais gu sruth-obrach',
+    selectTargetWorkstream: 'Tagh sruth-obrach targaid'
   }
 };

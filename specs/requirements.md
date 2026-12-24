@@ -21,6 +21,11 @@
 - Complete Visible & Accessible Localization: All headings, labels, buttons, workstreams, roles, summary items, and non-visible accessibility attributes (`<html lang>`, `aria-label`) dynamically update.
 - Currency Invariant: All monetary values remain formatted in GBP (`£`).
 
+### Mobile Responsive Layout & Touch Assignment (AB#1043)
+- **Responsive Reflow (`320px`–`767px`)**: Collapse three-column desktop grid into a single-column stacked layout on mobile with zero horizontal overflow (`scrollWidth <= innerWidth`).
+- **Touch-Friendly Role Assignment**: Provide an accessible mobile/touch assignment flow (selecting a target workstream and tapping `+ Add` on any role card, plus moving or removing rows) without relying on pointer drag-and-drop, while keeping drag-and-drop active on desktop (`>= 768px`).
+- **Localized Controls**: All mobile controls, workstream selectors, and action buttons support `en-GB`, `cy-GB`, and `gd-GB`.
+
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).
 

@@ -128,11 +128,46 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
     await expect(page.locator('h1')).toHaveText('Measgaiche Prìsean GovTech');
   });
 
-  test('capture before screenshot', async ({ page }) => {
-    await page.screenshot({ path: '../../specs/reviews/assets/AB-1042-before.png', fullPage: true });
+  test('capture before screenshot AB-1043', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1043-before.png', fullPage: true });
   });
 
-  test('capture after screenshot', async ({ page }) => {
-    await page.screenshot({ path: '../../specs/reviews/assets/AB-1042-after.png', fullPage: true });
+  test('should support mobile responsive reflow, touch assignment, zero overflow, and zero axe violations', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+
+    // Check zero horizontal overflow
+    const hasOverflow = await page.evaluate(() => {
+      return document.documentElement.scrollWidth > window.innerWidth;
+    });
+    expect(hasOverflow).toBe(false);
+
+    // Touch assignment: select Beta on Junior Dev card and click Add
+    const juniorCard = page.locator('.role-card', { hasText: 'Junior Dev' });
+    const wsSelect = juniorCard.locator('.touch-ws-select');
+    await wsSelect.selectOption('Beta');
+    const addButton = juniorCard.locator('button', { hasText: 'Add' });
+    await addButton.click();
+
+    const betaCol = page.locator('.workstream-column', { hasText: 'Beta' });
+    const betaAllocation = betaCol.locator('.allocation-row', { hasText: 'Junior Dev' });
+    await expect(betaAllocation).toBeVisible();
+
+    // Move row to Live via move select
+    const moveSelect = betaAllocation.locator('.move-ws-select');
+    await moveSelect.selectOption('Live');
+
+    const liveCol = page.locator('.workstream-column', { hasText: 'Live' });
+    const liveAllocation = liveCol.locator('.allocation-row', { hasText: 'Junior Dev' });
+    await expect(liveAllocation).toBeVisible();
+
+    // Axe accessibility scan on mobile
+    const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+    expect(accessibilityScanResults.violations).toEqual([]);
+
+    // Capture after screenshot for AB-1043
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1043-after.png', fullPage: true });
   });
 });

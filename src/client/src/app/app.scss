@@ -511,3 +511,113 @@ body, html {
     margin-top: auto;
   }
 }
+
+.role-actions-touch {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+
+  .touch-ws-select {
+    flex: 1;
+    padding: 0.3rem;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    background: white;
+  }
+
+  .btn-sm {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+  }
+}
+
+.alloc-actions-mobile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .move-ws-select {
+    padding: 0.2rem;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    background: white;
+  }
+}
+
+@media (max-width: 767px) {
+  body, html {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .app-container {
+    height: auto;
+    overflow: visible;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1rem;
+
+    .header-actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+
+      .title-input {
+        width: 100%;
+      }
+
+      .language-selector {
+        justify-content: space-between;
+      }
+    }
+  }
+
+  .main-layout {
+    flex-direction: column;
+    overflow: visible;
+    height: auto;
+  }
+
+  .left-panel {
+    width: 100%;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid $border-color;
+  }
+
+  .center-board {
+    width: 100%;
+    overflow: visible;
+    height: auto;
+    padding: 1rem;
+
+    .workstreams-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
+  .right-panel {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid $border-color;
+    height: auto;
+  }
+
+  .role-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+
+    .drag-handle {
+      display: none;
+    }
+  }
+}

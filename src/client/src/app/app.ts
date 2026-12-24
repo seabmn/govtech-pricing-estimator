@@ -48,6 +48,28 @@ export class App implements OnInit {
     'Delivery Lead': 750
   });
 
+  readonly selectedTargetWorkstreams = signal<Record<string, string>>({
+    'Junior Dev': 'Discovery',
+    'Senior Dev': 'Discovery',
+    'Principal Architect': 'Discovery',
+    'Delivery Lead': 'Discovery'
+  });
+
+  setTargetWorkstream(roleName: string, ws: string) {
+    this.selectedTargetWorkstreams.update(map => ({ ...map, [roleName]: ws }));
+  }
+
+  addRoleToSelectedWorkstream(role: { name: string; rate: number }) {
+    const ws = this.selectedTargetWorkstreams()[role.name] || 'Discovery';
+    this.addRole(role, ws);
+  }
+
+  moveAllocation(id: string, newWorkstream: string) {
+    this.allocations.update(list =>
+      list.map(a => a.id === id ? { ...a, workstream: newWorkstream } : a)
+    );
+  }
+
   readonly estimateTitle = signal<string>('GovTech Project Estimate');
   readonly discountPercent = signal<number>(0);
   readonly contingencyPercent = signal<number>(15);

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
-test.describe('GovTech Pricing Estimator E2E', () => {
+test.describe('GovTech Pricing Estimator E2E & i18n', () => {
   test.beforeEach(async ({ page }) => {
     // Mock /api/roles
     await page.route('**/api/roles', async (route) => {
@@ -53,15 +54,12 @@ test.describe('GovTech Pricing Estimator E2E', () => {
   });
 
   test('should drag Junior Dev into Alpha, change Days to 15, and assert row total, Subtotal, and Gross Total', async ({ page }) => {
-    // Verify title and role palette
     await expect(page.locator('h1')).toHaveText('GovTech Pricing Estimator');
     await expect(page.locator('.role-card', { hasText: 'Junior Dev' })).toBeVisible();
 
-    // Verify live cost summary initial subtotal is £0.00
     const subtotalEl = page.locator('.summary-row', { hasText: 'Subtotal' }).locator('.val');
     await expect(subtotalEl).toHaveText('£0.00');
 
-    // Drag Junior Dev from Role Palette to Alpha workstream
     const sourceCard = page.locator('.role-card', { hasText: 'Junior Dev' });
     const targetWorkstream = page.locator('.workstream-column', { hasText: 'Alpha' });
 
@@ -80,19 +78,61 @@ test.describe('GovTech Pricing Estimator E2E', () => {
     const alphaAllocation = targetWorkstream.locator('.allocation-row', { hasText: 'Junior Dev' });
     await expect(alphaAllocation).toBeVisible();
 
-    // Change Days to 15
     const daysInput = alphaAllocation.locator('.days-input');
     await daysInput.fill('15');
 
-    // Assert row total displays £6,750.00
     const rowCost = alphaAllocation.locator('.alloc-cost');
     await expect(rowCost).toHaveText('£6,750.00');
-
-    // Assert Live Cost Summary Subtotal displays £6,750.00
     await expect(subtotalEl).toHaveText('£6,750.00');
 
-    // Assert Gross Total displays £9,315.00
     const grossTotalEl = page.locator('.summary-row.gross-row').locator('.val');
     await expect(grossTotalEl).toHaveText('£9,315.00');
+  });
+
+  test('should support multilingual switching (en-GB, cy-GB, gd-GB), persistence, GBP currency, and zero axe violations', async ({ page }) => {
+    // 1. Default en-GB
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
+    await expect(page.locator('h1')).toHaveText('GovTech Pricing Estimator');
+
+    // Accessibility scan en-GB
+    const accessibilityScanResultsEn = await new AxeBuilder({ page }).analyze();
+    expect(accessibilityScanResultsEn.violations).toEqual([]);
+
+    // 2. Switch to Welsh (cy-GB)
+    const langSelect = page.locator('#language-select');
+    await langSelect.selectOption('cy-GB');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cy-GB');
+    await expect(page.locator('h1')).toHaveText('Amcangyfrif Prisio GovTech');
+    await expect(page.locator('.panel-section h2').first()).toHaveText('Palet Rolau');
+    // Verify currency remains GBP
+    await expect(page.locator('.role-rate').first()).toContainText('£');
+
+    // Accessibility scan cy-GB
+    const accessibilityScanResultsCy = await new AxeBuilder({ page }).analyze();
+    expect(accessibilityScanResultsCy.violations).toEqual([]);
+
+    // 3. Switch to Scottish Gaelic (gd-GB)
+    await langSelect.selectOption('gd-GB');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'gd-GB');
+    await expect(page.locator('h1')).toHaveText('Measgaiche Prìsean GovTech');
+    await expect(page.locator('.panel-section h2').first()).toHaveText('Pàileat Dreuchdan');
+    await expect(page.locator('.role-rate').first()).toContainText('£');
+
+    // Accessibility scan gd-GB
+    const accessibilityScanResultsGd = await new AxeBuilder({ page }).analyze();
+    expect(accessibilityScanResultsGd.violations).toEqual([]);
+
+    // 4. Test persistence across reload
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'gd-GB');
+    await expect(page.locator('h1')).toHaveText('Measgaiche Prìsean GovTech');
+  });
+
+  test('capture before screenshot', async ({ page }) => {
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1042-before.png', fullPage: true });
+  });
+
+  test('capture after screenshot', async ({ page }) => {
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1042-after.png', fullPage: true });
   });
 });

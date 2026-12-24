@@ -2,19 +2,33 @@
   <!-- Top Header -->
   <header class="app-header">
     <div class="header-title">
-      <h1>GovTech Pricing Estimator</h1>
+      <h1>{{ t('appTitle') }}</h1>
     </div>
     <div class="header-actions">
+      <div class="language-selector">
+        <label for="language-select" class="language-label">{{ t('selectLanguage') }}</label>
+        <select 
+          id="language-select"
+          [ngModel]="currentLocale()"
+          (ngModelChange)="setLocale($event)"
+          class="language-select"
+          [attr.aria-label]="t('selectLanguage')"
+        >
+          <option value="en-GB">{{ t('english') }}</option>
+          <option value="cy-GB">{{ t('welsh') }}</option>
+          <option value="gd-GB">{{ t('gaelic') }}</option>
+        </select>
+      </div>
       <input 
         type="text" 
         [ngModel]="estimateTitle()" 
         (ngModelChange)="estimateTitle.set($event)" 
-        placeholder="Estimate Title" 
+        [placeholder]="t('estimateTitle')" 
         class="title-input"
-        aria-label="Estimate Title"
+        [attr.aria-label]="t('estimateTitle')"
       />
-      <button class="btn btn-secondary" (click)="newEstimate()">New Estimate</button>
-      <button class="btn btn-primary" (click)="saveEstimate()">Save Estimate</button>
+      <button class="btn btn-secondary" (click)="newEstimate()">{{ t('newEstimate') }}</button>
+      <button class="btn btn-primary" (click)="saveEstimate()">{{ t('saveEstimate') }}</button>
     </div>
   </header>
 
@@ -22,10 +36,10 @@
   <div class="main-layout" cdkDropListGroup>
     
     <!-- Left Column: Role Palette & Saved Estimates -->
-    <aside class="left-panel">
+    <aside class="left-panel" [attr.aria-label]="t('rolePalette')">
       <div class="panel-section">
-        <h2>Role Palette</h2>
-        <p class="panel-hint">Drag roles into workstreams</p>
+        <h2>{{ t('rolePalette') }}</h2>
+        <p class="panel-hint">{{ t('rolePaletteHint') }}</p>
         <div 
           class="role-palette-list" 
           cdkDropList
@@ -41,11 +55,11 @@
               [cdkDragData]="role"
               (click)="addRole(role)"
               tabindex="0"
-              [attr.aria-label]="role.name"
+              [attr.aria-label]="t(role.name)"
             >
               <div class="role-info">
-                <span class="role-name">{{ role.name }}</span>
-                <span class="role-rate">£{{ role.rate }}/day</span>
+                <span class="role-name">{{ t(role.name) }}</span>
+                <span class="role-rate">{{ formatCurrency(role.rate) }}{{ t('daySuffix') }}</span>
               </div>
               <div class="drag-handle" aria-hidden="true">⋮⋮</div>
             </div>
@@ -54,9 +68,9 @@
       </div>
 
       <div class="panel-section saved-section">
-        <h2>Saved Estimates</h2>
+        <h2>{{ t('savedEstimates') }}</h2>
         @if (savedEstimates().length === 0) {
-          <p class="empty-text">No saved estimates yet.</p>
+          <p class="empty-text">{{ t('noSavedEstimates') }}</p>
         } @else {
           <div class="saved-list">
             @for (est of savedEstimates(); track est.id) {
@@ -65,7 +79,7 @@
                   <span class="saved-title">{{ est.title || 'Untitled' }}</span>
                   <span class="saved-total">{{ formatCurrency(est.grossTotal) }}</span>
                 </div>
-                <button class="btn-icon-danger" (click)="deleteEstimate(est.id, $event)" aria-label="Delete estimate" title="Delete">×</button>
+                <button class="btn-icon-danger" (click)="deleteEstimate(est.id, $event)" [attr.aria-label]="t('delete')" [attr.title]="t('delete')">×</button>
               </div>
             }
           </div>
@@ -74,10 +88,10 @@
     </aside>
 
     <!-- Center Column: Workstream Board -->
-    <main class="center-board">
+    <main class="center-board" [attr.aria-label]="t('workstreamBoard')">
       <div class="board-header">
-        <h2>Workstream Board</h2>
-        <p class="board-hint">Discovery, Alpha, Beta, Live</p>
+        <h2>{{ t('workstreamBoard') }}</h2>
+        <p class="board-hint">{{ t('workstreamBoardHint') }}</p>
       </div>
 
       <div class="workstreams-grid">
@@ -91,26 +105,26 @@
           (cdkDropListDropped)="drop($event, 'Discovery')"
         >
           <div class="workstream-header">
-            <h3>Discovery</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Discovery').length }} items</span>
+            <h3>{{ t('discovery') }}</h3>
+            <span class="badge">{{ getAllocationsForWorkstream('Discovery').length }} {{ t('items') }}</span>
           </div>
           <div class="workstream-content">
             @if (getAllocationsForWorkstream('Discovery').length === 0) {
               <div class="drop-placeholder">
-                <span>Drag roles here</span>
+                <span>{{ t('dragRolesHere') }}</span>
               </div>
             } @else {
               <div class="allocations-list">
                 @for (alloc of getAllocationsForWorkstream('Discovery'); track alloc.id) {
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
-                      <span class="alloc-role">{{ alloc.role }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" title="Remove" aria-label="Remove role">×</button>
+                      <span class="alloc-role">{{ t(alloc.role) }}</span>
+                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
                     </div>
                     <div class="alloc-details">
-                      <div class="rate-display">£{{ alloc.dayRate }}/day</div>
+                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
                       <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">Days:</label>
+                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
                         <input 
                           [id]="'days-' + alloc.id"
                           type="number" 
@@ -119,7 +133,7 @@
                           [ngModel]="alloc.days" 
                           (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
-                          aria-label="Days"
+                          [attr.aria-label]="t('days')"
                         />
                       </div>
                       <div class="alloc-cost">
@@ -143,26 +157,26 @@
           (cdkDropListDropped)="drop($event, 'Alpha')"
         >
           <div class="workstream-header">
-            <h3>Alpha</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Alpha').length }} items</span>
+            <h3>{{ t('alpha') }}</h3>
+            <span class="badge">{{ getAllocationsForWorkstream('Alpha').length }} {{ t('items') }}</span>
           </div>
           <div class="workstream-content">
             @if (getAllocationsForWorkstream('Alpha').length === 0) {
               <div class="drop-placeholder">
-                <span>Drag roles here</span>
+                <span>{{ t('dragRolesHere') }}</span>
               </div>
             } @else {
               <div class="allocations-list">
                 @for (alloc of getAllocationsForWorkstream('Alpha'); track alloc.id) {
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
-                      <span class="alloc-role">{{ alloc.role }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" title="Remove" aria-label="Remove role">×</button>
+                      <span class="alloc-role">{{ t(alloc.role) }}</span>
+                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
                     </div>
                     <div class="alloc-details">
-                      <div class="rate-display">£{{ alloc.dayRate }}/day</div>
+                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
                       <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">Days:</label>
+                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
                         <input 
                           [id]="'days-' + alloc.id"
                           type="number" 
@@ -171,7 +185,7 @@
                           [ngModel]="alloc.days" 
                           (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
-                          aria-label="Days"
+                          [attr.aria-label]="t('days')"
                         />
                       </div>
                       <div class="alloc-cost">
@@ -195,26 +209,26 @@
           (cdkDropListDropped)="drop($event, 'Beta')"
         >
           <div class="workstream-header">
-            <h3>Beta</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Beta').length }} items</span>
+            <h3>{{ t('beta') }}</h3>
+            <span class="badge">{{ getAllocationsForWorkstream('Beta').length }} {{ t('items') }}</span>
           </div>
           <div class="workstream-content">
             @if (getAllocationsForWorkstream('Beta').length === 0) {
               <div class="drop-placeholder">
-                <span>Drag roles here</span>
+                <span>{{ t('dragRolesHere') }}</span>
               </div>
             } @else {
               <div class="allocations-list">
                 @for (alloc of getAllocationsForWorkstream('Beta'); track alloc.id) {
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
-                      <span class="alloc-role">{{ alloc.role }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" title="Remove" aria-label="Remove role">×</button>
+                      <span class="alloc-role">{{ t(alloc.role) }}</span>
+                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
                     </div>
                     <div class="alloc-details">
-                      <div class="rate-display">£{{ alloc.dayRate }}/day</div>
+                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
                       <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">Days:</label>
+                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
                         <input 
                           [id]="'days-' + alloc.id"
                           type="number" 
@@ -223,7 +237,7 @@
                           [ngModel]="alloc.days" 
                           (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
-                          aria-label="Days"
+                          [attr.aria-label]="t('days')"
                         />
                       </div>
                       <div class="alloc-cost">
@@ -247,26 +261,26 @@
           (cdkDropListDropped)="drop($event, 'Live')"
         >
           <div class="workstream-header">
-            <h3>Live</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Live').length }} items</span>
+            <h3>{{ t('live') }}</h3>
+            <span class="badge">{{ getAllocationsForWorkstream('Live').length }} {{ t('items') }}</span>
           </div>
           <div class="workstream-content">
             @if (getAllocationsForWorkstream('Live').length === 0) {
               <div class="drop-placeholder">
-                <span>Drag roles here</span>
+                <span>{{ t('dragRolesHere') }}</span>
               </div>
             } @else {
               <div class="allocations-list">
                 @for (alloc of getAllocationsForWorkstream('Live'); track alloc.id) {
                   <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                     <div class="alloc-top">
-                      <span class="alloc-role">{{ alloc.role }}</span>
-                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" title="Remove" aria-label="Remove role">×</button>
+                      <span class="alloc-role">{{ t(alloc.role) }}</span>
+                      <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
                     </div>
                     <div class="alloc-details">
-                      <div class="rate-display">£{{ alloc.dayRate }}/day</div>
+                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
                       <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">Days:</label>
+                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
                         <input 
                           [id]="'days-' + alloc.id"
                           type="number" 
@@ -275,7 +289,7 @@
                           [ngModel]="alloc.days" 
                           (ngModelChange)="updateDays(alloc.id, $event)" 
                           class="days-input"
-                          aria-label="Days"
+                          [attr.aria-label]="t('days')"
                         />
                       </div>
                       <div class="alloc-cost">
@@ -293,13 +307,13 @@
     </main>
 
     <!-- Right Column: Live Cost Summary -->
-    <aside class="right-panel">
+    <aside class="right-panel" [attr.aria-label]="t('liveCostSummary')">
       <div class="panel-section summary-section">
-        <h2>Live Cost Summary</h2>
+        <h2>{{ t('liveCostSummary') }}</h2>
 
         <div class="settings-group">
           <div class="setting-row">
-            <label for="discount-input">Discount %:</label>
+            <label for="discount-input">{{ t('discountPercent') }}</label>
             <input 
               id="discount-input"
               type="number" 
@@ -309,10 +323,11 @@
               [ngModel]="discountPercent()" 
               (ngModelChange)="discountPercent.set($event)"
               class="setting-input"
+              [attr.aria-label]="t('discountPercent')"
             />
           </div>
           <div class="setting-row">
-            <label for="contingency-input">Contingency %:</label>
+            <label for="contingency-input">{{ t('contingencyPercent') }}</label>
             <input 
               id="contingency-input"
               type="number" 
@@ -322,10 +337,11 @@
               [ngModel]="contingencyPercent()" 
               (ngModelChange)="contingencyPercent.set($event)"
               class="setting-input"
+              [attr.aria-label]="t('contingencyPercent')"
             />
           </div>
           <div class="setting-row">
-            <label for="vat-input">VAT %:</label>
+            <label for="vat-input">{{ t('vatPercent') }}</label>
             <input 
               id="vat-input"
               type="number" 
@@ -335,45 +351,46 @@
               [ngModel]="vatPercent()" 
               (ngModelChange)="vatPercent.set($event)"
               class="setting-input"
+              [attr.aria-label]="t('vatPercent')"
             />
           </div>
         </div>
 
         <div class="summary-breakdown">
           <div class="summary-row">
-            <span>Subtotal</span>
+            <span>{{ t('subtotal') }}</span>
             <span class="val">{{ formatCurrency(subtotal()) }}</span>
           </div>
           @if (discountPercent() > 0) {
             <div class="summary-row discount-row">
-              <span>Discount ({{ discountPercent() }}%)</span>
+              <span>{{ t('discount') }} ({{ discountPercent() }}%)</span>
               <span class="val">-{{ formatCurrency(discountAmount()) }}</span>
             </div>
             <div class="summary-row">
-              <span>Discounted Subtotal</span>
+              <span>{{ t('discountedSubtotal') }}</span>
               <span class="val">{{ formatCurrency(discountedSubtotal()) }}</span>
             </div>
           }
           <div class="summary-row">
-            <span>Contingency ({{ contingencyPercent() }}%)</span>
+            <span>{{ t('contingency') }} ({{ contingencyPercent() }}%)</span>
             <span class="val">{{ formatCurrency(contingencyAmount()) }}</span>
           </div>
           <div class="summary-row">
-            <span>Net Total</span>
+            <span>{{ t('netTotal') }}</span>
             <span class="val">{{ formatCurrency(netTotal()) }}</span>
           </div>
           <div class="summary-row">
-            <span>VAT ({{ vatPercent() }}%)</span>
+            <span>{{ t('vat') }} ({{ vatPercent() }}%)</span>
             <span class="val">{{ formatCurrency(vatAmount()) }}</span>
           </div>
           <div class="summary-row gross-row">
-            <span>Gross Total</span>
+            <span>{{ t('grossTotal') }}</span>
             <span class="val">{{ formatCurrency(grossTotal()) }}</span>
           </div>
         </div>
 
         <div class="summary-actions">
-          <button class="btn btn-primary btn-block" (click)="saveEstimate()">Save Estimate</button>
+          <button class="btn btn-primary btn-block" (click)="saveEstimate()">{{ t('saveEstimate') }}</button>
         </div>
       </div>
     </aside>

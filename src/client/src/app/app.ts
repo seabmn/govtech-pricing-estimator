@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
+import { SupportedLocale, TRANSLATIONS } from './i18n';
 
 @Component({
   selector: 'app-root',
@@ -13,6 +14,23 @@ import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
 })
 export class App implements OnInit {
   private http = inject(HttpClient);
+
+  readonly currentLocale = signal<SupportedLocale>(
+    (localStorage.getItem('govtech_locale') as SupportedLocale) || 'en-GB'
+  );
+
+  setLocale(locale: SupportedLocale) {
+    this.currentLocale.set(locale);
+    localStorage.setItem('govtech_locale', locale);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale;
+    }
+  }
+
+  t(key: string): string {
+    const dict = TRANSLATIONS[this.currentLocale()] || TRANSLATIONS['en-GB'];
+    return dict[key] || TRANSLATIONS['en-GB'][key] || key;
+  }
 
   readonly rolePalette = [
     { name: 'Junior Dev', rate: 450 },
@@ -78,6 +96,9 @@ export class App implements OnInit {
   readonly noReturnPredicate = () => false;
 
   ngOnInit() {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = this.currentLocale();
+    }
     this.loadRoles();
     this.loadEstimates();
   }
@@ -154,7 +175,7 @@ export class App implements OnInit {
 
   newEstimate() {
     this.currentEstimateId.set(null);
-    this.estimateTitle.set('New Estimate');
+    this.estimateTitle.set('GovTech Project Estimate');
     this.discountPercent.set(0);
     this.contingencyPercent.set(15);
     this.vatPercent.set(20);
@@ -181,10 +202,10 @@ export class App implements OnInit {
       this.http.put<any>(`/api/estimates/${id}`, payload).subscribe({
         next: () => {
           this.loadEstimates();
-          alert('Estimate updated successfully!');
+          alert(this.t('estimateUpdated'));
         },
         error: (err) => {
-          alert('Error updating estimate: ' + (err.error?.message || err.message));
+          alert(this.t('errorUpdating') + (err.error?.message || err.message));
         }
       });
     } else {
@@ -192,10 +213,10 @@ export class App implements OnInit {
         next: (created) => {
           this.currentEstimateId.set(created.id);
           this.loadEstimates();
-          alert('Estimate saved successfully!');
+          alert(this.t('estimateSaved'));
         },
         error: (err) => {
-          alert('Error saving estimate: ' + (err.error?.message || err.message));
+          alert(this.t('errorSaving') + (err.error?.message || err.message));
         }
       });
     }
@@ -219,7 +240,7 @@ export class App implements OnInit {
 
   deleteEstimate(id: string, event: Event) {
     event.stopPropagation();
-    if (confirm('Are you sure you want to delete this estimate?')) {
+    if (confirm(this.t('deleteEstimateConfirm'))) {
       this.http.delete(`/api/estimates/${id}`).subscribe({
         next: () => {
           this.loadEstimates();
@@ -228,7 +249,7 @@ export class App implements OnInit {
           }
         },
         error: () => {
-          alert('Error deleting estimate');
+          alert(this.t('errorDeleting'));
         }
       });
     }

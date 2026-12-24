@@ -48,6 +48,33 @@ body, html {
     gap: 0.75rem;
     align-items: center;
 
+    .language-selector {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      .language-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: $text-muted;
+      }
+
+      .language-select {
+        padding: 0.4rem 0.6rem;
+        border: 1px solid $border-color;
+        border-radius: 6px;
+        background: white;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        &:focus {
+          outline: none;
+          border-color: $primary-color;
+          box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+      }
+    }
+
     .title-input {
       padding: 0.5rem 0.75rem;
       border: 1px solid $border-color;

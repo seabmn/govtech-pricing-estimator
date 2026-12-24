@@ -15,6 +15,12 @@
 - Custom discount percentages
 - UK VAT (20%) applied post-discount
 
+### Multilingual Interface (i18n - AB#1042)
+- Supported Locales: English (`en-GB`), Welsh (`cy-GB`), Scottish Gaelic (`gd-GB`). Default: `en-GB`.
+- Language Switcher & Persistence: Keyboard-accessible control in UI; selection persists in `localStorage`.
+- Complete Visible & Accessible Localization: All headings, labels, buttons, workstreams, roles, summary items, and non-visible accessibility attributes (`<html lang>`, `aria-label`) dynamically update.
+- Currency Invariant: All monetary values remain formatted in GBP (`£`).
+
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).
 

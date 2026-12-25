@@ -20,6 +20,7 @@ export class App implements OnInit {
       document.documentElement.lang = this.state.currentLocale();
     }
     this.state.loadRoles();
+    this.state.loadWorkstreams();
     this.state.loadEstimates();
     this.state.loadPersonas();
   }

@@ -162,4 +162,19 @@ public class EstimatesApiIntegrationTests : IClassFixture<WebApplicationFactory<
         Assert.Equal(747.50m, breakdown.DiscountAmount);
         Assert.Equal(8073.00m, breakdown.GrossTotal);
     }
+
+    [Fact]
+    public async Task GetWorkstreams_ReturnsWorkstreamsList()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/api/workstreams");
+        response.EnsureSuccessStatusCode();
+
+        var workstreams = await response.Content.ReadFromJsonAsync<List<string>>();
+        Assert.NotNull(workstreams);
+        Assert.Contains("Discovery", workstreams);
+        Assert.Contains("Alpha", workstreams);
+        Assert.Contains("Beta", workstreams);
+        Assert.Contains("Live", workstreams);
+    }
 }

@@ -190,6 +190,42 @@ namespace Pricing.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Pricing.Infrastructure.RoleRateEntity", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("DayRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("RoleRates");
+                });
+
+            modelBuilder.Entity("Pricing.Infrastructure.WorkstreamEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Workstreams");
+                });
+
             modelBuilder.Entity("Pricing.Infrastructure.EstimateAllocation", b =>
                 {
                     b.HasOne("Pricing.Infrastructure.Estimate", "Estimate")

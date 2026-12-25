@@ -26,6 +26,12 @@
 - **Touch-Friendly Role Assignment**: Provide an accessible mobile/touch assignment flow (selecting a target workstream and tapping `+ Add` on any role card, plus moving or removing rows) without relying on pointer drag-and-drop, while keeping drag-and-drop active on desktop (`>= 768px`).
 - **Localized Controls**: All mobile controls, workstream selectors, and action buttons support `en-GB`, `cy-GB`, and `gd-GB`.
 
+### SQL Server Seeded Reference Data & REST Lookup Endpoints (AB#1044)
+- **Persisted Lookup Entities (`UI-10`)**: `RoleRateEntity` (Junior Dev £450, Senior Dev £650, Principal Architect £850, Delivery Lead £750) and `WorkstreamEntity` (Discovery, Alpha, Beta, Live with sort order) persisted in SQL Server 2025 via EF Core entities and migrations.
+- **Idempotent Startup Seeding**: Database seeder automatically applies migrations and seeds lookup reference data plus 2 realistic sample GovTech estimates if `Estimates` table is empty.
+- **REST Endpoints (`Pricing.Api`)**: Exposes `GET /api/roles` and `GET /api/workstreams` from SQL Server.
+- **Zero Hardcoded Frontend Lookups**: Angular SPA fetches roles and workstreams via `HttpClient` (`GET /api/roles`, `GET /api/workstreams`), eliminating hardcoded lookup arrays.
+
 ### Multi-Page Navigation & GDS / GOV.UK Service Branding (AB#1045)
 - **Authentic GDS Chrome (`UI-09`)**: Crown-style `#0B0C0C` header bar with service title, `BETA` phase banner, primary navigation bar with `aria-current="page"` on active routes, and public-sector Open Government Licence footer.
 - **Multi-Page Angular Routing (`app.routes.ts`)**:

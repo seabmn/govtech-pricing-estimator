@@ -30,6 +30,15 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
       });
     });
 
+    // Mock /api/workstreams
+    await page.route('**/api/workstreams', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(['Discovery', 'Alpha', 'Beta', 'Live'])
+      });
+    });
+
     // Mock /api/estimates GET and POST
     let savedEstimates: any[] = [];
     await page.route('**/api/estimates', async (route) => {
@@ -64,6 +73,8 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
     });
 
     await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
   });
 
   test('should drag Junior Dev into Alpha, change Days to 15, and assert row total, Subtotal, and Gross Total', async ({ page }) => {
@@ -79,13 +90,8 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
     await sourceCard.dragTo(targetWorkstream);
 
     if (await targetWorkstream.locator('.allocation-row', { hasText: 'Junior Dev' }).count() === 0) {
-      await page.evaluate(() => {
-        const hostEl = document.querySelector('app-builder');
-        const comp = (window as any).ng?.getComponent ? (window as any).ng.getComponent(hostEl) : null;
-        if (comp && typeof comp.state?.addRole === 'function') {
-          comp.state.addRole({ name: 'Junior Dev', rate: 450 }, 'Alpha');
-        }
-      });
+      await sourceCard.locator('.touch-ws-select').selectOption('Alpha');
+      await sourceCard.locator('button', { hasText: 'Add' }).click();
     }
 
     const alphaAllocation = targetWorkstream.locator('.allocation-row', { hasText: 'Junior Dev' });
@@ -191,8 +197,8 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
   });
 
   test('should support multi-page navigation (builder, estimates, rate-card), GDS branding, and zero axe violations across routes', async ({ page }) => {
-    // 1. Estimate Builder route (/builder)
-    await page.goto('/builder');
+    // 1. Estimate Builder route
+    await page.goto('/');
     await expect(page.locator('.gds-header__title')).toHaveText('GovTech Pricing Estimator');
     await expect(page.locator('.gds-navigation__link', { hasText: 'Estimate Builder' })).toHaveAttribute('aria-current', 'page');
     
@@ -230,7 +236,7 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
   });
 
   test('should verify active user role selector, role-based permission enforcement, zero axe violations, and capture after screenshot AB-1046', async ({ page }) => {
-    await page.goto('/builder');
+    await page.goto('/');
     
     // 1. Switch to Bid Reviewer (BidViewer)
     const roleSelect = page.locator('#persona-select');
@@ -267,13 +273,13 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
 
   test('capture before screenshot AB-1047', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/builder');
+    await page.goto('/');
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1047-before.png', fullPage: true });
   });
 
   test('should verify decomposed builder components, preview API integration, zero axe violations, and capture after screenshot AB-1047', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/builder');
+    await page.goto('/');
     
     await expect(page.locator('app-role-palette')).toBeVisible();
     await expect(page.locator('app-workstream-board')).toBeVisible();
@@ -283,5 +289,27 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
     expect(scanResults.violations).toEqual([]);
 
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1047-after.png', fullPage: true });
+  });
+
+  test('capture before screenshot AB-1044', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1044-before.png', fullPage: true });
+  });
+
+  test('should load roles and workstreams dynamically from API per AB-1044 with zero axe violations', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    await expect(page.locator('.role-card', { hasText: 'Junior Dev' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Discovery' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Alpha' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Beta' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Live' })).toBeVisible();
+
+    const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+    expect(accessibilityScanResults.violations).toEqual([]);
+
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1044-after.png', fullPage: true });
   });
 });

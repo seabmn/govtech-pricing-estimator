@@ -29,6 +29,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Seed database on startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<EstimatorDbContext>();
+    await DbInitializer.SeedAsync(db);
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

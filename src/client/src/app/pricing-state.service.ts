@@ -85,7 +85,18 @@ export class PricingStateService {
     { name: 'Delivery Lead', rate: 750, sfia: 'Level 5', desc: 'Manages multidisciplinary agile delivery teams and stakeholder engagement.' }
   ];
 
-  readonly workstreams = ['Discovery', 'Alpha', 'Beta', 'Live'];
+  readonly workstreams = signal<string[]>(['Discovery', 'Alpha', 'Beta', 'Live']);
+
+  loadWorkstreams() {
+    this.http.get<string[]>('/api/workstreams').subscribe({
+      next: (wsList) => {
+        if (wsList && wsList.length > 0) {
+          this.workstreams.set(wsList);
+        }
+      },
+      error: () => {}
+    });
+  }
 
   readonly roles = signal<Record<string, number>>({
     'Junior Dev': 450,

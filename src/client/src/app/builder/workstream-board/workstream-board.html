@@ -36,7 +36,7 @@
                       class="move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
-                      @for (ws of state.workstreams; track ws) {
+                      @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
@@ -100,7 +100,7 @@
                       class="move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
-                      @for (ws of state.workstreams; track ws) {
+                      @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
@@ -164,7 +164,7 @@
                       class="move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
-                      @for (ws of state.workstreams; track ws) {
+                      @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
@@ -228,7 +228,7 @@
                       class="move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
-                      @for (ws of state.workstreams; track ws) {
+                      @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>

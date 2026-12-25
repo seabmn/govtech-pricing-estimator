@@ -9,6 +9,8 @@ public class EstimatorDbContext : DbContext
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
     public DbSet<PersonaEntity> Personas => Set<PersonaEntity>();
+    public DbSet<RoleRateEntity> RoleRates => Set<RoleRateEntity>();
+    public DbSet<WorkstreamEntity> Workstreams => Set<WorkstreamEntity>();
 
     public EstimatorDbContext()
     {
@@ -62,5 +64,18 @@ public class EstimatorDbContext : DbContext
             new PersonaEntity { Code = "DeliveryManager", Name = "Delivery Manager", Description = "Can build, save, and edit allocations up to 10% max discount.", CanSave = true, CanDelete = false, CanEditRateCard = false, MaxDiscount = 10m },
             new PersonaEntity { Code = "CommercialDirector", Name = "Commercial Director", Description = "Full access: unrestricted discount %, delete saved estimates, and edit day rates on rate card.", CanSave = true, CanDelete = true, CanEditRateCard = true, MaxDiscount = 100m }
         );
+
+        modelBuilder.Entity<RoleRateEntity>(entity =>
+        {
+            entity.HasKey(r => r.Name);
+            entity.Property(r => r.Name).IsRequired().HasMaxLength(100);
+            entity.Property(r => r.DayRate).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<WorkstreamEntity>(entity =>
+        {
+            entity.HasKey(w => w.Id);
+            entity.Property(w => w.Name).IsRequired().HasMaxLength(100);
+        });
     }
 }

@@ -17,6 +17,19 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
       });
     });
 
+    // Mock /api/personas
+    await page.route('**/api/personas', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          { code: 'BidViewer', name: 'Bid Reviewer', canSave: false, canDelete: false, canEditRateCard: false, maxDiscount: 0 },
+          { code: 'DeliveryManager', name: 'Delivery Manager', canSave: true, canDelete: false, canEditRateCard: false, maxDiscount: 10 },
+          { code: 'CommercialDirector', name: 'Commercial Director', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 }
+        ])
+      });
+    });
+
     // Mock /api/estimates GET and POST
     let savedEstimates: any[] = [];
     await page.route('**/api/estimates', async (route) => {
@@ -208,5 +221,47 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
 
     // Capture after screenshot for AB-1045
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1045-after.png', fullPage: true });
+  });
+
+  test('capture before screenshot AB-1046', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1046-before.png', fullPage: true });
+  });
+
+  test('should verify active user role selector, role-based permission enforcement, zero axe violations, and capture after screenshot AB-1046', async ({ page }) => {
+    await page.goto('/builder');
+    
+    // 1. Switch to Bid Reviewer (BidViewer)
+    const roleSelect = page.locator('#persona-select');
+    await roleSelect.selectOption('BidViewer');
+    
+    // Try to click Save Estimate -> should show restriction banner
+    await page.click('button:has-text("Save Estimate")');
+    await expect(page.locator('.gds-notification-banner')).toBeVisible();
+    await expect(page.locator('.gds-notification-banner')).toContainText('Bid Reviewer role is read-only');
+
+    // Verify discount input is disabled for BidViewer
+    const discountInput = page.locator('#discount-input');
+    await expect(discountInput).toBeDisabled();
+
+    // 2. Switch to Delivery Manager
+    await roleSelect.selectOption('DeliveryManager');
+    // Try discount 15% -> capped at 10%
+    await discountInput.fill('15');
+    await expect(discountInput).toHaveValue('10');
+    await expect(page.locator('.gds-notification-banner')).toContainText('Delivery Manager role permits discounts up to 10% max');
+
+    // 3. Switch to Commercial Director (Full access)
+    await roleSelect.selectOption('CommercialDirector');
+    await discountInput.fill('20');
+    await expect(discountInput).toHaveValue('20');
+
+    // Accessibility scan
+    const scanResults = await new AxeBuilder({ page }).analyze();
+    expect(scanResults.violations).toEqual([]);
+
+    // Capture after screenshot for AB-1046
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1046-after.png', fullPage: true });
   });
 });

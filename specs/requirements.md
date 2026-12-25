@@ -29,10 +29,16 @@
 ### Multi-Page Navigation & GDS / GOV.UK Service Branding (AB#1045)
 - **Authentic GDS Chrome (`UI-09`)**: Crown-style `#0B0C0C` header bar with service title, `BETA` phase banner, primary navigation bar with `aria-current="page"` on active routes, and public-sector Open Government Licence footer.
 - **Multi-Page Angular Routing (`app.routes.ts`)**:
-  - `/builder` (**Estimate Builder**): Role Palette, Drag-and-Drop / Touch Workstream Board, and Live Cost Summary.
-  - `/estimates` (**Saved Estimates Register**): Full-page searchable/filterable table of saved SQL Server estimates with Gross Total, Creation Date, Load into Builder action, and Delete action.
-  - `/rate-card` (**SFIA Day-Rate Card**): Read-only reference table of all SQL Server day rates (`GET /api/roles`) with localized role descriptions and SFIA levels.
+  - `/builder` (**Estimate Builder**): Role Palette, Role-Based Permissions, Drag-and-Drop / Touch Workstream Board, and Live Cost Summary.
+  - `/estimates` (**Saved Estimates Register**): Full-page searchable/filterable table of saved SQL Server estimates with Gross Total, Creation Date, Load into Builder action, and Delete action (role-gated).
+  - `/rate-card` (**SFIA Day-Rate Card**): Read-only reference table of all SQL Server day rates (`GET /api/roles`) with localized role descriptions and SFIA levels (role-gated day rate editing for Commercial Director).
 - **Complete Localization & Accessibility**: All page headings, navigation links, filters, tables, and ARIA attributes fully localized across `en-GB`, `cy-GB`, and `gd-GB`. Zero `@axe-core/playwright` accessibility violations across all routes and viewports (`1280x800` and `375x812`).
+
+### Active User Role Selector & Role-Based Permissions (AB#1046)
+- **SQL Server-Backed Personas (`GET /api/personas`)**: Returns 3 government user roles (`BidViewer`, `DeliveryManager`, `CommercialDirector`) with explicit permission definitions (`Bid Reviewer`, `Delivery Manager`, `Commercial Director`).
+- **Active Role Selector**: Accessible dropdown in GDS header/phase banner (persisted to `localStorage`, localized in `en-GB`, `cy-GB`, `gd-GB`).
+- **Permission Enforcement**: Dynamically restricts UI actions (Saving, Deleting, Discount % caps up to 10% for Delivery Manager, Day-rate editing) based on active persona, displaying clear GDS notification banners for role restrictions.
+- **Verification & Accessibility**: Playwright E2E tests verifying role switching and permission enforcement with zero `@axe-core/playwright` violations.
 
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).

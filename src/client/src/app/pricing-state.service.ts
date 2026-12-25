@@ -15,6 +15,54 @@ export class PricingStateService {
     (typeof localStorage !== 'undefined' && localStorage.getItem('govtech_locale') as SupportedLocale) || 'en-GB'
   );
 
+  readonly activePersona = signal<string>(
+    (typeof localStorage !== 'undefined' && localStorage.getItem('govtech_active_persona')) || 'CommercialDirector'
+  );
+
+  readonly personas = signal<any[]>([
+    { code: 'BidViewer', name: 'Bid Reviewer', canSave: false, canDelete: false, canEditRateCard: false, maxDiscount: 0 },
+    { code: 'DeliveryManager', name: 'Delivery Manager', canSave: true, canDelete: false, canEditRateCard: false, maxDiscount: 10 },
+    { code: 'CommercialDirector', name: 'Commercial Director', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 }
+  ]);
+
+  readonly restrictionMessage = signal<string | null>(null);
+
+  setActivePersona(code: string) {
+    this.activePersona.set(code);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('govtech_active_persona', code);
+    }
+    this.restrictionMessage.set(null);
+  }
+
+  readonly currentPersonaObj = computed(() => {
+    const code = this.activePersona();
+    return this.personas().find(p => p.code === code) || this.personas().find(p => p.code === 'CommercialDirector') || { code: 'CommercialDirector', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 };
+  });
+
+  setDiscountPercent(val: any) {
+    const num = Number(val) || 0;
+    const max = this.currentPersonaObj().maxDiscount ?? 100;
+    if (num > max) {
+      this.restrictionMessage.set(this.currentPersonaObj().code === 'BidViewer' ? this.t('bidViewerRestriction') : this.t('deliveryManagerRestriction'));
+      this.discountPercent.set(max);
+    } else {
+      this.restrictionMessage.set(null);
+      this.discountPercent.set(num);
+    }
+  }
+
+  loadPersonas() {
+    this.http.get<any[]>('/api/personas').subscribe({
+      next: (list) => {
+        if (list && list.length > 0) {
+          this.personas.set(list);
+        }
+      },
+      error: () => {}
+    });
+  }
+
   setLocale(locale: SupportedLocale) {
     this.currentLocale.set(locale);
     if (typeof localStorage !== 'undefined') {
@@ -195,6 +243,12 @@ export class PricingStateService {
   }
 
   saveEstimate() {
+    if (!this.currentPersonaObj().canSave) {
+      const msg = this.t('bidViewerRestriction');
+      this.restrictionMessage.set(msg);
+      alert(msg);
+      return;
+    }
     const payload = {
       title: this.estimateTitle(),
       discountPercent: Number(this.discountPercent()) || 0,
@@ -253,6 +307,12 @@ export class PricingStateService {
 
   deleteEstimate(id: string, event: Event) {
     event.stopPropagation();
+    if (!this.currentPersonaObj().canDelete) {
+      const msg = this.currentPersonaObj().code === 'BidViewer' ? this.t('bidViewerRestriction') : this.t('deliveryManagerRestriction');
+      this.restrictionMessage.set(msg);
+      alert(msg);
+      return;
+    }
     if (confirm(this.t('deleteEstimateConfirm'))) {
       this.http.delete(`/api/estimates/${id}`).subscribe({
         next: () => {

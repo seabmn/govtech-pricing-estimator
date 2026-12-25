@@ -13,7 +13,7 @@ Execute this lifecycle for every decision request while minimizing tool turns:
    - **3. Per-Project Breakdown:** Files changed and rationale per modified project.
    - **4. Standards Compliance Audit:** Explicit `[PASS]`/`[WARNING]`/`[BLOCKER]` checklist citing `NET-01`..`NET-05` / `ANG-01`..`UI-05`.
    - **5. Visual Before & After (UI changes only):** Relative Markdown image links to `assets/<STORY-ID>-before.png` and `assets/<STORY-ID>-after.png`.
-   - **6. Live Verification & Human Sign-Off Checklist:** How to test locally + clean `- [ ]` review checkboxes.
+   - **6. Live Verification & Human Sign-Off Checklist:** How to test locally + clean unchecked `- [ ]` review checkboxes (never pre-check human sign-off boxes).
 
 ---
 # Project Overrides: GovTech Pricing Estimator
@@ -25,4 +25,5 @@ Inherits global standards from `~/.config/opencode/AGENTS.md` and `~/.config/ope
 - `src/Pricing.Infrastructure`: EF Core `EstimatorDbContext` targeting SQL Server 2025 (`Server=localhost;Database=GovTechEstimator;Trusted_Connection=True;TrustServerCertificate=True`).
 - `src/Pricing.Api`: Thin ASP.NET Core controllers.
 - `src/client`: Angular SPA (`http://localhost:4200`).
+
 

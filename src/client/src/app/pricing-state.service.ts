@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { SupportedLocale, TRANSLATIONS } from './i18n';
+import { NotificationService } from './notifications/notification.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +11,7 @@ import { SupportedLocale, TRANSLATIONS } from './i18n';
 export class PricingStateService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private notificationService = inject(NotificationService);
 
   readonly currentLocale = signal<SupportedLocale>(
     (typeof localStorage !== 'undefined' && localStorage.getItem('govtech_locale') as SupportedLocale) || 'en-GB'
@@ -257,7 +259,7 @@ export class PricingStateService {
     if (!this.currentPersonaObj().canSave) {
       const msg = this.t('bidViewerRestriction');
       this.restrictionMessage.set(msg);
-      alert(msg);
+      this.notificationService.show('error', msg);
       return;
     }
     const payload = {
@@ -279,10 +281,10 @@ export class PricingStateService {
       this.http.put<any>(`/api/estimates/${id}`, payload).subscribe({
         next: () => {
           this.loadEstimates();
-          alert(this.t('estimateUpdated'));
+          this.notificationService.show('success', this.t('estimateUpdated'));
         },
         error: (err) => {
-          alert(this.t('errorUpdating') + (err.error?.message || err.message));
+          this.notificationService.show('error', this.t('errorUpdating') + (err.error?.message || err.message));
         }
       });
     } else {
@@ -290,10 +292,10 @@ export class PricingStateService {
         next: (created) => {
           this.currentEstimateId.set(created.id);
           this.loadEstimates();
-          alert(this.t('estimateSaved'));
+          this.notificationService.show('success', this.t('estimateSaved'));
         },
         error: (err) => {
-          alert(this.t('errorSaving') + (err.error?.message || err.message));
+          this.notificationService.show('error', this.t('errorSaving') + (err.error?.message || err.message));
         }
       });
     }
@@ -321,11 +323,10 @@ export class PricingStateService {
     if (!this.currentPersonaObj().canDelete) {
       const msg = this.currentPersonaObj().code === 'BidViewer' ? this.t('bidViewerRestriction') : this.t('deliveryManagerRestriction');
       this.restrictionMessage.set(msg);
-      alert(msg);
+      this.notificationService.show('error', msg);
       return;
     }
-    if (confirm(this.t('deleteEstimateConfirm'))) {
-      this.http.delete(`/api/estimates/${id}`).subscribe({
+    this.http.delete(`/api/estimates/${id}`).subscribe({
         next: () => {
           this.loadEstimates();
           if (this.currentEstimateId() === id) {
@@ -333,10 +334,9 @@ export class PricingStateService {
           }
         },
         error: () => {
-          alert(this.t('errorDeleting'));
+          this.notificationService.show('error', this.t('errorDeleting'));
         }
       });
-    }
   }
 
   formatCurrency(amount: number): string {

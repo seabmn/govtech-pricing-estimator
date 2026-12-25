@@ -1,4 +1,22 @@
-﻿# Project Overrides: GovTech Pricing Estimator
+﻿# Global Standard Working Practices (Lean RPD Protocol)
+Execute this lifecycle for every decision request while minimizing tool turns:
+1. **Branch:** Create and checkout `feat/<story-id>-<slug>` from `master`.
+2. **Read Relevant Standard Only:** Read `.opencode/standards/dotnet-csharp.md` for C# changes, `.opencode/standards/angular-ui.md` for UI changes, plus `.opencode/standards/security.md` whenever touching API, persistence, config, or user inputs, and local `AGENTS.md`.
+3. **Before Screenshot (UI changes only):** Capture `specs/reviews/assets/<STORY-ID>-before.png` via Playwright before editing `src/client`.
+4. **Spec Update First:** Update `specs/*.md` cleanly (never delete existing `Resolved Decisions`).
+5. **Scoped Code Generation:** Regenerate ONLY the minimal files required by the spec change.
+6. **Batched Verification:** Run `dotnet build GovTechEstimator.slnx --warnaserror ; dotnet test tests/Pricing.Tests/Pricing.Tests.csproj` in one bash call (and `npm run build ; npm run test:e2e` in `src/client` if UI changed; max 2 retry attempts).
+7. **After Screenshot (UI changes only):** Capture `specs/reviews/assets/<STORY-ID>-after.png` via Playwright after tests pass.
+8. **Write Story-Scoped Review Pack:** Create `specs/reviews/<STORY-ID>-review-pack.md` containing:
+   - **1. Specification Delta:** Summary + `git diff specs/` output.
+   - **2. Architectural & Blast-Radius Impact:** `git diff --stat` and list of untouched projects.
+   - **3. Per-Project Breakdown:** Files changed and rationale per modified project.
+   - **4. Standards Compliance Audit:** Explicit `[PASS]`/`[WARNING]`/`[BLOCKER]` checklist citing `NET-01`..`NET-05` / `ANG-01`..`UI-05`.
+   - **5. Visual Before & After (UI changes only):** Relative Markdown image links to `assets/<STORY-ID>-before.png` and `assets/<STORY-ID>-after.png`.
+   - **6. Live Verification & Human Sign-Off Checklist:** How to test locally + clean `- [ ]` review checkboxes.
+
+---
+# Project Overrides: GovTech Pricing Estimator
 Inherits global standards from `~/.config/opencode/AGENTS.md` and `~/.config/opencode/standards/*.md`.
 
 ## Solution Topology & Blast-Radius Overrides
@@ -7,3 +25,4 @@ Inherits global standards from `~/.config/opencode/AGENTS.md` and `~/.config/ope
 - `src/Pricing.Infrastructure`: EF Core `EstimatorDbContext` targeting SQL Server 2025 (`Server=localhost;Database=GovTechEstimator;Trusted_Connection=True;TrustServerCertificate=True`).
 - `src/Pricing.Api`: Thin ASP.NET Core controllers.
 - `src/client`: Angular SPA (`http://localhost:4200`).
+

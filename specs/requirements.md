@@ -46,10 +46,11 @@
 - **Permission Enforcement**: Dynamically restricts UI actions (Saving, Deleting, Discount % caps up to 10% for Delivery Manager, Day-rate editing) based on active persona, displaying clear GDS notification banners for role restrictions.
 - **Verification & Accessibility**: Playwright E2E tests verifying role switching and permission enforcement with zero `@axe-core/playwright` violations.
 
-### Architectural Hardening & Component Decomposition (AB#1047)
-- **Architecture Tests (`NET-02`)**: Reflection-based `ArchitectureTests.cs` in `tests/Pricing.Tests` asserting layer boundaries across `.NET` assemblies (`Pricing.Domain`, `Pricing.Application`, `Pricing.Infrastructure`, `Pricing.Api`).
-- **Single-Source Preview API (`POST /api/estimates/preview`)**: Backend endpoint in `EstimatesController` delegating calculations to `PricingCalculator` as the single source of truth.
-- **Angular Component Decomposition**: Estimate Builder decomposed into standalone modular components (`RolePaletteComponent`, `WorkstreamBoardComponent`, `CostSummaryComponent`) maintaining full trilingual support, GDS branding, persistence, and role-based permissions.
+### Enterprise Architectural Hardening (AB#1050)
+- **Zero EF Core in Controllers**: API Controllers delegate to Application Services (`IRoleService`, `IWorkstreamService`, `IPersonaService`).
+- **Domain Invariants**: Core business logic encapsulated in Domain models with `DomainException` handling.
+- **Resilience**: `AddApplication()` and `AddInfrastructure()` extensions; `CancellationToken` thread-through; Global `IExceptionHandler` mapping `DomainException` to RFC 7807 `ProblemDetails`.
+- **RBAC Enforcement**: Angular `HttpInterceptor` propagates `X-Active-Persona` header; API enforces role-based policy on write/delete operations.
 
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).

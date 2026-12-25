@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Pricing.Application\Pricing.Application.csproj" />
     <ProjectReference Include="..\Pricing.Infrastructure\Pricing.Infrastructure.csproj" />
+    <ProjectReference Include="..\Pricing.Domain\Pricing.Domain.csproj" />
   </ItemGroup>
 
 </Project>

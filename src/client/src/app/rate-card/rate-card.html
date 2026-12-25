@@ -1,0 +1,30 @@
+<div class="rate-card-page">
+  <div class="page-header">
+    <h2>{{ state.t('rateCardTitle') }}</h2>
+  </div>
+
+  <div class="table-container">
+    <table class="rate-table" role="table">
+      <thead>
+        <tr>
+          <th>{{ state.t('role') }}</th>
+          <th>{{ state.t('sfiaLevel') }}</th>
+          <th>{{ state.t('roleDescription') }}</th>
+          <th class="text-right">{{ state.t('dailyRate') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of state.rolePalette; track item.name) {
+          <tr>
+            <td class="font-medium">{{ state.t(item.name) }}</td>
+            <td><span class="sfia-badge">{{ item.sfia }}</span></td>
+            <td class="desc-cell">{{ item.desc }}</td>
+            <td class="text-right text-primary font-bold">
+              {{ state.formatCurrency(state.roles()[item.name] ?? item.rate) }}{{ state.t('daySuffix') }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

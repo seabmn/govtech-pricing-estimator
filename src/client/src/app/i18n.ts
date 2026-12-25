@@ -50,7 +50,20 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     add: 'Add',
     addToWorkstream: 'Add to workstream',
     moveToWorkstream: 'Move to workstream',
-    selectTargetWorkstream: 'Select target workstream'
+    selectTargetWorkstream: 'Select target workstream',
+    navBuilder: 'Estimate Builder',
+    navEstimates: 'Saved Estimates',
+    navRateCard: 'SFIA Rate Card',
+    betaTag: 'BETA',
+    betaBannerText: 'This is a new service – your feedback will help us to improve it.',
+    searchPlaceholder: 'Search saved estimates...',
+    creationDate: 'Creation Date',
+    actions: 'Actions',
+    loadIntoBuilder: 'Load into Builder',
+    rateCardTitle: 'SFIA Day-Rate Card',
+    sfiaLevel: 'SFIA Level',
+    roleDescription: 'Description',
+    licenceText: 'All content is available under the Open Government Licence v3.0, except where otherwise stated'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -101,7 +114,20 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     add: 'Ychwanegu',
     addToWorkstream: 'Ychwanegu at ffrydwaith',
     moveToWorkstream: 'Symud i ffrydwaith',
-    selectTargetWorkstream: 'Dewis ffrydwaith targed'
+    selectTargetWorkstream: 'Dewis ffrydwaith targed',
+    navBuilder: 'Adeiladwr Amcangyfrif',
+    navEstimates: 'Amcangyfrifon a Gadwyd',
+    navRateCard: 'Cerdyn Cyfradd SFIA',
+    betaTag: 'BETA',
+    betaBannerText: 'Gwasanaeth newydd yw hwn – bydd eich adborth yn ein helpu i’w wella.',
+    searchPlaceholder: 'Chwilio am amcangyfrifon a gadwyd...',
+    creationDate: 'Dyddiad Creu',
+    actions: 'Gweithredoedd',
+    loadIntoBuilder: "Llwytho i'r Adeiladwr",
+    rateCardTitle: 'Cerdyn Cyfradd Dyddiol SFIA',
+    sfiaLevel: 'Lefel SFIA',
+    roleDescription: 'Disgrifiad',
+    licenceText: 'Mae yr holl gynnwsten ar gael o dan Drwydded Llywodraeth Agored v3.0, ac eithbi lle nodir yn wahanol'
   },
   'gd-GB': {
     appTitle: 'Measgaiche Prìsean GovTech',
@@ -152,6 +178,19 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     add: 'Cuir ris',
     addToWorkstream: 'Cuir ris sruth-obrach',
     moveToWorkstream: 'Gluais gu sruth-obrach',
-    selectTargetWorkstream: 'Tagh sruth-obrach targaid'
+    selectTargetWorkstream: 'Tagh sruth-obrach targaid',
+    navBuilder: 'Neach-togail Measgaiche',
+    navEstimates: 'Measgaichean Sàbhailte',
+    navRateCard: 'Cairt Reata SFIA',
+    betaTag: 'BETA',
+    betaBannerText: 'Is seirbheis ùr a seo - chuidich do bheachd sinn ri leasachadh.',
+    searchPlaceholder: 'Lorg measgaichean sàbhailte...',
+    creationDate: 'Ceann-latha Cruthachaidh',
+    actions: 'Gnìomhan',
+    loadIntoBuilder: 'Luchd a-steach don Neach-togail',
+    rateCardTitle: 'Cairt Reata Làitheil SFIA',
+    sfiaLevel: 'Ìre SFIA',
+    roleDescription: 'Tuairisgeul',
+    licenceText: 'Tha a h-uile susbaint ri fhaighinn fo Cead Riaghaltas Fosgailte v3.0, ach far a bheil a chàch air innse'
   }
 };

@@ -1,11 +1,10 @@
-$primary-color: #2563eb;
-$primary-hover: #1d4ed8;
-$bg-color: #f8fafc;
-$card-bg: #ffffff;
-$border-color: #e2e8f0;
-$text-main: #1e293b;
-$text-muted: #64748b;
-$danger-color: #ef4444;
+$gds-black: #0b0c0c;
+$gds-white: #ffffff;
+$gds-grey-1: #f3f2f1;
+$gds-grey-2: #b1b4b6;
+$gds-blue: #1d70b8;
+$gds-blue-hover: #003078;
+$gds-focus: #ffdd00;
 
 * {
   box-sizing: border-box;
@@ -14,9 +13,9 @@ $danger-color: #ef4444;
 body, html {
   margin: 0;
   padding: 0;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  background-color: $bg-color;
-  color: $text-main;
+  font-family: GDS Transport, Arial, sans-serif;
+  background-color: $gds-grey-1;
+  color: $gds-black;
   height: 100vh;
 }
 
@@ -25,27 +24,53 @@ body, html {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+
+  @media (max-width: 767px) {
+    height: auto;
+    overflow: visible;
+  }
 }
 
-.app-header {
-  background: $card-bg;
-  border-bottom: 1px solid $border-color;
-  padding: 1rem 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+// GDS Header
+.gds-header {
+  background-color: $gds-black;
+  color: $gds-white;
+  border-bottom: 4px solid $gds-blue;
+  padding: 0.75rem 1.5rem;
 
-  h1 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 0;
-    color: $text-main;
+  &__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+    }
   }
 
-  .header-actions {
+  &__brand {
     display: flex;
+    align-items: center;
     gap: 0.75rem;
+
+    .gds-crown {
+      font-size: 1.25rem;
+    }
+
+    .gds-header__title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: $gds-white;
+      text-decoration: none;
+    }
+  }
+
+  &__actions {
+    display: flex;
     align-items: center;
 
     .language-selector {
@@ -55,569 +80,197 @@ body, html {
 
       .language-label {
         font-size: 0.85rem;
-        font-weight: 500;
-        color: $text-muted;
+        color: $gds-grey-2;
       }
 
       .language-select {
-        padding: 0.4rem 0.6rem;
-        border: 1px solid $border-color;
-        border-radius: 6px;
-        background: white;
+        padding: 0.3rem 0.5rem;
+        background: $gds-white;
+        color: $gds-black;
+        border: 2px solid $gds-black;
+        border-radius: 4px;
         font-size: 0.85rem;
-        font-weight: 500;
         cursor: pointer;
-        &:focus {
-          outline: none;
-          border-color: $primary-color;
-          box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
-        }
-      }
-    }
 
-    .title-input {
-      padding: 0.5rem 0.75rem;
-      border: 1px solid $border-color;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      width: 240px;
-      &:focus {
-        outline: none;
-        border-color: $primary-color;
-        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        &:focus {
+          outline: 3px solid $gds-focus;
+          outline-offset: 0;
+          background-color: $gds-focus;
+          color: $gds-black;
+        }
       }
     }
   }
 }
 
+// Phase Banner
+.gds-phase-banner {
+  background-color: $gds-white;
+  border-bottom: 1px solid $gds-grey-2;
+  padding: 0.5rem 1.5rem;
+
+  &__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  &__tag {
+    background-color: $gds-blue;
+    color: $gds-white;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  &__text {
+    color: $gds-black;
+  }
+}
+
+// Navigation Bar
+.gds-navigation {
+  background-color: $gds-white;
+  border-bottom: 1px solid $gds-grey-2;
+  min-height: 48px;
+
+  &__list {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    margin-top: 0;
+    margin-bottom: 0;
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    color: $gds-blue;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1rem;
+    position: relative;
+
+    &:hover {
+      color: $gds-blue-hover;
+      text-decoration: underline;
+    }
+
+    &.active {
+      color: $gds-black;
+      border-bottom: 4px solid $gds-blue;
+    }
+
+    &:focus {
+      outline: 3px solid $gds-focus;
+      outline-offset: 0;
+      background-color: $gds-focus;
+      color: $gds-black;
+    }
+  }
+}
+
+// Main Content Outlet
+.gds-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #f8fafc;
+
+  @media (max-width: 767px) {
+    overflow: visible;
+    height: auto;
+  }
+}
+
+// GDS Footer
+.gds-footer {
+  background-color: $gds-grey-1;
+  border-top: 1px solid $gds-grey-2;
+  padding: 1.5rem;
+  font-size: 0.85rem;
+  color: #505a5f;
+
+  &__container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+  }
+
+  &__licence-description {
+    margin: 0;
+    max-width: 700px;
+  }
+
+  &__copyright {
+    font-weight: 700;
+  }
+}
+
+// Global button styles
 .btn {
   padding: 0.5rem 1rem;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: background 0.2s, border-color 0.2s;
+  border: 2px solid transparent;
+  transition: background 0.2s;
 
   &.btn-primary {
-    background-color: $primary-color;
+    background-color: #00703c;
     color: white;
     &:hover {
-      background-color: $primary-hover;
+      background-color: #005a30;
     }
   }
 
   &.btn-secondary {
-    background-color: white;
-    color: $text-main;
-    border-color: $border-color;
+    background-color: #f3f2f1;
+    color: $gds-black;
+    border-color: #0b0c0c;
     &:hover {
-      background-color: $bg-color;
+      background-color: #dbdad9;
     }
   }
 
   &.btn-block {
     width: 100%;
   }
-}
 
-.main-layout {
-  display: flex;
-  flex: 1;
-  overflow: hidden;
-}
-
-.left-panel {
-  width: 280px;
-  background: $card-bg;
-  border-right: 1px solid $border-color;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-
-  .panel-section {
-    padding: 1.25rem;
-    border-bottom: 1px solid $border-color;
-
-    h2 {
-      font-size: 1rem;
-      font-weight: 600;
-      margin: 0 0 0.25rem 0;
-    }
-
-    .panel-hint {
-      font-size: 0.8rem;
-      color: $text-muted;
-      margin: 0 0 1rem 0;
-    }
-  }
-
-  .role-palette-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .role-card {
-    background: $bg-color;
-    border: 1px solid $border-color;
-    border-radius: 6px;
-    padding: 0.75rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: grab;
-    transition: transform 0.1s, box-shadow 0.1s;
-
-    &:hover {
-      border-color: $primary-color;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    }
-
-    &:active {
-      cursor: grabbing;
-    }
-
-    .role-info {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-
-      .role-name {
-        font-weight: 600;
-        font-size: 0.9rem;
-      }
-
-      .role-rate {
-        font-size: 0.8rem;
-        color: $text-muted;
-      }
-    }
-
-    .drag-handle {
-      color: $text-muted;
-      font-size: 0.9rem;
-      letter-spacing: -2px;
-    }
-  }
-
-  .saved-section {
-    flex: 1;
-    background: #fafafa;
-
-    .empty-text {
-      font-size: 0.85rem;
-      color: $text-muted;
-      font-style: italic;
-    }
-
-    .saved-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .saved-item {
-      background: white;
-      border: 1px solid $border-color;
-      border-radius: 6px;
-      padding: 0.75rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: border-color 0.2s;
-
-      &:hover {
-        border-color: $primary-color;
-      }
-
-      .saved-details {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-
-        .saved-title {
-          font-weight: 500;
-          font-size: 0.85rem;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .saved-total {
-          font-size: 0.8rem;
-          color: $primary-color;
-          font-weight: 600;
-        }
-      }
-
-      .btn-icon-danger {
-        background: none;
-        border: none;
-        color: $text-muted;
-        font-size: 1.2rem;
-        cursor: pointer;
-        padding: 0 0.25rem;
-        &:hover {
-          color: $danger-color;
-        }
-      }
-    }
-  }
-}
-
-.center-board {
-  flex: 1;
-  background: $bg-color;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-
-  .board-header {
-    margin-bottom: 1.25rem;
-    h2 {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin: 0;
-    }
-    .board-hint {
-      font-size: 0.85rem;
-      color: $text-muted;
-      margin: 0.2rem 0 0 0;
-    }
-  }
-
-  .workstreams-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    flex: 1;
-    align-items: start;
-
-    @media (max-width: 1200px) {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  .workstream-column {
-    background: $card-bg;
-    border: 1px solid $border-color;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    min-height: 400px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-
-    .workstream-header {
-      padding: 1rem;
-      border-bottom: 1px solid $border-color;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-
-      h3 {
-        font-size: 0.95rem;
-        font-weight: 600;
-        margin: 0;
-      }
-
-      .badge {
-        font-size: 0.75rem;
-        background: $bg-color;
-        color: $text-muted;
-        padding: 0.2rem 0.5rem;
-        border-radius: 12px;
-        border: 1px solid $border-color;
-      }
-    }
-
-    .workstream-content {
-      padding: 1rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-
-      .drop-placeholder {
-        border: 2px dashed $border-color;
-        border-radius: 6px;
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: $text-muted;
-        font-size: 0.85rem;
-        min-height: 120px;
-        background: #fafafa;
-      }
-
-      .allocations-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-      }
-
-      .allocation-row {
-        background: $bg-color;
-        border: 1px solid $border-color;
-        border-radius: 6px;
-        padding: 0.75rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-
-        .alloc-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-
-          .alloc-role {
-            font-weight: 600;
-            font-size: 0.85rem;
-          }
-
-          .btn-delete {
-            background: none;
-            border: none;
-            color: $text-muted;
-            font-size: 1rem;
-            cursor: pointer;
-            &:hover {
-              color: $danger-color;
-            }
-          }
-        }
-
-        .alloc-details {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 0.8rem;
-          color: $text-muted;
-
-          .days-input-group {
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-
-            .days-input {
-              width: 55px;
-              padding: 0.2rem 0.4rem;
-              border: 1px solid $border-color;
-              border-radius: 4px;
-              font-size: 0.8rem;
-              text-align: center;
-            }
-          }
-
-          .alloc-cost {
-            font-weight: 600;
-            color: $text-main;
-          }
-        }
-      }
-    }
-  }
-}
-
-.right-panel {
-  width: 320px;
-  background: $card-bg;
-  border-left: 1px solid $border-color;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-
-  .panel-section {
-    padding: 1.25rem;
-
-    h2 {
-      font-size: 1rem;
-      font-weight: 600;
-      margin: 0 0 1rem 0;
-    }
-  }
-
-  .settings-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid $border-color;
-
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: $text-muted;
-
-      .setting-input {
-        width: 80px;
-        padding: 0.3rem 0.5rem;
-        border: 1px solid $border-color;
-        border-radius: 4px;
-        font-size: 0.85rem;
-        text-align: right;
-        &:focus {
-          outline: none;
-          border-color: $primary-color;
-        }
-      }
-    }
-  }
-
-  .summary-breakdown {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-    font-size: 0.9rem;
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      color: $text-muted;
-
-      .val {
-        font-weight: 500;
-        color: $text-main;
-      }
-
-      &.discount-row {
-        color: #16a34a;
-        .val {
-          color: #16a34a;
-        }
-      }
-
-      &.gross-row {
-        border-top: 2px solid $border-color;
-        padding-top: 0.75rem;
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: $text-main;
-
-        .val {
-          color: $primary-color;
-        }
-      }
-    }
-  }
-
-  .summary-actions {
-    margin-top: auto;
-  }
-}
-
-.role-actions-touch {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 0.5rem;
-
-  .touch-ws-select {
-    flex: 1;
-    padding: 0.3rem;
-    border: 1px solid $border-color;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    background: white;
-  }
-
-  .btn-sm {
-    padding: 0.3rem 0.6rem;
-    font-size: 0.8rem;
-  }
-}
-
-.alloc-actions-mobile {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-
-  .move-ws-select {
-    padding: 0.2rem;
-    border: 1px solid $border-color;
-    border-radius: 4px;
-    font-size: 0.75rem;
-    background: white;
-  }
-}
-
-@media (max-width: 767px) {
-  body, html {
-    height: auto;
-    overflow-y: auto;
-  }
-
-  .app-container {
-    height: auto;
-    overflow: visible;
-  }
-
-  .app-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-    padding: 1rem;
-
-    .header-actions {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.5rem;
-
-      .title-input {
-        width: 100%;
-      }
-
-      .language-selector {
-        justify-content: space-between;
-      }
-    }
-  }
-
-  .main-layout {
-    flex-direction: column;
-    overflow: visible;
-    height: auto;
-  }
-
-  .left-panel {
-    width: 100%;
-    max-height: none;
-    border-right: none;
-    border-bottom: 1px solid $border-color;
-  }
-
-  .center-board {
-    width: 100%;
-    overflow: visible;
-    height: auto;
-    padding: 1rem;
-
-    .workstreams-grid {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-  }
-
-  .right-panel {
-    width: 100%;
-    border-left: none;
-    border-top: 1px solid $border-color;
-    height: auto;
-  }
-
-  .role-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-
-    .drag-handle {
-      display: none;
-    }
+  &:focus {
+    outline: 3px solid $gds-focus;
+    outline-offset: 0;
+    background-color: $gds-focus !important;
+    color: $gds-black !important;
   }
 }

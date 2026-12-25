@@ -1,10 +1,10 @@
 <aside class="right-panel" [attr.aria-label]="state.t('liveCostSummary')">
   <div class="panel-section summary-section">
-    <h2>{{ state.t('liveCostSummary') }}</h2>
+    <h2 class="govuk-heading-m">{{ state.t('liveCostSummary') }}</h2>
 
     <div class="settings-group">
       <div class="setting-row">
-        <label for="discount-input">{{ state.t('discountPercent') }}</label>
+        <label class="govuk-label" for="discount-input">{{ state.t('discountPercent') }}</label>
         <input 
           id="discount-input"
           type="number" 
@@ -14,12 +14,12 @@
           [ngModel]="state.discountPercent()" 
           (ngModelChange)="state.setDiscountPercent($event)"
           [disabled]="state.currentPersonaObj().maxDiscount === 0"
-          class="setting-input"
+          class="govuk-input setting-input"
           [attr.aria-label]="state.t('discountPercent')"
         />
       </div>
       <div class="setting-row">
-        <label for="contingency-input">{{ state.t('contingencyPercent') }}</label>
+        <label class="govuk-label" for="contingency-input">{{ state.t('contingencyPercent') }}</label>
         <input 
           id="contingency-input"
           type="number" 
@@ -28,12 +28,12 @@
           step="0.5"
           [ngModel]="state.contingencyPercent()" 
           (ngModelChange)="state.contingencyPercent.set($event)"
-          class="setting-input"
+          class="govuk-input setting-input"
           [attr.aria-label]="state.t('contingencyPercent')"
         />
       </div>
       <div class="setting-row">
-        <label for="vat-input">{{ state.t('vatPercent') }}</label>
+        <label class="govuk-label" for="vat-input">{{ state.t('vatPercent') }}</label>
         <input 
           id="vat-input"
           type="number" 
@@ -42,7 +42,7 @@
           step="0.5"
           [ngModel]="state.vatPercent()" 
           (ngModelChange)="state.vatPercent.set($event)"
-          class="setting-input"
+          class="govuk-input setting-input"
           [attr.aria-label]="state.t('vatPercent')"
         />
       </div>
@@ -82,7 +82,7 @@
     </div>
 
     <div class="summary-actions">
-      <button class="btn btn-primary btn-block" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
+      <button class="govuk-button btn btn-primary btn-block" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
     </div>
   </div>
 </aside>

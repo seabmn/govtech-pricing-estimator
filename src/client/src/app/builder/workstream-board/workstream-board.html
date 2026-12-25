@@ -1,6 +1,6 @@
 <section class="center-board" [attr.aria-label]="state.t('workstreamBoard')">
   <div class="board-header">
-    <h2>{{ state.t('workstreamBoard') }}</h2>
+    <h2 class="govuk-heading-m">{{ state.t('workstreamBoard') }}</h2>
     <p class="board-hint">{{ state.t('workstreamBoardHint') }}</p>
   </div>
 
@@ -15,8 +15,8 @@
       (cdkDropListDropped)="state.drop($event, 'Discovery')"
     >
       <div class="workstream-header">
-        <h3>{{ state.t('discovery') }}</h3>
-        <span class="badge">{{ state.getAllocationsForWorkstream('Discovery').length }} {{ state.t('items') }}</span>
+        <h3 class="govuk-heading-m">{{ state.t('discovery') }}</h3>
+        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Discovery').length }} {{ state.t('items') }}</span>
       </div>
       <div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Discovery').length === 0) {
@@ -33,20 +33,20 @@
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
-                      class="move-ws-select"
+                      class="govuk-select move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
                       @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
                   </div>
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
                   <div class="days-input-group">
-                    <label [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
+                    <label class="govuk-label" [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
                     <input 
                       [id]="'days-' + alloc.id"
                       type="number" 
@@ -54,7 +54,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="days-input"
+                      class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>
@@ -79,8 +79,8 @@
       (cdkDropListDropped)="state.drop($event, 'Alpha')"
     >
       <div class="workstream-header">
-        <h3>{{ state.t('alpha') }}</h3>
-        <span class="badge">{{ state.getAllocationsForWorkstream('Alpha').length }} {{ state.t('items') }}</span>
+        <h3 class="govuk-heading-m">{{ state.t('alpha') }}</h3>
+        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Alpha').length }} {{ state.t('items') }}</span>
       </div>
       <div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Alpha').length === 0) {
@@ -97,20 +97,20 @@
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
-                      class="move-ws-select"
+                      class="govuk-select move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
                       @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
                   </div>
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
                   <div class="days-input-group">
-                    <label [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
+                    <label class="govuk-label" [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
                     <input 
                       [id]="'days-' + alloc.id"
                       type="number" 
@@ -118,7 +118,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="days-input"
+                      class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>
@@ -143,8 +143,8 @@
       (cdkDropListDropped)="state.drop($event, 'Beta')"
     >
       <div class="workstream-header">
-        <h3>{{ state.t('beta') }}</h3>
-        <span class="badge">{{ state.getAllocationsForWorkstream('Beta').length }} {{ state.t('items') }}</span>
+        <h3 class="govuk-heading-m">{{ state.t('beta') }}</h3>
+        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Beta').length }} {{ state.t('items') }}</span>
       </div>
       <div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Beta').length === 0) {
@@ -161,20 +161,20 @@
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
-                      class="move-ws-select"
+                      class="govuk-select move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
                       @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
                   </div>
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
                   <div class="days-input-group">
-                    <label [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
+                    <label class="govuk-label" [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
                     <input 
                       [id]="'days-' + alloc.id"
                       type="number" 
@@ -182,7 +182,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="days-input"
+                      class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>
@@ -207,8 +207,8 @@
       (cdkDropListDropped)="state.drop($event, 'Live')"
     >
       <div class="workstream-header">
-        <h3>{{ state.t('live') }}</h3>
-        <span class="badge">{{ state.getAllocationsForWorkstream('Live').length }} {{ state.t('items') }}</span>
+        <h3 class="govuk-heading-m">{{ state.t('live') }}</h3>
+        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Live').length }} {{ state.t('items') }}</span>
       </div>
       <div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Live').length === 0) {
@@ -225,20 +225,20 @@
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
-                      class="move-ws-select"
+                      class="govuk-select move-ws-select"
                       [attr.aria-label]="state.t('moveToWorkstream')"
                     >
                       @for (ws of state.workstreams(); track ws) {
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
                   </div>
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
                   <div class="days-input-group">
-                    <label [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
+                    <label class="govuk-label" [for]="'days-' + alloc.id">{{ state.t('days') }}</label>
                     <input 
                       [id]="'days-' + alloc.id"
                       type="number" 
@@ -246,7 +246,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="days-input"
+                      class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>

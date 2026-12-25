@@ -1,19 +1,19 @@
 <div class="app-container">
-  <!-- GDS Crown Header -->
-  <header class="gds-header">
-    <div class="gds-header__container">
-      <div class="gds-header__brand">
+  <!-- GOV.UK Crown Header -->
+  <header class="govuk-header gds-header" role="banner" data-module="govuk-header">
+    <div class="govuk-header__container gds-header__container">
+      <div class="govuk-header__brand gds-header__brand">
         <span class="gds-crown" aria-hidden="true">👑</span>
-        <h1 class="gds-header__title">{{ state.t('appTitle') }}</h1>
+        <h1 class="govuk-header__title govuk-heading-l gds-header__title">{{ state.t('appTitle') }}</h1>
       </div>
       <div class="gds-header__actions">
         <div class="role-selector">
-          <label for="persona-select" class="role-label">{{ state.t('activeUserRole') }}</label>
+          <label for="persona-select" class="govuk-label role-label">{{ state.t('activeUserRole') }}</label>
           <select 
             id="persona-select"
             [ngModel]="state.activePersona()"
             (ngModelChange)="state.setActivePersona($event)"
-            class="role-select"
+            class="govuk-select role-select"
             [attr.aria-label]="state.t('activeUserRole')"
           >
             @for (p of state.personas(); track p.code) {
@@ -22,12 +22,12 @@
           </select>
         </div>
         <div class="language-selector">
-          <label for="language-select" class="language-label">{{ state.t('selectLanguage') }}</label>
+          <label for="language-select" class="govuk-label language-label">{{ state.t('selectLanguage') }}</label>
           <select 
             id="language-select"
             [ngModel]="state.currentLocale()"
             (ngModelChange)="setLocale($event)"
-            class="language-select"
+            class="govuk-select language-select"
             [attr.aria-label]="state.t('selectLanguage')"
           >
             <option value="en-GB">{{ state.t('english') }}</option>
@@ -39,11 +39,11 @@
     </div>
   </header>
 
-  <!-- BETA Phase Banner -->
-  <div class="gds-phase-banner" role="region" [attr.aria-label]="state.t('betaTag')">
-    <div class="gds-phase-banner__container">
-      <strong class="gds-tag gds-phase-banner__tag">{{ state.t('betaTag') }}</strong>
-      <span class="gds-phase-banner__text">
+  <!-- GOV.UK Phase Banner -->
+  <div class="govuk-phase-banner gds-phase-banner" role="region" [attr.aria-label]="state.t('betaTag')">
+    <div class="govuk-phase-banner__container gds-phase-banner__container">
+      <strong class="govuk-tag govuk-phase-banner__tag gds-tag gds-phase-banner__tag">{{ state.t('betaTag') }}</strong>
+      <span class="govuk-phase-banner__text gds-phase-banner__text">
         {{ state.t('betaBannerText') }}
       </span>
     </div>
@@ -51,10 +51,10 @@
 
   <!-- Role Restriction Notification Banner -->
   @if (state.restrictionMessage()) {
-    <div class="gds-notification-banner" role="region" aria-live="polite" [attr.aria-label]="state.t('activeUserRole')">
-      <div class="gds-notification-banner__container">
-        <span class="gds-notification-banner__title">NOTICE</span>
-        <span class="gds-notification-banner__text">{{ state.restrictionMessage() }}</span>
+    <div class="govuk-notification-banner gds-notification-banner" role="region" aria-live="polite" [attr.aria-label]="state.t('activeUserRole')">
+      <div class="govuk-notification-banner__container gds-notification-banner__container">
+        <span class="govuk-notification-banner__title gds-notification-banner__title">NOTICE</span>
+        <span class="govuk-notification-banner__text gds-notification-banner__text">{{ state.restrictionMessage() }}</span>
       </div>
     </div>
   }
@@ -99,20 +99,20 @@
   </nav>
 
   <!-- Routed Page Content -->
-  <main class="gds-main-content">
+  <main class="govuk-main-wrapper gds-main-content">
     <router-outlet></router-outlet>
   </main>
 
-  <!-- GDS Footer -->
-  <footer class="gds-footer" role="contentinfo">
-    <div class="gds-footer__container">
-      <div class="gds-footer__licence">
-        <p class="gds-footer__licence-description">
-          {{ state.t('licenceText') }}
+  <!-- GOV.UK Footer -->
+  <footer class="govuk-footer gds-footer" role="contentinfo">
+    <div class="govuk-footer__container gds-footer__container">
+      <div class="govuk-footer__licence gds-footer__licence">
+        <p class="govuk-footer__licence-description gds-footer__licence-description">
+          {{ state.t('footerAttribution') }}
         </p>
       </div>
-      <div class="gds-footer__copyright">
-        © Crown copyright
+      <div class="govuk-footer__copyright gds-footer__copyright">
+        {{ state.t('footerCopyright') }}
       </div>
     </div>
   </footer>

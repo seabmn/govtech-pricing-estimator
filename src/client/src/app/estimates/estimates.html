@@ -1,13 +1,13 @@
 <div class="estimates-page">
   <div class="page-header">
-    <h2>{{ state.t('savedEstimates') }}</h2>
+    <h2 class="govuk-heading-l">{{ state.t('savedEstimates') }}</h2>
     <div class="search-box">
       <input 
         type="text" 
         [ngModel]="searchQuery()" 
         (ngModelChange)="searchQuery.set($event)" 
         [placeholder]="state.t('searchPlaceholder')"
-        class="search-input"
+        class="govuk-input search-input"
         [attr.aria-label]="state.t('searchPlaceholder')"
       />
     </div>
@@ -19,31 +19,31 @@
         <p>{{ state.t('noSavedEstimates') }}</p>
       </div>
     } @else {
-      <table class="estimates-table" role="table">
-        <thead>
-          <tr>
-            <th>{{ state.t('estimateTitle') }}</th>
-            <th>{{ state.t('creationDate') }}</th>
-            <th>{{ state.t('grossTotal') }}</th>
-            <th class="text-right">{{ state.t('actions') }}</th>
+      <table class="govuk-table estimates-table" role="table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">{{ state.t('estimateTitle') }}</th>
+            <th scope="col" class="govuk-table__header">{{ state.t('creationDate') }}</th>
+            <th scope="col" class="govuk-table__header">{{ state.t('grossTotal') }}</th>
+            <th scope="col" class="govuk-table__header text-right">{{ state.t('actions') }}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="govuk-table__body">
           @for (est of filteredEstimates(); track est.id) {
-            <tr>
-              <td class="font-medium">{{ est.title || 'Untitled Estimate' }}</td>
-              <td>{{ est.createdAt ? (est.createdAt | date:'mediumDate') : 'N/A' }}</td>
-              <td class="font-bold text-primary">{{ state.formatCurrency(est.grossTotal) }}</td>
-              <td class="text-right actions-cell">
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell font-medium">{{ est.title || 'Untitled Estimate' }}</td>
+              <td class="govuk-table__cell">{{ est.createdAt ? (est.createdAt | date:'mediumDate') : 'N/A' }}</td>
+              <td class="govuk-table__cell font-bold text-primary">{{ state.formatCurrency(est.grossTotal) }}</td>
+              <td class="govuk-table__cell text-right actions-cell">
                 <button 
-                  class="btn btn-primary btn-sm" 
+                  class="govuk-button btn btn-primary btn-sm" 
                   (click)="state.loadEstimate(est)"
                   [attr.aria-label]="state.t('loadIntoBuilder') + ' ' + (est.title || 'Estimate')"
                 >
                   {{ state.t('loadIntoBuilder') }}
                 </button>
                 <button 
-                  class="btn btn-danger btn-sm" 
+                  class="govuk-button govuk-button--warning btn btn-danger btn-sm" 
                   (click)="state.deleteEstimate(est.id, $event)"
                   [attr.aria-label]="state.t('delete') + ' ' + (est.title || 'Estimate')"
                 >

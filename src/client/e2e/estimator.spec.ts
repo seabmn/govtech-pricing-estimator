@@ -297,6 +297,29 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1044-before.png', fullPage: true });
   });
 
+  test('capture before screenshot AB-1048', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1048-before.png', fullPage: true });
+  });
+
+  test('should verify official govuk-frontend design system integration, zero axe violations, and capture after screenshot AB-1048', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    
+    await expect(page.locator('.govuk-header')).toBeVisible();
+    await expect(page.locator('.govuk-phase-banner')).toBeVisible();
+    await expect(page.locator('.govuk-footer')).toBeVisible();
+
+    const fontFamily = await page.evaluate(() => window.getComputedStyle(document.body).fontFamily);
+    expect(fontFamily.toLowerCase()).not.toContain('times');
+
+    const scanResults = await new AxeBuilder({ page }).analyze();
+    expect(scanResults.violations).toEqual([]);
+
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1048-after.png', fullPage: true });
+  });
+
   test('should load roles and workstreams dynamically from API per AB-1044 with zero axe violations', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');

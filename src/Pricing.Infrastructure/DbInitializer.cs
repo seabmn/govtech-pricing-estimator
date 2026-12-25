@@ -18,7 +18,10 @@ public static class DbInitializer
             ["Junior Dev"] = 450m,
             ["Senior Dev"] = 650m,
             ["Principal Architect"] = 850m,
-            ["Delivery Lead"] = 750m
+            ["Delivery / Project Manager"] = 750m,
+            ["UX Designer"] = 600m,
+            ["QA Tester"] = 500m,
+            ["Business Analyst"] = 575m
         };
 
         foreach (var kvp in defaultRoles)

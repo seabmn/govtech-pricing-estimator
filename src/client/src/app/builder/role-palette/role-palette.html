@@ -1,6 +1,6 @@
 <aside class="left-panel" [attr.aria-label]="state.t('rolePalette')">
   <div class="panel-section">
-    <h2>{{ state.t('rolePalette') }}</h2>
+    <h2 class="govuk-heading-m">{{ state.t('rolePalette') }}</h2>
     <p class="panel-hint">{{ state.t('rolePaletteHint') }}</p>
     <div 
       class="role-palette-list" 
@@ -26,7 +26,7 @@
             <select 
               [ngModel]="state.selectedTargetWorkstreams()[role.name]" 
               (ngModelChange)="state.setTargetWorkstream(role.name, $event)"
-              class="touch-ws-select"
+              class="govuk-select touch-ws-select"
               [attr.aria-label]="state.t('selectTargetWorkstream')"
             >
               @for (ws of state.workstreams(); track ws) {
@@ -34,7 +34,7 @@
               }
             </select>
             <button 
-              class="btn btn-primary btn-sm" 
+              class="govuk-button btn btn-primary btn-sm" 
               (click)="state.addRoleToSelectedWorkstream(role)"
               [attr.aria-label]="state.t('addToWorkstream') + ' ' + state.t(role.name)"
             >

@@ -1,25 +1,25 @@
 <div class="rate-card-page">
   <div class="page-header">
-    <h2>{{ state.t('rateCardTitle') }}</h2>
+    <h2 class="govuk-heading-l">{{ state.t('rateCardTitle') }}</h2>
   </div>
 
   <div class="table-container">
-    <table class="rate-table" role="table">
-      <thead>
-        <tr>
-          <th>{{ state.t('role') }}</th>
-          <th>{{ state.t('sfiaLevel') }}</th>
-          <th>{{ state.t('roleDescription') }}</th>
-          <th class="text-right">{{ state.t('dailyRate') }}</th>
+    <table class="govuk-table rate-table" role="table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">{{ state.t('role') }}</th>
+          <th scope="col" class="govuk-table__header">{{ state.t('sfiaLevel') }}</th>
+          <th scope="col" class="govuk-table__header">{{ state.t('roleDescription') }}</th>
+          <th scope="col" class="govuk-table__header text-right">{{ state.t('dailyRate') }}</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody class="govuk-table__body">
         @for (item of state.rolePalette; track item.name) {
-          <tr>
-            <td class="font-medium">{{ state.t(item.name) }}</td>
-            <td><span class="sfia-badge">{{ item.sfia }}</span></td>
-            <td class="desc-cell">{{ item.desc }}</td>
-            <td class="text-right text-primary font-bold">
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell font-medium">{{ state.t(item.name) }}</td>
+            <td class="govuk-table__cell"><span class="govuk-tag sfia-badge">{{ item.sfia }}</span></td>
+            <td class="govuk-table__cell desc-cell">{{ item.desc }}</td>
+            <td class="govuk-table__cell text-right text-primary font-bold">
               {{ state.formatCurrency(state.roles()[item.name] ?? item.rate) }}{{ state.t('daySuffix') }}
             </td>
           </tr>

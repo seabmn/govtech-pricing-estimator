@@ -7,13 +7,13 @@
         [ngModel]="state.estimateTitle()" 
         (ngModelChange)="state.estimateTitle.set($event)" 
         [placeholder]="state.t('estimateTitle')" 
-        class="title-input"
+        class="govuk-input title-input"
         [attr.aria-label]="state.t('estimateTitle')"
       />
     </div>
     <div class="action-buttons">
-      <button class="btn btn-secondary" (click)="state.newEstimate()">{{ state.t('newEstimate') }}</button>
-      <button class="btn btn-primary" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
+      <button class="govuk-button govuk-button--secondary btn btn-secondary" (click)="state.newEstimate()">{{ state.t('newEstimate') }}</button>
+      <button class="govuk-button btn btn-primary" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
     </div>
   </div>
 

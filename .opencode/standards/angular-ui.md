@@ -12,3 +12,5 @@
 - **UI-08 (Multi-Viewport E2E & Screenshot Gate):** Visual Before/After review artifacts and Playwright E2E checks MUST cover both Desktop (`1280x800`) and Mobile (`375x812`) viewports.
 - **UI-09 (GDS / GOV.UK Service Chrome):** Render an authentic UK public-sector service layout: full-width `#0B0C0C` header bar with `#1D70B8` bottom border, `BETA` phase banner (`#F3F2F1` with `#1D70B8` tag), primary navigation bar (`>= 44px` tap height, `aria-current="page"` on active route), and a `#F3F2F1` Open Government Licence-style footer.
 - **UI-10 (Zero Hardcoded Lookup Data):** Angular components and services MUST NEVER hardcode rate cards, workstream lists, or seed estimates; all reference data must be fetched from SQL Server via `Pricing.Api` REST endpoints.
+
+- **UI-11 (Supplier Copyright & Attribution):** When using govuk-frontend, replace stock © Crown copyright and Open Government Licence v3.0 footer boilerplate with accurate supplier/application attribution (never claim Crown Copyright on non-Crown software).

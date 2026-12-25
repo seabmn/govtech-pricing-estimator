@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Pricing.Application;
+using Pricing.Domain;
 
 namespace Pricing.Api.Controllers;
 
@@ -42,6 +43,31 @@ public class EstimatesController : ControllerBase
 
         var created = await _estimateService.CreateEstimateAsync(dto, cancellationToken);
         return CreatedAtAction(nameof(GetEstimateById), new { id = created.Id }, created);
+    }
+
+    [HttpPost("preview")]
+    public ActionResult<EstimateBreakdown> PreviewEstimate([FromBody] CreateEstimateDto dto)
+    {
+        if (dto == null)
+        {
+            return BadRequest();
+        }
+
+        var domainAllocations = dto.Allocations.Select(a => new WorkstreamAllocation(
+            a.Workstream,
+            a.Role,
+            a.Days,
+            a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 500m)
+        ));
+
+        var breakdown = PricingCalculator.Calculate(
+            domainAllocations,
+            dto.DiscountPercent,
+            dto.ContingencyPercent,
+            dto.VatPercent
+        );
+
+        return Ok(breakdown);
     }
 
     [HttpPut("{id:guid}")]

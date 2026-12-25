@@ -1,0 +1,88 @@
+<aside class="right-panel" [attr.aria-label]="state.t('liveCostSummary')">
+  <div class="panel-section summary-section">
+    <h2>{{ state.t('liveCostSummary') }}</h2>
+
+    <div class="settings-group">
+      <div class="setting-row">
+        <label for="discount-input">{{ state.t('discountPercent') }}</label>
+        <input 
+          id="discount-input"
+          type="number" 
+          min="0" 
+          max="100" 
+          step="0.5"
+          [ngModel]="state.discountPercent()" 
+          (ngModelChange)="state.setDiscountPercent($event)"
+          [disabled]="state.currentPersonaObj().maxDiscount === 0"
+          class="setting-input"
+          [attr.aria-label]="state.t('discountPercent')"
+        />
+      </div>
+      <div class="setting-row">
+        <label for="contingency-input">{{ state.t('contingencyPercent') }}</label>
+        <input 
+          id="contingency-input"
+          type="number" 
+          min="0" 
+          max="100" 
+          step="0.5"
+          [ngModel]="state.contingencyPercent()" 
+          (ngModelChange)="state.contingencyPercent.set($event)"
+          class="setting-input"
+          [attr.aria-label]="state.t('contingencyPercent')"
+        />
+      </div>
+      <div class="setting-row">
+        <label for="vat-input">{{ state.t('vatPercent') }}</label>
+        <input 
+          id="vat-input"
+          type="number" 
+          min="0" 
+          max="100" 
+          step="0.5"
+          [ngModel]="state.vatPercent()" 
+          (ngModelChange)="state.vatPercent.set($event)"
+          class="setting-input"
+          [attr.aria-label]="state.t('vatPercent')"
+        />
+      </div>
+    </div>
+
+    <div class="summary-breakdown">
+      <div class="summary-row">
+        <span>{{ state.t('subtotal') }}</span>
+        <span class="val">{{ state.formatCurrency(state.subtotal()) }}</span>
+      </div>
+      @if (state.discountPercent() > 0) {
+        <div class="summary-row discount-row">
+          <span>{{ state.t('discount') }} ({{ state.discountPercent() }}%)</span>
+          <span class="val">-{{ state.formatCurrency(state.discountAmount()) }}</span>
+        </div>
+        <div class="summary-row">
+          <span>{{ state.t('discountedSubtotal') }}</span>
+          <span class="val">{{ state.formatCurrency(state.discountedSubtotal()) }}</span>
+        </div>
+      }
+      <div class="summary-row">
+        <span>{{ state.t('contingency') }} ({{ state.contingencyPercent() }}%)</span>
+        <span class="val">{{ state.formatCurrency(state.contingencyAmount()) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>{{ state.t('netTotal') }}</span>
+        <span class="val">{{ state.formatCurrency(state.netTotal()) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>{{ state.t('vat') }} ({{ state.vatPercent() }}%)</span>
+        <span class="val">{{ state.formatCurrency(state.vatAmount()) }}</span>
+      </div>
+      <div class="summary-row gross-row">
+        <span>{{ state.t('grossTotal') }}</span>
+        <span class="val">{{ state.formatCurrency(state.grossTotal()) }}</span>
+      </div>
+    </div>
+
+    <div class="summary-actions">
+      <button class="btn btn-primary btn-block" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
+    </div>
+  </div>
+</aside>

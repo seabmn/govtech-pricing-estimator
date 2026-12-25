@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Pricing.Api;
 using Pricing.Application;
+using Pricing.Domain;
 using Pricing.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net.Http.Json;
@@ -134,5 +135,31 @@ public class EstimatesApiIntegrationTests : IClassFixture<WebApplicationFactory<
         Assert.Contains(personas, p => p.Code == "BidViewer");
         Assert.Contains(personas, p => p.Code == "DeliveryManager");
         Assert.Contains(personas, p => p.Code == "CommercialDirector");
+    }
+
+    [Fact]
+    public async Task PreviewEstimate_ReturnsBreakdown()
+    {
+        var client = _factory.CreateClient();
+        var dto = new CreateEstimateDto
+        {
+            Title = "Preview Test",
+            DiscountPercent = 10m,
+            ContingencyPercent = 15m,
+            VatPercent = 20m,
+            Allocations = new List<WorkstreamAllocationDto>
+            {
+                new() { Workstream = "Discovery", Role = "Senior Dev", Days = 10m, DayRate = 650m }
+            }
+        };
+
+        var response = await client.PostAsJsonAsync("/api/estimates/preview", dto);
+        response.EnsureSuccessStatusCode();
+
+        var breakdown = await response.Content.ReadFromJsonAsync<EstimateBreakdown>();
+        Assert.NotNull(breakdown);
+        Assert.Equal(6500.00m, breakdown.Subtotal);
+        Assert.Equal(747.50m, breakdown.DiscountAmount);
+        Assert.Equal(8073.00m, breakdown.GrossTotal);
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Pricing.Application;
 using Pricing.Domain;
+using Pricing.Domain.Exceptions;
 
 namespace Pricing.Api.Controllers;
 
@@ -9,10 +10,30 @@ namespace Pricing.Api.Controllers;
 public class EstimatesController : ControllerBase
 {
     private readonly IEstimateService _estimateService;
+    private readonly IPersonaService _personaService;
 
-    public EstimatesController(IEstimateService estimateService)
+    public EstimatesController(IEstimateService estimateService, IPersonaService personaService)
     {
         _estimateService = estimateService;
+        _personaService = personaService;
+    }
+
+    private async Task AuthorizeAsync(string action, CancellationToken cancellationToken)
+    {
+        var personaCode = Request.Headers["X-Active-Persona"].FirstOrDefault() ?? "CommercialDirector";
+        var persona = await _personaService.GetPersonaByCodeAsync(personaCode, cancellationToken);
+        
+        bool authorized = action switch
+        {
+            "Save" => persona?.CanSave ?? false,
+            "Delete" => persona?.CanDelete ?? false,
+            _ => true
+        };
+
+        if (!authorized)
+        {
+            throw new DomainException("Unauthorized", 403);
+        }
     }
 
     [HttpGet]
@@ -40,6 +61,8 @@ public class EstimatesController : ControllerBase
         {
             return BadRequest();
         }
+
+        await AuthorizeAsync("Save", cancellationToken);
 
         var created = await _estimateService.CreateEstimateAsync(dto, cancellationToken);
         return CreatedAtAction(nameof(GetEstimateById), new { id = created.Id }, created);
@@ -78,6 +101,8 @@ public class EstimatesController : ControllerBase
             return BadRequest();
         }
 
+        await AuthorizeAsync("Save", cancellationToken);
+
         var updated = await _estimateService.UpdateEstimateAsync(id, dto, cancellationToken);
         if (updated == null)
         {
@@ -94,6 +119,8 @@ public class EstimatesController : ControllerBase
             return BadRequest();
         }
 
+        await AuthorizeAsync("Save", cancellationToken);
+
         var updated = await _estimateService.UpdateAllocationsAsync(id, dto, cancellationToken);
         if (updated == null)
         {
@@ -105,6 +132,8 @@ public class EstimatesController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteEstimate(Guid id, CancellationToken cancellationToken)
     {
+        await AuthorizeAsync("Delete", cancellationToken);
+
         var deleted = await _estimateService.DeleteEstimateAsync(id, cancellationToken);
         if (!deleted)
         {

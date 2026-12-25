@@ -1,20 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application;
 using Pricing.Infrastructure;
+using Pricing.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-
-// Database & EF Core
-builder.Services.AddDbContext<EstimatorDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection") ?? EstimatorDbContext.DefaultConnectionString));
+builder.Services.AddExceptionHandler<Pricing.Api.Infrastructure.GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // Application & Infrastructure Services
-builder.Services.AddScoped<IEstimateRepository, SqlEstimateRepository>();
-builder.Services.AddScoped<IEstimateService, EstimateService>();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 // CORS configuration for http://localhost:4200
 builder.Services.AddCors(options =>
@@ -43,6 +42,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseExceptionHandler();
 
 app.UseCors("CorsPolicy");
 

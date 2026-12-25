@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Pricing.Infrastructure;
+using Pricing.Application;
 
 namespace Pricing.Api.Controllers;
 
@@ -8,33 +7,16 @@ namespace Pricing.Api.Controllers;
 [Route("api/workstreams")]
 public class WorkstreamsController : ControllerBase
 {
-    private readonly EstimatorDbContext _context;
+    private readonly IWorkstreamService _service;
 
-    public WorkstreamsController(EstimatorDbContext context)
+    public WorkstreamsController(IWorkstreamService service)
     {
-        _context = context;
+        _service = service;
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<string>>> GetWorkstreams(CancellationToken cancellationToken)
     {
-        try
-        {
-            var dbWorkstreams = await _context.Workstreams
-                .OrderBy(w => w.SortOrder)
-                .Select(w => w.Name)
-                .ToListAsync(cancellationToken);
-
-            if (dbWorkstreams != null && dbWorkstreams.Count > 0)
-            {
-                return Ok(dbWorkstreams);
-            }
-        }
-        catch
-        {
-            // Fallback
-        }
-
-        return Ok(new[] { "Discovery", "Alpha", "Beta", "Live" });
+        return Ok(await _service.GetWorkstreamsAsync(cancellationToken));
     }
 }

@@ -6,7 +6,7 @@ using Pricing.Domain.Exceptions;
 namespace Pricing.Api.Controllers;
 
 [ApiController]
-[Route("api/estimates")]
+[Route("api/[controller]")]
 public class EstimatesController : ControllerBase
 {
     private readonly IEstimateService _estimateService;

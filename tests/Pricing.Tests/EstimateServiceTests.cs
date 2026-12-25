@@ -177,4 +177,24 @@ public class EstimatesApiIntegrationTests : IClassFixture<WebApplicationFactory<
         Assert.Contains("Beta", workstreams);
         Assert.Contains("Live", workstreams);
     }
+
+    [Fact]
+    public async Task PostEstimate_ReturnsCreated()
+    {
+        var client = _factory.CreateClient();
+        var dto = new CreateEstimateDto
+        {
+            Title = "Post Test",
+            DiscountPercent = 0m,
+            Allocations = new List<WorkstreamAllocationDto>
+            {
+                new() { Workstream = "Discovery", Role = "Junior Dev", Days = 5m, DayRate = 450m }
+            }
+        };
+
+        var response = await client.PostAsJsonAsync("/api/estimates", dto);
+        
+        // Assert
+        Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
+    }
 }

@@ -124,6 +124,72 @@ namespace Pricing.Infrastructure.Migrations
                     b.ToTable("EstimateAllocations");
                 });
 
+            modelBuilder.Entity("Pricing.Infrastructure.PersonaEntity", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("CanDelete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CanEditRateCard")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CanSave")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("MaxDiscount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("Personas");
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "BidViewer",
+                            CanDelete = false,
+                            CanEditRateCard = false,
+                            CanSave = false,
+                            Description = "Read-only access: browse estimates and rate card, inspect estimates, cannot save/delete or edit discounts.",
+                            MaxDiscount = 0m,
+                            Name = "Bid Reviewer"
+                        },
+                        new
+                        {
+                            Code = "DeliveryManager",
+                            CanDelete = false,
+                            CanEditRateCard = false,
+                            CanSave = true,
+                            Description = "Can build, save, and edit allocations up to 10% max discount.",
+                            MaxDiscount = 10m,
+                            Name = "Delivery Manager"
+                        },
+                        new
+                        {
+                            Code = "CommercialDirector",
+                            CanDelete = true,
+                            CanEditRateCard = true,
+                            CanSave = true,
+                            Description = "Full access: unrestricted discount %, delete saved estimates, and edit day rates on rate card.",
+                            MaxDiscount = 100m,
+                            Name = "Commercial Director"
+                        });
+                });
+
             modelBuilder.Entity("Pricing.Infrastructure.EstimateAllocation", b =>
                 {
                     b.HasOne("Pricing.Infrastructure.Estimate", "Estimate")

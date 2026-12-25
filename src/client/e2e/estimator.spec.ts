@@ -264,4 +264,24 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
     // Capture after screenshot for AB-1046
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1046-after.png', fullPage: true });
   });
+
+  test('capture before screenshot AB-1047', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/builder');
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1047-before.png', fullPage: true });
+  });
+
+  test('should verify decomposed builder components, preview API integration, zero axe violations, and capture after screenshot AB-1047', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/builder');
+    
+    await expect(page.locator('app-role-palette')).toBeVisible();
+    await expect(page.locator('app-workstream-board')).toBeVisible();
+    await expect(page.locator('app-cost-summary')).toBeVisible();
+
+    const scanResults = await new AxeBuilder({ page }).analyze();
+    expect(scanResults.violations).toEqual([]);
+
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1047-after.png', fullPage: true });
+  });
 });

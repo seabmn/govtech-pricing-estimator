@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application;
+using Pricing.Domain;
 
 namespace Pricing.Infrastructure;
 
@@ -56,7 +57,7 @@ public class SqlEstimateRepository : IEstimateRepository
                 Workstream = a.Workstream,
                 Role = a.Role,
                 Days = a.Days,
-                DayRate = a.DayRate,
+                DayRate = a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 500m),
                 TotalCost = a.TotalCost
             }).ToList()
         };
@@ -105,7 +106,7 @@ public class SqlEstimateRepository : IEstimateRepository
                 Workstream = a.Workstream,
                 Role = a.Role,
                 Days = a.Days,
-                DayRate = a.DayRate,
+                DayRate = a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 500m),
                 TotalCost = a.TotalCost
             }).ToList()
         };

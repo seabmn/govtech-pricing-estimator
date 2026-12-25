@@ -8,6 +8,8 @@ public class EstimatorDbContext : DbContext
 
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
+    public DbSet<RoleRateEntity> RoleRates => Set<RoleRateEntity>();
+    public DbSet<WorkstreamEntity> Workstreams => Set<WorkstreamEntity>();
 
     public EstimatorDbContext()
     {
@@ -45,6 +47,19 @@ public class EstimatorDbContext : DbContext
             entity.HasKey(a => a.Id);
             entity.Property(a => a.Workstream).IsRequired().HasMaxLength(100);
             entity.Property(a => a.Role).IsRequired().HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<RoleRateEntity>(entity =>
+        {
+            entity.HasKey(r => r.Name);
+            entity.Property(r => r.Name).IsRequired().HasMaxLength(100);
+            entity.Property(r => r.DayRate).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<WorkstreamEntity>(entity =>
+        {
+            entity.HasKey(w => w.Id);
+            entity.Property(w => w.Name).IsRequired().HasMaxLength(100);
         });
     }
 }

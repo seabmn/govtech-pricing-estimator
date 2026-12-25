@@ -45,10 +45,10 @@
           cdkDropList
           #paletteList="cdkDropList"
           [cdkDropListConnectedTo]="[discoveryList, alphaList, betaList, liveList]"
-          [cdkDropListData]="rolePalette"
-          [cdkDropListEnterPredicate]="noReturnPredicate"
-        >
-          @for (role of rolePalette; track role.name) {
+           [cdkDropListData]="rolePalette()"
+           [cdkDropListEnterPredicate]="noReturnPredicate"
+         >
+           @for (role of rolePalette(); track role.name) {
             <div 
               class="role-card" 
               cdkDrag 
@@ -67,7 +67,7 @@
                   class="touch-ws-select"
                   [attr.aria-label]="t('selectTargetWorkstream')"
                 >
-                  @for (ws of workstreams; track ws) {
+                  @for (ws of workstreams(); track ws) {
                     <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
                   }
                 </select>
@@ -144,7 +144,7 @@
                           class="move-ws-select"
                           [attr.aria-label]="t('moveToWorkstream')"
                         >
-                          @for (ws of workstreams; track ws) {
+                          @for (ws of workstreams(); track ws) {
                             <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
                           }
                         </select>
@@ -208,7 +208,7 @@
                           class="move-ws-select"
                           [attr.aria-label]="t('moveToWorkstream')"
                         >
-                          @for (ws of workstreams; track ws) {
+                          @for (ws of workstreams(); track ws) {
                             <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
                           }
                         </select>
@@ -272,7 +272,7 @@
                           class="move-ws-select"
                           [attr.aria-label]="t('moveToWorkstream')"
                         >
-                          @for (ws of workstreams; track ws) {
+                          @for (ws of workstreams(); track ws) {
                             <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
                           }
                         </select>
@@ -336,7 +336,7 @@
                           class="move-ws-select"
                           [attr.aria-label]="t('moveToWorkstream')"
                         >
-                          @for (ws of workstreams; track ws) {
+                          @for (ws of workstreams(); track ws) {
                             <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
                           }
                         </select>

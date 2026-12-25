@@ -17,6 +17,15 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
       });
     });
 
+    // Mock /api/workstreams
+    await page.route('**/api/workstreams', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(['Discovery', 'Alpha', 'Beta', 'Live'])
+      });
+    });
+
     // Mock /api/estimates GET and POST
     let savedEstimates: any[] = [];
     await page.route('**/api/estimates', async (route) => {
@@ -169,5 +178,27 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
 
     // Capture after screenshot for AB-1043
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1043-after.png', fullPage: true });
+  });
+
+  test('capture before screenshot AB-1044', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1044-before.png', fullPage: true });
+  });
+
+  test('should load roles and workstreams dynamically from API per AB-1044 with zero axe violations', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    await expect(page.locator('.role-card', { hasText: 'Junior Dev' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Discovery' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Alpha' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Beta' })).toBeVisible();
+    await expect(page.locator('.workstream-column', { hasText: 'Live' })).toBeVisible();
+
+    const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+    expect(accessibilityScanResults.violations).toEqual([]);
+
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1044-after.png', fullPage: true });
   });
 });

@@ -32,14 +32,14 @@ export class App implements OnInit {
     return dict[key] || TRANSLATIONS['en-GB'][key] || key;
   }
 
-  readonly rolePalette = [
+  readonly rolePalette = signal<Array<{ name: string; rate: number }>>([
     { name: 'Junior Dev', rate: 450 },
     { name: 'Senior Dev', rate: 650 },
     { name: 'Principal Architect', rate: 850 },
     { name: 'Delivery Lead', rate: 750 }
-  ];
+  ]);
 
-  readonly workstreams = ['Discovery', 'Alpha', 'Beta', 'Live'];
+  readonly workstreams = signal<string[]>(['Discovery', 'Alpha', 'Beta', 'Live']);
 
   readonly roles = signal<Record<string, number>>({
     'Junior Dev': 450,
@@ -122,6 +122,7 @@ export class App implements OnInit {
       document.documentElement.lang = this.currentLocale();
     }
     this.loadRoles();
+    this.loadWorkstreams();
     this.loadEstimates();
   }
 
@@ -130,6 +131,19 @@ export class App implements OnInit {
       next: (rates) => {
         if (rates && Object.keys(rates).length > 0) {
           this.roles.set(rates);
+          const palette = Object.entries(rates).map(([name, rate]) => ({ name, rate }));
+          this.rolePalette.set(palette);
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  loadWorkstreams() {
+    this.http.get<string[]>('/api/workstreams').subscribe({
+      next: (wsList) => {
+        if (wsList && wsList.length > 0) {
+          this.workstreams.set(wsList);
         }
       },
       error: () => {}

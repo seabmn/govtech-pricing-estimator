@@ -1,465 +1,95 @@
 <div class="app-container">
-  <!-- Top Header -->
-  <header class="app-header">
-    <div class="header-title">
-      <h1>{{ t('appTitle') }}</h1>
-    </div>
-    <div class="header-actions">
-      <div class="language-selector">
-        <label for="language-select" class="language-label">{{ t('selectLanguage') }}</label>
-        <select 
-          id="language-select"
-          [ngModel]="currentLocale()"
-          (ngModelChange)="setLocale($event)"
-          class="language-select"
-          [attr.aria-label]="t('selectLanguage')"
-        >
-          <option value="en-GB">{{ t('english') }}</option>
-          <option value="cy-GB">{{ t('welsh') }}</option>
-          <option value="gd-GB">{{ t('gaelic') }}</option>
-        </select>
+  <!-- GDS Crown Header -->
+  <header class="gds-header">
+    <div class="gds-header__container">
+      <div class="gds-header__brand">
+        <span class="gds-crown" aria-hidden="true">👑</span>
+        <h1 class="gds-header__title">{{ state.t('appTitle') }}</h1>
       </div>
-      <input 
-        type="text" 
-        [ngModel]="estimateTitle()" 
-        (ngModelChange)="estimateTitle.set($event)" 
-        [placeholder]="t('estimateTitle')" 
-        class="title-input"
-        [attr.aria-label]="t('estimateTitle')"
-      />
-      <button class="btn btn-secondary" (click)="newEstimate()">{{ t('newEstimate') }}</button>
-      <button class="btn btn-primary" (click)="saveEstimate()">{{ t('saveEstimate') }}</button>
+      <div class="gds-header__actions">
+        <div class="language-selector">
+          <label for="language-select" class="language-label">{{ state.t('selectLanguage') }}</label>
+          <select 
+            id="language-select"
+            [ngModel]="state.currentLocale()"
+            (ngModelChange)="setLocale($event)"
+            class="language-select"
+            [attr.aria-label]="state.t('selectLanguage')"
+          >
+            <option value="en-GB">{{ state.t('english') }}</option>
+            <option value="cy-GB">{{ state.t('welsh') }}</option>
+            <option value="gd-GB">{{ state.t('gaelic') }}</option>
+          </select>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Main 3-Column Layout -->
-  <div class="main-layout" cdkDropListGroup>
-    
-    <!-- Left Column: Role Palette & Saved Estimates -->
-    <aside class="left-panel" [attr.aria-label]="t('rolePalette')">
-      <div class="panel-section">
-        <h2>{{ t('rolePalette') }}</h2>
-        <p class="panel-hint">{{ t('rolePaletteHint') }}</p>
-        <div 
-          class="role-palette-list" 
-          cdkDropList
-          #paletteList="cdkDropList"
-          [cdkDropListConnectedTo]="[discoveryList, alphaList, betaList, liveList]"
-          [cdkDropListData]="rolePalette"
-          [cdkDropListEnterPredicate]="noReturnPredicate"
-        >
-          @for (role of rolePalette; track role.name) {
-            <div 
-              class="role-card" 
-              cdkDrag 
-              [cdkDragData]="role"
-              tabindex="0"
-              [attr.aria-label]="t(role.name)"
-            >
-              <div class="role-info" (click)="addRole(role)">
-                <span class="role-name">{{ t(role.name) }}</span>
-                <span class="role-rate">{{ formatCurrency(role.rate) }}{{ t('daySuffix') }}</span>
-              </div>
-              <div class="role-actions-touch">
-                <select 
-                  [ngModel]="selectedTargetWorkstreams()[role.name]" 
-                  (ngModelChange)="setTargetWorkstream(role.name, $event)"
-                  class="touch-ws-select"
-                  [attr.aria-label]="t('selectTargetWorkstream')"
-                >
-                  @for (ws of workstreams; track ws) {
-                    <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
-                  }
-                </select>
-                <button 
-                  class="btn btn-primary btn-sm" 
-                  (click)="addRoleToSelectedWorkstream(role)"
-                  [attr.aria-label]="t('addToWorkstream') + ' ' + t(role.name)"
-                >
-                  + {{ t('add') }}
-                </button>
-              </div>
-              <div class="drag-handle" aria-hidden="true">⋮⋮</div>
-            </div>
-          }
-        </div>
-      </div>
-
-      <div class="panel-section saved-section">
-        <h2>{{ t('savedEstimates') }}</h2>
-        @if (savedEstimates().length === 0) {
-          <p class="empty-text">{{ t('noSavedEstimates') }}</p>
-        } @else {
-          <div class="saved-list">
-            @for (est of savedEstimates(); track est.id) {
-              <div class="saved-item" (click)="loadEstimate(est)" role="button" tabindex="0">
-                <div class="saved-details">
-                  <span class="saved-title">{{ est.title || 'Untitled' }}</span>
-                  <span class="saved-total">{{ formatCurrency(est.grossTotal) }}</span>
-                </div>
-                <button class="btn-icon-danger" (click)="deleteEstimate(est.id, $event)" [attr.aria-label]="t('delete')" [attr.title]="t('delete')">×</button>
-              </div>
-            }
-          </div>
-        }
-      </div>
-    </aside>
-
-    <!-- Center Column: Workstream Board -->
-    <main class="center-board" [attr.aria-label]="t('workstreamBoard')">
-      <div class="board-header">
-        <h2>{{ t('workstreamBoard') }}</h2>
-        <p class="board-hint">{{ t('workstreamBoardHint') }}</p>
-      </div>
-
-      <div class="workstreams-grid">
-        <!-- Discovery -->
-        <div 
-          class="workstream-column" 
-          cdkDropList
-          #discoveryList="cdkDropList"
-          [cdkDropListConnectedTo]="[paletteList, alphaList, betaList, liveList]"
-          [cdkDropListData]="'Discovery'"
-          (cdkDropListDropped)="drop($event, 'Discovery')"
-        >
-          <div class="workstream-header">
-            <h3>{{ t('discovery') }}</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Discovery').length }} {{ t('items') }}</span>
-          </div>
-          <div class="workstream-content">
-            @if (getAllocationsForWorkstream('Discovery').length === 0) {
-              <div class="drop-placeholder">
-                <span>{{ t('dragRolesHere') }}</span>
-              </div>
-            } @else {
-              <div class="allocations-list">
-                @for (alloc of getAllocationsForWorkstream('Discovery'); track alloc.id) {
-                  <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
-                    <div class="alloc-top">
-                      <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <div class="alloc-actions-mobile">
-                        <select 
-                          [ngModel]="alloc.workstream" 
-                          (ngModelChange)="moveAllocation(alloc.id, $event)"
-                          class="move-ws-select"
-                          [attr.aria-label]="t('moveToWorkstream')"
-                        >
-                          @for (ws of workstreams; track ws) {
-                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
-                          }
-                        </select>
-                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
-                      </div>
-                    </div>
-                    <div class="alloc-details">
-                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
-                      <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
-                        <input 
-                          [id]="'days-' + alloc.id"
-                          type="number" 
-                          min="0" 
-                          step="1"
-                          [ngModel]="alloc.days" 
-                          (ngModelChange)="updateDays(alloc.id, $event)" 
-                          class="days-input"
-                          [attr.aria-label]="t('days')"
-                        />
-                      </div>
-                      <div class="alloc-cost">
-                        {{ formatCurrency(alloc.days * alloc.dayRate) }}
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Alpha -->
-        <div 
-          class="workstream-column" 
-          cdkDropList
-          #alphaList="cdkDropList"
-          [cdkDropListConnectedTo]="[paletteList, discoveryList, betaList, liveList]"
-          [cdkDropListData]="'Alpha'"
-          (cdkDropListDropped)="drop($event, 'Alpha')"
-        >
-          <div class="workstream-header">
-            <h3>{{ t('alpha') }}</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Alpha').length }} {{ t('items') }}</span>
-          </div>
-          <div class="workstream-content">
-            @if (getAllocationsForWorkstream('Alpha').length === 0) {
-              <div class="drop-placeholder">
-                <span>{{ t('dragRolesHere') }}</span>
-              </div>
-            } @else {
-              <div class="allocations-list">
-                @for (alloc of getAllocationsForWorkstream('Alpha'); track alloc.id) {
-                  <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
-                    <div class="alloc-top">
-                      <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <div class="alloc-actions-mobile">
-                        <select 
-                          [ngModel]="alloc.workstream" 
-                          (ngModelChange)="moveAllocation(alloc.id, $event)"
-                          class="move-ws-select"
-                          [attr.aria-label]="t('moveToWorkstream')"
-                        >
-                          @for (ws of workstreams; track ws) {
-                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
-                          }
-                        </select>
-                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
-                      </div>
-                    </div>
-                    <div class="alloc-details">
-                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
-                      <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
-                        <input 
-                          [id]="'days-' + alloc.id"
-                          type="number" 
-                          min="0" 
-                          step="1"
-                          [ngModel]="alloc.days" 
-                          (ngModelChange)="updateDays(alloc.id, $event)" 
-                          class="days-input"
-                          [attr.aria-label]="t('days')"
-                        />
-                      </div>
-                      <div class="alloc-cost">
-                        {{ formatCurrency(alloc.days * alloc.dayRate) }}
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Beta -->
-        <div 
-          class="workstream-column" 
-          cdkDropList
-          #betaList="cdkDropList"
-          [cdkDropListConnectedTo]="[paletteList, discoveryList, alphaList, liveList]"
-          [cdkDropListData]="'Beta'"
-          (cdkDropListDropped)="drop($event, 'Beta')"
-        >
-          <div class="workstream-header">
-            <h3>{{ t('beta') }}</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Beta').length }} {{ t('items') }}</span>
-          </div>
-          <div class="workstream-content">
-            @if (getAllocationsForWorkstream('Beta').length === 0) {
-              <div class="drop-placeholder">
-                <span>{{ t('dragRolesHere') }}</span>
-              </div>
-            } @else {
-              <div class="allocations-list">
-                @for (alloc of getAllocationsForWorkstream('Beta'); track alloc.id) {
-                  <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
-                    <div class="alloc-top">
-                      <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <div class="alloc-actions-mobile">
-                        <select 
-                          [ngModel]="alloc.workstream" 
-                          (ngModelChange)="moveAllocation(alloc.id, $event)"
-                          class="move-ws-select"
-                          [attr.aria-label]="t('moveToWorkstream')"
-                        >
-                          @for (ws of workstreams; track ws) {
-                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
-                          }
-                        </select>
-                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
-                      </div>
-                    </div>
-                    <div class="alloc-details">
-                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
-                      <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
-                        <input 
-                          [id]="'days-' + alloc.id"
-                          type="number" 
-                          min="0" 
-                          step="1"
-                          [ngModel]="alloc.days" 
-                          (ngModelChange)="updateDays(alloc.id, $event)" 
-                          class="days-input"
-                          [attr.aria-label]="t('days')"
-                        />
-                      </div>
-                      <div class="alloc-cost">
-                        {{ formatCurrency(alloc.days * alloc.dayRate) }}
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        </div>
-
-        <!-- Live -->
-        <div 
-          class="workstream-column" 
-          cdkDropList
-          #liveList="cdkDropList"
-          [cdkDropListConnectedTo]="[paletteList, discoveryList, alphaList, betaList]"
-          [cdkDropListData]="'Live'"
-          (cdkDropListDropped)="drop($event, 'Live')"
-        >
-          <div class="workstream-header">
-            <h3>{{ t('live') }}</h3>
-            <span class="badge">{{ getAllocationsForWorkstream('Live').length }} {{ t('items') }}</span>
-          </div>
-          <div class="workstream-content">
-            @if (getAllocationsForWorkstream('Live').length === 0) {
-              <div class="drop-placeholder">
-                <span>{{ t('dragRolesHere') }}</span>
-              </div>
-            } @else {
-              <div class="allocations-list">
-                @for (alloc of getAllocationsForWorkstream('Live'); track alloc.id) {
-                  <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
-                    <div class="alloc-top">
-                      <span class="alloc-role">{{ t(alloc.role) }}</span>
-                      <div class="alloc-actions-mobile">
-                        <select 
-                          [ngModel]="alloc.workstream" 
-                          (ngModelChange)="moveAllocation(alloc.id, $event)"
-                          class="move-ws-select"
-                          [attr.aria-label]="t('moveToWorkstream')"
-                        >
-                          @for (ws of workstreams; track ws) {
-                            <option [value]="ws">{{ t(ws.toLowerCase()) }}</option>
-                          }
-                        </select>
-                        <button class="btn-delete" (click)="removeAllocation(alloc.id)" [attr.title]="t('remove')" [attr.aria-label]="t('remove')">×</button>
-                      </div>
-                    </div>
-                    <div class="alloc-details">
-                      <div class="rate-display">{{ formatCurrency(alloc.dayRate) }}{{ t('daySuffix') }}</div>
-                      <div class="days-input-group">
-                        <label [for]="'days-' + alloc.id">{{ t('days') }}</label>
-                        <input 
-                          [id]="'days-' + alloc.id"
-                          type="number" 
-                          min="0" 
-                          step="1"
-                          [ngModel]="alloc.days" 
-                          (ngModelChange)="updateDays(alloc.id, $event)" 
-                          class="days-input"
-                          [attr.aria-label]="t('days')"
-                        />
-                      </div>
-                      <div class="alloc-cost">
-                        {{ formatCurrency(alloc.days * alloc.dayRate) }}
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        </div>
-
-      </div>
-    </main>
-
-    <!-- Right Column: Live Cost Summary -->
-    <aside class="right-panel" [attr.aria-label]="t('liveCostSummary')">
-      <div class="panel-section summary-section">
-        <h2>{{ t('liveCostSummary') }}</h2>
-
-        <div class="settings-group">
-          <div class="setting-row">
-            <label for="discount-input">{{ t('discountPercent') }}</label>
-            <input 
-              id="discount-input"
-              type="number" 
-              min="0" 
-              max="100" 
-              step="0.5"
-              [ngModel]="discountPercent()" 
-              (ngModelChange)="discountPercent.set($event)"
-              class="setting-input"
-              [attr.aria-label]="t('discountPercent')"
-            />
-          </div>
-          <div class="setting-row">
-            <label for="contingency-input">{{ t('contingencyPercent') }}</label>
-            <input 
-              id="contingency-input"
-              type="number" 
-              min="0" 
-              max="100" 
-              step="0.5"
-              [ngModel]="contingencyPercent()" 
-              (ngModelChange)="contingencyPercent.set($event)"
-              class="setting-input"
-              [attr.aria-label]="t('contingencyPercent')"
-            />
-          </div>
-          <div class="setting-row">
-            <label for="vat-input">{{ t('vatPercent') }}</label>
-            <input 
-              id="vat-input"
-              type="number" 
-              min="0" 
-              max="100" 
-              step="0.5"
-              [ngModel]="vatPercent()" 
-              (ngModelChange)="vatPercent.set($event)"
-              class="setting-input"
-              [attr.aria-label]="t('vatPercent')"
-            />
-          </div>
-        </div>
-
-        <div class="summary-breakdown">
-          <div class="summary-row">
-            <span>{{ t('subtotal') }}</span>
-            <span class="val">{{ formatCurrency(subtotal()) }}</span>
-          </div>
-          @if (discountPercent() > 0) {
-            <div class="summary-row discount-row">
-              <span>{{ t('discount') }} ({{ discountPercent() }}%)</span>
-              <span class="val">-{{ formatCurrency(discountAmount()) }}</span>
-            </div>
-            <div class="summary-row">
-              <span>{{ t('discountedSubtotal') }}</span>
-              <span class="val">{{ formatCurrency(discountedSubtotal()) }}</span>
-            </div>
-          }
-          <div class="summary-row">
-            <span>{{ t('contingency') }} ({{ contingencyPercent() }}%)</span>
-            <span class="val">{{ formatCurrency(contingencyAmount()) }}</span>
-          </div>
-          <div class="summary-row">
-            <span>{{ t('netTotal') }}</span>
-            <span class="val">{{ formatCurrency(netTotal()) }}</span>
-          </div>
-          <div class="summary-row">
-            <span>{{ t('vat') }} ({{ vatPercent() }}%)</span>
-            <span class="val">{{ formatCurrency(vatAmount()) }}</span>
-          </div>
-          <div class="summary-row gross-row">
-            <span>{{ t('grossTotal') }}</span>
-            <span class="val">{{ formatCurrency(grossTotal()) }}</span>
-          </div>
-        </div>
-
-        <div class="summary-actions">
-          <button class="btn btn-primary btn-block" (click)="saveEstimate()">{{ t('saveEstimate') }}</button>
-        </div>
-      </div>
-    </aside>
-
+  <!-- BETA Phase Banner -->
+  <div class="gds-phase-banner" role="region" [attr.aria-label]="state.t('betaTag')">
+    <div class="gds-phase-banner__container">
+      <strong class="gds-tag gds-phase-banner__tag">{{ state.t('betaTag') }}</strong>
+      <span class="gds-phase-banner__text">
+        {{ state.t('betaBannerText') }}
+      </span>
+    </div>
   </div>
+
+  <!-- Primary Navigation Bar -->
+  <nav class="gds-navigation" [attr.aria-label]="state.t('appTitle')">
+    <ul class="gds-navigation__list">
+      <li class="gds-navigation__item">
+        <a 
+          routerLink="/builder" 
+          routerLinkActive="active" 
+          #rlaBuilder="routerLinkActive"
+          [attr.aria-current]="rlaBuilder.isActive ? 'page' : null"
+          class="gds-navigation__link"
+        >
+          {{ state.t('navBuilder') }}
+        </a>
+      </li>
+      <li class="gds-navigation__item">
+        <a 
+          routerLink="/estimates" 
+          routerLinkActive="active" 
+          #rlaEst="routerLinkActive"
+          [attr.aria-current]="rlaEst.isActive ? 'page' : null"
+          class="gds-navigation__link"
+        >
+          {{ state.t('navEstimates') }}
+        </a>
+      </li>
+      <li class="gds-navigation__item">
+        <a 
+          routerLink="/rate-card" 
+          routerLinkActive="active" 
+          #rlaRate="routerLinkActive"
+          [attr.aria-current]="rlaRate.isActive ? 'page' : null"
+          class="gds-navigation__link"
+        >
+          {{ state.t('navRateCard') }}
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Routed Page Content -->
+  <main class="gds-main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- GDS Footer -->
+  <footer class="gds-footer" role="contentinfo">
+    <div class="gds-footer__container">
+      <div class="gds-footer__licence">
+        <p class="gds-footer__licence-description">
+          {{ state.t('licenceText') }}
+        </p>
+      </div>
+      <div class="gds-footer__copyright">
+        © Crown copyright
+      </div>
+    </div>
+  </footer>
 </div>

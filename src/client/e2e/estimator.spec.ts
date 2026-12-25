@@ -67,10 +67,10 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
 
     if (await targetWorkstream.locator('.allocation-row', { hasText: 'Junior Dev' }).count() === 0) {
       await page.evaluate(() => {
-        const hostEl = document.querySelector('app-root');
+        const hostEl = document.querySelector('app-builder');
         const comp = (window as any).ng?.getComponent ? (window as any).ng.getComponent(hostEl) : null;
-        if (comp && typeof comp.addRole === 'function') {
-          comp.addRole({ name: 'Junior Dev', rate: 450 }, 'Alpha');
+        if (comp && typeof comp.state?.addRole === 'function') {
+          comp.state.addRole({ name: 'Junior Dev', rate: 450 }, 'Alpha');
         }
       });
     }
@@ -169,5 +169,44 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
 
     // Capture after screenshot for AB-1043
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1043-after.png', fullPage: true });
+  });
+
+  test('capture before screenshot AB-1045', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1045-before.png', fullPage: true });
+  });
+
+  test('should support multi-page navigation (builder, estimates, rate-card), GDS branding, and zero axe violations across routes', async ({ page }) => {
+    // 1. Estimate Builder route (/builder)
+    await page.goto('/builder');
+    await expect(page.locator('.gds-header__title')).toHaveText('GovTech Pricing Estimator');
+    await expect(page.locator('.gds-navigation__link', { hasText: 'Estimate Builder' })).toHaveAttribute('aria-current', 'page');
+    
+    const axeBuilder = new AxeBuilder({ page });
+    const scanBuilder = await axeBuilder.analyze();
+    expect(scanBuilder.violations).toEqual([]);
+
+    // 2. Saved Estimates Register route (/estimates)
+    await page.click('text=Saved Estimates');
+    await expect(page).toHaveURL(/\/estimates/);
+    await expect(page.locator('.gds-navigation__link', { hasText: 'Saved Estimates' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('h2', { hasText: 'Saved Estimates' })).toBeVisible();
+
+    const scanEstimates = await new AxeBuilder({ page }).analyze();
+    expect(scanEstimates.violations).toEqual([]);
+
+    // 3. SFIA Rate Card route (/rate-card)
+    await page.click('text=SFIA Rate Card');
+    await expect(page).toHaveURL(/\/rate-card/);
+    await expect(page.locator('.gds-navigation__link', { hasText: 'SFIA Rate Card' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('h2', { hasText: 'SFIA Day-Rate Card' })).toBeVisible();
+    await expect(page.locator('td', { hasText: 'Junior Dev' })).toBeVisible();
+
+    const scanRateCard = await new AxeBuilder({ page }).analyze();
+    expect(scanRateCard.violations).toEqual([]);
+
+    // Capture after screenshot for AB-1045
+    await page.screenshot({ path: '../../specs/reviews/assets/AB-1045-after.png', fullPage: true });
   });
 });

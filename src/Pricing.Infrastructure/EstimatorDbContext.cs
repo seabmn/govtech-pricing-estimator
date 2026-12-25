@@ -4,8 +4,7 @@ namespace Pricing.Infrastructure;
 
 public class EstimatorDbContext : DbContext
 {
-    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator;Trusted_Connection=True;TrustServerCertificate=True";
-
+    // Removed DefaultConnectionString as it should be provided via configuration/environment.
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
     public DbSet<PersonaEntity> Personas => Set<PersonaEntity>();
@@ -23,10 +22,8 @@ public class EstimatorDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        if (!optionsBuilder.IsConfigured)
-        {
-            optionsBuilder.UseSqlServer(DefaultConnectionString);
-        }
+        // Connection string should be provided via dependency injection (OptionsBuilder).
+        // This method is only used if not configured via DI.
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

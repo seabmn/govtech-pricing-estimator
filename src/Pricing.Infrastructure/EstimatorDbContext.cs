@@ -8,6 +8,7 @@ public class EstimatorDbContext : DbContext
 
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
+    public DbSet<PersonaEntity> Personas => Set<PersonaEntity>();
 
     public EstimatorDbContext()
     {
@@ -46,5 +47,20 @@ public class EstimatorDbContext : DbContext
             entity.Property(a => a.Workstream).IsRequired().HasMaxLength(100);
             entity.Property(a => a.Role).IsRequired().HasMaxLength(100);
         });
+
+        modelBuilder.Entity<PersonaEntity>(entity =>
+        {
+            entity.HasKey(p => p.Code);
+            entity.Property(p => p.Code).IsRequired().HasMaxLength(50);
+            entity.Property(p => p.Name).IsRequired().HasMaxLength(100);
+            entity.Property(p => p.Description).HasMaxLength(500);
+            entity.Property(p => p.MaxDiscount).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<PersonaEntity>().HasData(
+            new PersonaEntity { Code = "BidViewer", Name = "Bid Reviewer", Description = "Read-only access: browse estimates and rate card, inspect estimates, cannot save/delete or edit discounts.", CanSave = false, CanDelete = false, CanEditRateCard = false, MaxDiscount = 0m },
+            new PersonaEntity { Code = "DeliveryManager", Name = "Delivery Manager", Description = "Can build, save, and edit allocations up to 10% max discount.", CanSave = true, CanDelete = false, CanEditRateCard = false, MaxDiscount = 10m },
+            new PersonaEntity { Code = "CommercialDirector", Name = "Commercial Director", Description = "Full access: unrestricted discount %, delete saved estimates, and edit day rates on rate card.", CanSave = true, CanDelete = true, CanEditRateCard = true, MaxDiscount = 100m }
+        );
     }
 }

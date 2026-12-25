@@ -353,7 +353,8 @@
               max="100" 
               step="0.5"
               [ngModel]="state.discountPercent()" 
-              (ngModelChange)="state.discountPercent.set($event)"
+              (ngModelChange)="state.setDiscountPercent($event)"
+              [disabled]="state.currentPersonaObj().maxDiscount === 0"
               class="setting-input"
               [attr.aria-label]="state.t('discountPercent')"
             />

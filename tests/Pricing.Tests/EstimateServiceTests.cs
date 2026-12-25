@@ -121,4 +121,18 @@ public class EstimatesApiIntegrationTests : IClassFixture<WebApplicationFactory<
         Assert.True(rates.ContainsKey("Senior Dev"));
         Assert.Equal(650m, rates["Senior Dev"]);
     }
+
+    [Fact]
+    public async Task GetPersonas_ReturnsPersonas()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/api/personas");
+        response.EnsureSuccessStatusCode();
+
+        var personas = await response.Content.ReadFromJsonAsync<List<PersonaEntity>>();
+        Assert.NotNull(personas);
+        Assert.Contains(personas, p => p.Code == "BidViewer");
+        Assert.Contains(personas, p => p.Code == "DeliveryManager");
+        Assert.Contains(personas, p => p.Code == "CommercialDirector");
+    }
 }

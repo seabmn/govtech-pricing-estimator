@@ -7,6 +7,20 @@
         <h1 class="gds-header__title">{{ state.t('appTitle') }}</h1>
       </div>
       <div class="gds-header__actions">
+        <div class="role-selector">
+          <label for="persona-select" class="role-label">{{ state.t('activeUserRole') }}</label>
+          <select 
+            id="persona-select"
+            [ngModel]="state.activePersona()"
+            (ngModelChange)="state.setActivePersona($event)"
+            class="role-select"
+            [attr.aria-label]="state.t('activeUserRole')"
+          >
+            @for (p of state.personas(); track p.code) {
+              <option [value]="p.code">{{ state.t(p.code) || p.name }}</option>
+            }
+          </select>
+        </div>
         <div class="language-selector">
           <label for="language-select" class="language-label">{{ state.t('selectLanguage') }}</label>
           <select 
@@ -34,6 +48,16 @@
       </span>
     </div>
   </div>
+
+  <!-- Role Restriction Notification Banner -->
+  @if (state.restrictionMessage()) {
+    <div class="gds-notification-banner" role="region" aria-live="polite" [attr.aria-label]="state.t('activeUserRole')">
+      <div class="gds-notification-banner__container">
+        <span class="gds-notification-banner__title">NOTICE</span>
+        <span class="gds-notification-banner__text">{{ state.restrictionMessage() }}</span>
+      </div>
+    </div>
+  }
 
   <!-- Primary Navigation Bar -->
   <nav class="gds-navigation" [attr.aria-label]="state.t('appTitle')">

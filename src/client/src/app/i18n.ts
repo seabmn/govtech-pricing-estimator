@@ -63,7 +63,14 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardTitle: 'SFIA Day-Rate Card',
     sfiaLevel: 'SFIA Level',
     roleDescription: 'Description',
-    licenceText: 'All content is available under the Open Government Licence v3.0, except where otherwise stated'
+    licenceText: 'All content is available under the Open Government Licence v3.0, except where otherwise stated',
+    activeUserRole: 'Active User Role',
+    selectRole: 'Select Role',
+    'BidViewer': 'Bid Reviewer',
+    'DeliveryManager': 'Delivery Manager',
+    'CommercialDirector': 'Commercial Director',
+    bidViewerRestriction: 'Bid Reviewer role is read-only. Saving, deleting, and editing discounts are restricted.',
+    deliveryManagerRestriction: 'Delivery Manager role permits discounts up to 10% max and cannot delete estimates.'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -127,7 +134,14 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardTitle: 'Cerdyn Cyfradd Dyddiol SFIA',
     sfiaLevel: 'Lefel SFIA',
     roleDescription: 'Disgrifiad',
-    licenceText: 'Mae yr holl gynnwsten ar gael o dan Drwydded Llywodraeth Agored v3.0, ac eithbi lle nodir yn wahanol'
+    licenceText: 'Mae yr holl gynnwsten ar gael o dan Drwydded Llywodraeth Agored v3.0, ac eithbi lle nodir yn wahanol',
+    activeUserRole: 'Dôl Defnyddiwr Weithredol',
+    selectRole: 'Dewis Rôl',
+    'BidViewer': 'Adolygydd Bid',
+    'DeliveryManager': 'Rheolwr Cyflwyno',
+    'CommercialDirector': 'Cyfarwyddwr Masnachol',
+    bidViewerRestriction: 'Mae rôl Adolygydd Bid yn ddarllen yn unig. Mae cadw, dileu, a golygu gostyngiadau wedi’u cyfyngu.',
+    deliveryManagerRestriction: 'Mae rôl Rheolwr Cyflwyno yn caniatáu gostyngiadau hyd at 10% ar y mwyaf ac ni all ddileu amcangyfrifon.'
   },
   'gd-GB': {
     appTitle: 'Measgaiche Prìsean GovTech',
@@ -191,6 +205,13 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardTitle: 'Cairt Reata Làitheil SFIA',
     sfiaLevel: 'Ìre SFIA',
     roleDescription: 'Tuairisgeul',
-    licenceText: 'Tha a h-uile susbaint ri fhaighinn fo Cead Riaghaltas Fosgailte v3.0, ach far a bheil a chàch air innse'
+    licenceText: 'Tha a h-uile susbaint ri fhaighinn fo Cead Riaghaltas Fosgailte v3.0, ach far a bheil a chàch air innse',
+    activeUserRole: 'Dreuchd Cleachdaiche Gnìomhach',
+    selectRole: 'Tagh Dreuchd',
+    'BidViewer': 'Lùth-sgrùdair Bid',
+    'DeliveryManager': 'Stiùiriche Lìbhrigidh',
+    'CommercialDirector': 'Stiùiriche Malairteach',
+    bidViewerRestriction: 'Tha dreuchd Lùth-sgrùdair Bid a leughadh a-mhàin. Tha sàbhaladh, sguab às, agus deasachadh lasachaidhean cuibhrichte.',
+    deliveryManagerRestriction: 'Tha dreuchd Stiùiriche Lìbhrigidh a’ ceadachadh lasachaidhean suas ri 10% aig a’ char as àirde agus chan urrainn dha measgaichean a sguab às.'
   }
 };

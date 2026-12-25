@@ -21,6 +21,7 @@ export class App implements OnInit {
     }
     this.state.loadRoles();
     this.state.loadEstimates();
+    this.state.loadPersonas();
   }
 
   setLocale(locale: SupportedLocale) {

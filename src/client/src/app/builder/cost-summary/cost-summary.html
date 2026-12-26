@@ -3,6 +3,10 @@
     <h2 class="govuk-heading-m">{{ state.t('liveCostSummary') }}</h2>
 
     <div class="settings-group">
+      <div class="setting-row version-row flex-between align-center mb-3">
+        <span class="govuk-body font-bold mb-0">{{ state.t('rateCardVersion') }}:</span>
+        <span class="govuk-tag">{{ state.activeRateCardVersion()?.versionLabel || 'v1.0' }}</span>
+      </div>
       <div class="setting-row">
         <label class="govuk-label" for="discount-input">{{ state.t('discountPercent') }}</label>
         <input 

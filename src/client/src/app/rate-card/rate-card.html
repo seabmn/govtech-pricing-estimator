@@ -1,6 +1,23 @@
 <div class="rate-card-page">
-  <div class="page-header">
+  <div class="page-header flex-between">
     <h2 class="govuk-heading-l">{{ state.t('rateCardTitle') }}</h2>
+    @if (state.currentPersonaObj().canEditRateCard) {
+      <div class="publish-section">
+        <button class="govuk-button btn btn-primary" (click)="publishNewVersion()">
+          {{ state.t('publishRateCardVersion') }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="versions-banner mb-4">
+    <p class="govuk-body">
+      <strong>{{ state.t('rateCardVersion') }}:</strong> 
+      <span class="govuk-tag">{{ state.activeRateCardVersion()?.versionLabel || 'v1.0' }}</span>
+      @if (state.activeRateCardVersion()?.isLocked) {
+        <span class="govuk-tag govuk-tag--grey ml-2">Locked (Immutable)</span>
+      }
+    </p>
   </div>
 
   <div class="table-container">

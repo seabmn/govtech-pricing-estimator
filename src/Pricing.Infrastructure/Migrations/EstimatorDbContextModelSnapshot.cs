@@ -59,6 +59,9 @@ namespace Pricing.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid?>("RateCardVersionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal>("Subtotal")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -82,6 +85,8 @@ namespace Pricing.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt");
+
+                    b.HasIndex("RateCardVersionId");
 
                     b.ToTable("Estimates");
                 });
@@ -190,8 +195,42 @@ namespace Pricing.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Pricing.Infrastructure.RateCardVersionEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedByPersona")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("DefaultAnnualUpliftPercent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("EffectiveFromUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("VersionLabel")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RateCardVersions");
+                });
+
             modelBuilder.Entity("Pricing.Infrastructure.RoleRateEntity", b =>
                 {
+                    b.Property<Guid>("RateCardVersionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Name")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -200,7 +239,17 @@ namespace Pricing.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.HasKey("Name");
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SfiaLevel")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("RateCardVersionId", "Name");
 
                     b.ToTable("RoleRates");
                 });
@@ -226,6 +275,16 @@ namespace Pricing.Infrastructure.Migrations
                     b.ToTable("Workstreams");
                 });
 
+            modelBuilder.Entity("Pricing.Infrastructure.Estimate", b =>
+                {
+                    b.HasOne("Pricing.Infrastructure.RateCardVersionEntity", "RateCardVersion")
+                        .WithMany("Estimates")
+                        .HasForeignKey("RateCardVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("RateCardVersion");
+                });
+
             modelBuilder.Entity("Pricing.Infrastructure.EstimateAllocation", b =>
                 {
                     b.HasOne("Pricing.Infrastructure.Estimate", "Estimate")
@@ -237,9 +296,27 @@ namespace Pricing.Infrastructure.Migrations
                     b.Navigation("Estimate");
                 });
 
+            modelBuilder.Entity("Pricing.Infrastructure.RoleRateEntity", b =>
+                {
+                    b.HasOne("Pricing.Infrastructure.RateCardVersionEntity", "RateCardVersion")
+                        .WithMany("RoleRates")
+                        .HasForeignKey("RateCardVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RateCardVersion");
+                });
+
             modelBuilder.Entity("Pricing.Infrastructure.Estimate", b =>
                 {
                     b.Navigation("Allocations");
+                });
+
+            modelBuilder.Entity("Pricing.Infrastructure.RateCardVersionEntity", b =>
+                {
+                    b.Navigation("Estimates");
+
+                    b.Navigation("RoleRates");
                 });
 #pragma warning restore 612, 618
         }

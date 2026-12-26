@@ -1,4 +1,5 @@
 using Pricing.Domain;
+using Pricing.Domain.Exceptions;
 
 namespace Pricing.Application;
 
@@ -81,6 +82,11 @@ public class EstimateService : IEstimateService
             return null;
         }
 
+        if (existing.IsLocked)
+        {
+            throw new DomainException("Cannot modify an estimate referencing a locked rate card version.", 409);
+        }
+
         var domainAllocations = dto.Allocations.Select(a =>
             new WorkstreamAllocation(
                 a.Workstream,
@@ -131,6 +137,11 @@ public class EstimateService : IEstimateService
             return null;
         }
 
+        if (existing.IsLocked)
+        {
+            throw new DomainException("Cannot modify an estimate referencing a locked rate card version.", 409);
+        }
+
         var domainAllocations = dto.Allocations.Select(a =>
             new WorkstreamAllocation(
                 a.Workstream,
@@ -169,6 +180,17 @@ public class EstimateService : IEstimateService
 
     public async Task<bool> DeleteEstimateAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        var existing = await _repository.GetByIdAsync(id, cancellationToken);
+        if (existing == null)
+        {
+            return false;
+        }
+
+        if (existing.IsLocked)
+        {
+            throw new DomainException("Cannot delete an estimate referencing a locked rate card version.", 409);
+        }
+
         return await _repository.DeleteAsync(id, cancellationToken);
     }
 
@@ -178,6 +200,8 @@ public class EstimateService : IEstimateService
         {
             Id = model.Id,
             Title = model.Title,
+            RateCardVersionId = model.RateCardVersionId,
+            RateCardVersionLabel = string.IsNullOrWhiteSpace(model.RateCardVersionLabel) ? "v1.0" : model.RateCardVersionLabel,
             Subtotal = model.Subtotal,
             DiscountPercent = model.DiscountPercent,
             DiscountAmount = model.DiscountAmount,

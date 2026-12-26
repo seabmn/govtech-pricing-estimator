@@ -18,6 +18,7 @@ public static class InfrastructureDependencyInjection
         services.AddScoped<IWorkstreamRepository, WorkstreamRepository>();
         services.AddScoped<IPersonaRepository, PersonaRepository>();
         services.AddScoped<IEstimateRepository, SqlEstimateRepository>();
+        services.AddScoped<IRateCardVersionRepository, RateCardVersionRepository>();
         
         return services;
     }

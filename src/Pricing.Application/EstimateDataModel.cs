@@ -16,6 +16,9 @@ public class EstimateDataModel
     public decimal GrossTotal { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public Guid RateCardVersionId { get; set; }
+    public string RateCardVersionLabel { get; set; } = "v1.0";
+    public bool IsLocked { get; set; }
     public List<EstimateAllocationDataModel> Allocations { get; set; } = new();
 }
 

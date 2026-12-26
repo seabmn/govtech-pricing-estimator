@@ -43,5 +43,8 @@ public class Estimate
 
     public DateTime? UpdatedAt { get; set; }
 
+    public Guid? RateCardVersionId { get; set; }
+    public RateCardVersionEntity? RateCardVersion { get; set; }
+
     public ICollection<EstimateAllocation> Allocations { get; set; } = new List<EstimateAllocation>();
 }

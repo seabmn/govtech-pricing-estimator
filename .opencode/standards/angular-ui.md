@@ -31,3 +31,4 @@ ole="alert" or ria-live="polite".
 - **UI-10 (Zero Hardcoded Lookup Data):** Angular components and services MUST NEVER hardcode rate cards, workstream lists, or seed estimates; all reference data must be fetched from SQL Server via `Pricing.Api` REST endpoints.
 
 - **UI-11 (Supplier Copyright & Attribution):** When using govuk-frontend, replace stock Â© Crown copyright and Open Government Licence v3.0 footer boilerplate with accurate supplier/application attribution (never claim Crown Copyright on non-Crown software).
+- **ANG-06 (Zoneless/Signal Reactivity & Standalone Playwright Mocking):** Use Angular `signal()` / `computed()` for reactive UI state (never plain mutable properties that require Zone.js), and ALWAYS mock `**/api/**` routes via `page.route()` in Playwright E2E tests because Playwright's `webServer` runs `ng serve` without the `.NET` backend.

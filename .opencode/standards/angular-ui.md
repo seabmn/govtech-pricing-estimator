@@ -35,3 +35,7 @@ ole="alert" or ria-live="polite".
  Never capture fter.png in an unmocked standalone screenshot spec without first asserting the expected UI state (e.g., green success banner, zero 502 Bad Gateway proxy errors).
 
 - **UI-13 (Visible GDS Labels Required):** Every <input>, <select>, and <textarea> MUST have a visible, localized <label class="govuk-label" for="..."> (never rely solely on ria-label or placeholder, which pass xe-core while failing WCAG 3.3.2 / GDS).
+
+- **ANG-07 (Feature-Scoped E2E & Modular Files — No Monolith Bloat):** NEVER append new feature tests into e2e/estimator.spec.ts; create a dedicated e2e/ab-XXXX-<feature>.spec.ts file per story, iterate against that single spec during development (
+px playwright test e2e/ab-XXXX-...), and run full 
+pm run test:e2e once at final sign-off.

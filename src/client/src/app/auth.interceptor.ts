@@ -9,5 +9,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     }
   });
   
+  console.log('Request:', req.url, 'Persona:', activePersona);
+  
   return next(authReq);
 };

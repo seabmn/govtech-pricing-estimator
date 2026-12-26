@@ -11,7 +11,7 @@ public static class InfrastructureDependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<EstimatorDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection") ?? EstimatorDbContext.GetDefaultConnectionString()));
+            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection") ?? EstimatorDbContext.DefaultConnectionString));
 
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IWorkstreamRepository, WorkstreamRepository>();

@@ -4,15 +4,7 @@ namespace Pricing.Infrastructure;
 
 public class EstimatorDbContext : DbContext
 {
-    public static string GetDefaultConnectionString()
-    {
-        var connectionString = Environment.GetEnvironmentVariable("GovTechEstimator_AB1060");
-        if (!string.IsNullOrEmpty(connectionString))
-        {
-            return connectionString;
-        }
-        return "Server=localhost;Database=GovTechEstimator;Trusted_Connection=True;TrustServerCertificate=True";
-    }
+    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator;Trusted_Connection=True;TrustServerCertificate=True";
 
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
@@ -33,7 +25,7 @@ public class EstimatorDbContext : DbContext
     {
         if (!optionsBuilder.IsConfigured)
         {
-            optionsBuilder.UseSqlServer(GetDefaultConnectionString());
+            optionsBuilder.UseSqlServer(DefaultConnectionString);
         }
     }
 

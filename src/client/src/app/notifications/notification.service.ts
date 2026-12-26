@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
 export interface Notification {
   type: 'success' | 'error';
@@ -10,14 +9,13 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationService {
-  private notificationSubject = new BehaviorSubject<Notification | null>(null);
-  notification$ = this.notificationSubject.asObservable();
+  notification = signal<Notification | null>(null);
 
   show(type: 'success' | 'error', message: string) {
-    this.notificationSubject.next({ type, message });
+    this.notification.set({ type, message });
   }
 
   clear() {
-    this.notificationSubject.next(null);
+    this.notification.set(null);
   }
 }

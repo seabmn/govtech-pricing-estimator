@@ -32,6 +32,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<EstimatorDbContext>();
+    if (app.Configuration.GetValue<bool>("Database:AutoMigrateOnStartup"))
+    {
+        await db.Database.MigrateAsync();
+    }
     await DbInitializer.SeedAsync(db);
 }
 

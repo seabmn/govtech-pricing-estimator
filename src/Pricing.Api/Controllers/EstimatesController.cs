@@ -18,9 +18,9 @@ public class EstimatesController : ControllerBase
         _personaService = personaService;
     }
 
-    private async Task AuthorizeAsync(string action, CancellationToken cancellationToken)
+    private async Task AuthorizeAsync(string action, string? activePersona, CancellationToken cancellationToken)
     {
-        var personaCode = Request.Headers["X-Active-Persona"].FirstOrDefault() ?? "CommercialDirector";
+        var personaCode = string.IsNullOrWhiteSpace(activePersona) ? "CommercialDirector" : activePersona;
         var persona = await _personaService.GetPersonaByCodeAsync(personaCode, cancellationToken);
         
         bool authorized = action switch
@@ -55,14 +55,14 @@ public class EstimatesController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<EstimateDto>> CreateEstimate([FromBody] CreateEstimateDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<EstimateDto>> CreateEstimate([FromBody] CreateEstimateDto dto, [FromHeader(Name = "X-Active-Persona")] string? activePersona, CancellationToken cancellationToken)
     {
         if (dto == null)
         {
             return BadRequest();
         }
 
-        await AuthorizeAsync("Save", cancellationToken);
+        await AuthorizeAsync("Save", activePersona, cancellationToken);
 
         var created = await _estimateService.CreateEstimateAsync(dto, cancellationToken);
         return CreatedAtAction(nameof(GetEstimateById), new { id = created.Id }, created);
@@ -80,7 +80,7 @@ public class EstimatesController : ControllerBase
             a.Workstream,
             a.Role,
             a.Days,
-            a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 500m)
+            ResolveDayRate(a.DayRate, a.Role)
         ));
 
         var breakdown = PricingCalculator.Calculate(
@@ -94,14 +94,14 @@ public class EstimatesController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<EstimateDto>> UpdateEstimate(Guid id, [FromBody] UpdateEstimateDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<EstimateDto>> UpdateEstimate(Guid id, [FromBody] UpdateEstimateDto dto, [FromHeader(Name = "X-Active-Persona")] string? activePersona, CancellationToken cancellationToken)
     {
         if (dto == null)
         {
             return BadRequest();
         }
 
-        await AuthorizeAsync("Save", cancellationToken);
+        await AuthorizeAsync("Save", activePersona, cancellationToken);
 
         var updated = await _estimateService.UpdateEstimateAsync(id, dto, cancellationToken);
         if (updated == null)
@@ -112,14 +112,14 @@ public class EstimatesController : ControllerBase
     }
 
     [HttpPut("{id:guid}/allocations")]
-    public async Task<ActionResult<EstimateDto>> UpdateAllocations(Guid id, [FromBody] UpdateAllocationsDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<EstimateDto>> UpdateAllocations(Guid id, [FromBody] UpdateAllocationsDto dto, [FromHeader(Name = "X-Active-Persona")] string? activePersona, CancellationToken cancellationToken)
     {
         if (dto == null)
         {
             return BadRequest();
         }
 
-        await AuthorizeAsync("Save", cancellationToken);
+        await AuthorizeAsync("Save", activePersona, cancellationToken);
 
         var updated = await _estimateService.UpdateAllocationsAsync(id, dto, cancellationToken);
         if (updated == null)
@@ -130,9 +130,9 @@ public class EstimatesController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> DeleteEstimate(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> DeleteEstimate(Guid id, [FromHeader(Name = "X-Active-Persona")] string? activePersona, CancellationToken cancellationToken)
     {
-        await AuthorizeAsync("Delete", cancellationToken);
+        await AuthorizeAsync("Delete", activePersona, cancellationToken);
 
         var deleted = await _estimateService.DeleteEstimateAsync(id, cancellationToken);
         if (!deleted)
@@ -140,5 +140,14 @@ public class EstimatesController : ControllerBase
             return NotFound();
         }
         return NoContent();
+    }
+
+    private static decimal ResolveDayRate(decimal inputRate, string role)
+    {
+        if (inputRate > 0)
+        {
+            return inputRate;
+        }
+        return RoleRates.TryGetRate(role, out var rate) ? rate : 500m;
     }
 }

@@ -18,10 +18,10 @@
           tabindex="0"
           [attr.aria-label]="state.t(role.name)"
         >
-          <div class="role-info" (click)="state.addRole(role)">
+          <button type="button" class="role-info" (click)="state.addRole(role)">
             <span class="role-name">{{ state.t(role.name) }}</span>
             <span class="role-rate">{{ state.formatCurrency(role.rate) }}{{ state.t('daySuffix') }}</span>
-          </div>
+          </button>
           <div class="role-actions-touch">
             <select 
               [ngModel]="state.selectedTargetWorkstreams()[role.name]" 

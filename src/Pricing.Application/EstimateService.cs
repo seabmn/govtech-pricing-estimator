@@ -32,7 +32,7 @@ public class EstimateService : IEstimateService
                 a.Workstream,
                 a.Role,
                 a.Days,
-                a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 0m)
+                ResolveDayRate(a.DayRate, a.Role)
             )).ToList();
 
         var breakdown = PricingCalculator.Calculate(
@@ -86,7 +86,7 @@ public class EstimateService : IEstimateService
                 a.Workstream,
                 a.Role,
                 a.Days,
-                a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 0m)
+                ResolveDayRate(a.DayRate, a.Role)
             )).ToList();
 
         var breakdown = PricingCalculator.Calculate(
@@ -136,7 +136,7 @@ public class EstimateService : IEstimateService
                 a.Workstream,
                 a.Role,
                 a.Days,
-                a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 0m)
+                ResolveDayRate(a.DayRate, a.Role)
             )).ToList();
 
         var breakdown = PricingCalculator.Calculate(
@@ -199,5 +199,14 @@ public class EstimateService : IEstimateService
                 TotalCost = a.TotalCost
             }).ToList()
         };
+    }
+
+    private static decimal ResolveDayRate(decimal inputRate, string role)
+    {
+        if (inputRate > 0)
+        {
+            return inputRate;
+        }
+        return RoleRates.TryGetRate(role, out var rate) ? rate : 0m;
     }
 }

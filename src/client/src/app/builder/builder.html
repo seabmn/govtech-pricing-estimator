@@ -2,13 +2,14 @@
   <!-- Controls bar for title, new, save -->
   <div class="builder-actions-bar">
     <div class="title-group">
+      <label class="govuk-label" for="estimate-title">{{ state.t('estimateTitle') }}</label>
       <input 
+        id="estimate-title"
         type="text" 
         [ngModel]="state.estimateTitle()" 
         (ngModelChange)="state.estimateTitle.set($event)" 
         [placeholder]="state.t('estimateTitle')" 
         class="govuk-input title-input"
-        [attr.aria-label]="state.t('estimateTitle')"
       />
     </div>
     <div class="action-buttons">

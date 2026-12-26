@@ -10,7 +10,7 @@ namespace Pricing.Tests;
 
 public class EstimateServiceTests
 {
-    private EstimatorDbContext GetInMemoryDbContext()
+    private static EstimatorDbContext GetInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<EstimatorDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())

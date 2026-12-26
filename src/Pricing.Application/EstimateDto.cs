@@ -16,5 +16,7 @@ public class EstimateDto
     public decimal GrossTotal { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public Guid RateCardVersionId { get; set; }
+    public string RateCardVersionLabel { get; set; } = "v1.0";
     public List<WorkstreamAllocationDto> Allocations { get; set; } = new();
 }

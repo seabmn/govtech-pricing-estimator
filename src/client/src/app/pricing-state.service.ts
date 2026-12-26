@@ -33,6 +33,8 @@ export interface WorkstreamAllocationDto {
 export interface EstimateDto {
   id: string;
   title: string;
+  rateCardVersionId?: string;
+  rateCardVersionLabel?: string;
   subtotal: number;
   discountPercent: number;
   discountAmount: number;
@@ -46,6 +48,17 @@ export interface EstimateDto {
   createdAt: string;
   updatedAt?: string | null;
   allocations: WorkstreamAllocationDto[];
+}
+
+export interface RateCardVersionDto {
+  id: string;
+  versionLabel: string;
+  effectiveFromUtc: string;
+  defaultAnnualUpliftPercent: number;
+  isLocked: boolean;
+  createdByPersona: string;
+  rates: Record<string, number>;
+  roleRateDetails: { name: string; dayRate: number; sfiaLevel: string; description: string }[];
 }
 
 @Injectable({
@@ -106,6 +119,44 @@ export class PricingStateService {
       },
       error: () => {
         // ignored
+      }
+    });
+  }
+
+  readonly rateCardVersions = signal<RateCardVersionDto[]>([]);
+  readonly activeRateCardVersion = signal<RateCardVersionDto | null>(null);
+
+  loadRateCardVersions() {
+    this.http.get<RateCardVersionDto[]>('/api/rate-card-versions').subscribe({
+      next: (versions) => {
+        this.rateCardVersions.set(versions || []);
+        if (versions && versions.length > 0) {
+          this.activeRateCardVersion.set(versions[0]);
+        }
+      },
+      error: () => {
+        // ignored
+      }
+    });
+  }
+
+  publishRateCardVersion(versionLabel: string, upliftPercent: number) {
+    if (!this.currentPersonaObj().canEditRateCard) {
+      const msg = this.t('rateCardEditRestriction');
+      this.restrictionMessage.set(msg);
+      this.notificationService.show('error', msg);
+      return;
+    }
+    const payload = { versionLabel, defaultAnnualUpliftPercent: upliftPercent };
+    this.http.post<RateCardVersionDto>('/api/rate-card-versions', payload).subscribe({
+      next: (created) => {
+        this.loadRateCardVersions();
+        this.activeRateCardVersion.set(created);
+        this.notificationService.show('success', this.t('rateCardVersionPublished'));
+      },
+      error: (err: { error?: { message?: string }; message?: string }) => {
+        const errMsg = err.error?.message || err.message || 'Unauthorized';
+        this.notificationService.show('error', this.t('errorPublishingRateCard') + errMsg);
       }
     });
   }

@@ -16,6 +16,7 @@ public class SqlEstimateRepository : IEstimateRepository
     public async Task<IEnumerable<EstimateDataModel>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         var estimates = await _context.Estimates
+            .Include(e => e.RateCardVersion)
             .Include(e => e.Allocations)
             .OrderByDescending(e => e.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -27,6 +28,7 @@ public class SqlEstimateRepository : IEstimateRepository
     {
         var estimate = await _context.Estimates
             .AsNoTracking()
+            .Include(e => e.RateCardVersion)
             .Include(e => e.Allocations)
             .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
@@ -35,10 +37,32 @@ public class SqlEstimateRepository : IEstimateRepository
 
     public async Task<Guid> CreateAsync(EstimateDataModel estimate, CancellationToken cancellationToken = default)
     {
+        var versionId = estimate.RateCardVersionId;
+        if (versionId == Guid.Empty)
+        {
+            var latest = await _context.RateCardVersions
+                .OrderByDescending(v => v.EffectiveFromUtc)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (latest == null)
+            {
+                latest = new RateCardVersionEntity
+                {
+                    Id = Guid.NewGuid(),
+                    VersionLabel = "v1.0",
+                    EffectiveFromUtc = DateTime.UtcNow,
+                    IsLocked = false
+                };
+                _context.RateCardVersions.Add(latest);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            versionId = latest.Id;
+        }
+
         var entity = new Estimate
         {
             Id = estimate.Id == Guid.Empty ? Guid.NewGuid() : estimate.Id,
             Title = estimate.Title,
+            RateCardVersionId = versionId,
             Subtotal = estimate.Subtotal,
             DiscountPercent = estimate.DiscountPercent,
             DiscountAmount = estimate.DiscountAmount,
@@ -65,6 +89,7 @@ public class SqlEstimateRepository : IEstimateRepository
         _context.Estimates.Add(entity);
         await _context.SaveChangesAsync(cancellationToken);
         estimate.Id = entity.Id;
+        estimate.RateCardVersionId = versionId;
         return entity.Id;
     }
 
@@ -83,10 +108,13 @@ public class SqlEstimateRepository : IEstimateRepository
         _context.Estimates.Remove(existing);
         await _context.SaveChangesAsync(cancellationToken);
 
+        var versionId = estimate.RateCardVersionId != Guid.Empty ? estimate.RateCardVersionId : existing.RateCardVersionId;
+
         var entity = new Estimate
         {
             Id = estimate.Id,
             Title = estimate.Title,
+            RateCardVersionId = versionId,
             Subtotal = estimate.Subtotal,
             DiscountPercent = estimate.DiscountPercent,
             DiscountAmount = estimate.DiscountAmount,
@@ -134,6 +162,9 @@ public class SqlEstimateRepository : IEstimateRepository
         {
             Id = entity.Id,
             Title = entity.Title,
+            RateCardVersionId = entity.RateCardVersionId ?? Guid.Empty,
+            RateCardVersionLabel = entity.RateCardVersion?.VersionLabel ?? "v1.0",
+            IsLocked = entity.RateCardVersion?.IsLocked ?? false,
             Subtotal = entity.Subtotal,
             DiscountPercent = entity.DiscountPercent,
             DiscountAmount = entity.DiscountAmount,

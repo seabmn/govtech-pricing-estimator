@@ -11,6 +11,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IWorkstreamService, WorkstreamService>();
         services.AddScoped<IPersonaService, PersonaService>();
         services.AddScoped<IEstimateService, EstimateService>();
+        services.AddScoped<IRateCardVersionService, RateCardVersionService>();
         return services;
     }
 }

@@ -4,13 +4,13 @@ namespace Pricing.Infrastructure;
 
 public class EstimatorDbContext : DbContext
 {
-    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator;Trusted_Connection=True;TrustServerCertificate=True";
-
+    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator_AB1051;Trusted_Connection=True;TrustServerCertificate=True";
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
     public DbSet<PersonaEntity> Personas => Set<PersonaEntity>();
     public DbSet<RoleRateEntity> RoleRates => Set<RoleRateEntity>();
     public DbSet<WorkstreamEntity> Workstreams => Set<WorkstreamEntity>();
+    public DbSet<RateCardVersionEntity> RateCardVersions => Set<RateCardVersionEntity>();
 
     public EstimatorDbContext()
     {
@@ -23,10 +23,7 @@ public class EstimatorDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        if (!optionsBuilder.IsConfigured)
-        {
-            optionsBuilder.UseSqlServer(DefaultConnectionString);
-        }
+        // Connection string is configured via dependency injection.
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -41,6 +38,27 @@ public class EstimatorDbContext : DbContext
                   .WithOne(a => a.Estimate)
                   .HasForeignKey(a => a.EstimateId)
                   .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.RateCardVersion)
+                  .WithMany(v => v.Estimates)
+                  .HasForeignKey(e => e.RateCardVersionId)
+                  .IsRequired(false)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RateCardVersionEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.VersionLabel).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.DefaultAnnualUpliftPercent).HasPrecision(18, 2);
+            entity.Property(e => e.CreatedByPersona).HasMaxLength(100);
+            entity.HasMany(e => e.RoleRates)
+                  .WithOne(r => r.RateCardVersion)
+                  .HasForeignKey(r => r.RateCardVersionId)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(e => e.Estimates)
+                  .WithOne(e => e.RateCardVersion)
+                  .HasForeignKey(e => e.RateCardVersionId)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<EstimateAllocation>(entity =>
@@ -67,9 +85,11 @@ public class EstimatorDbContext : DbContext
 
         modelBuilder.Entity<RoleRateEntity>(entity =>
         {
-            entity.HasKey(r => r.Name);
+            entity.HasKey(r => new { r.RateCardVersionId, r.Name });
             entity.Property(r => r.Name).IsRequired().HasMaxLength(100);
             entity.Property(r => r.DayRate).HasPrecision(18, 2);
+            entity.Property(r => r.SfiaLevel).HasMaxLength(50);
+            entity.Property(r => r.Description).HasMaxLength(500);
         });
 
         modelBuilder.Entity<WorkstreamEntity>(entity =>

@@ -73,7 +73,12 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     'DeliveryManager': 'Delivery Manager',
     'CommercialDirector': 'Commercial Director',
     bidViewerRestriction: 'Bid Reviewer role is read-only. Saving, deleting, and editing discounts are restricted.',
-    deliveryManagerRestriction: 'Delivery Manager role permits discounts up to 10% max and cannot delete estimates.'
+    deliveryManagerRestriction: 'Delivery Manager role permits discounts up to 10% max and cannot delete estimates.',
+    rateCardVersion: 'Rate Card Version',
+    publishRateCardVersion: 'Publish New Version',
+    rateCardVersionPublished: 'Rate card version published successfully!',
+    errorPublishingRateCard: 'Error publishing rate card version: ',
+    rateCardEditRestriction: 'Only Commercial Director can publish a new Rate Card Version.'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -147,7 +152,12 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     'DeliveryManager': 'Rheolwr Cyflwyno',
     'CommercialDirector': 'Cyfarwyddwr Masnachol',
     bidViewerRestriction: 'Mae rôl Adolygydd Bid yn ddarllen yn unig. Mae cadw, dileu, a golygu gostyngiadau wedi’u cyfyngu.',
-    deliveryManagerRestriction: 'Mae rôl Rheolwr Cyflwyno yn caniatáu gostyngiadau hyd at 10% ar y mwyaf ac ni all ddileu amcangyfrifon.'
+    deliveryManagerRestriction: 'Mae rôl Rheolwr Cyflwyno yn caniatáu gostyngiadau hyd at 10% ar y mwyaf ac ni all ddileu amcangyfrifon.',
+    rateCardVersion: 'Fersiwn Cerdyn Cyfradd',
+    publishRateCardVersion: 'Cyhoeddi Fersiwn Newydd',
+    rateCardVersionPublished: 'Wedi cyhoeddi fersiwn cerdyn cyfradd yn llwyddiannus!',
+    errorPublishingRateCard: 'Gwall wrth gyhoeddi fersiwn cerdyn cyfradd: ',
+    rateCardEditRestriction: 'Dim ond Cyfarwyddwr Masnachol gall gyhoeddi fersiwn cerdyn cyfradd newydd.'
   },
   'gd-GB': {
     appTitle: 'Measgaiche Prìsean GovTech',
@@ -221,6 +231,11 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     'DeliveryManager': 'Stiùiriche Lìbhrigidh',
     'CommercialDirector': 'Stiùiriche Malairteach',
     bidViewerRestriction: 'Tha dreuchd Lùth-sgrùdair Bid a leughadh a-mhàin. Tha sàbhaladh, sguab às, agus deasachadh lasachaidhean cuibhrichte.',
-    deliveryManagerRestriction: 'Tha dreuchd Stiùiriche Lìbhrigidh a’ ceadachadh lasachaidhean suas ri 10% aig a’ char as àirde agus chan urrainn dha measgaichean a sguab às.'
+    deliveryManagerRestriction: 'Tha dreuchd Stiùiriche Lìbhrigidh a’ ceadachadh lasachaidhean suas ri 10% aig a’ char as àirde agus chan urrainn dha measgaichean a sguab às.',
+    rateCardVersion: 'Tionndadh Cairt Reata',
+    publishRateCardVersion: 'Foillsich Tionndadh Ùr',
+    rateCardVersionPublished: 'Chaidh tionndadh cairt reata fhoillseachadh gu soirbheachail!',
+    errorPublishingRateCard: 'Mearachd ag foillseachadh tionndadh cairt reata: ',
+    rateCardEditRestriction: 'Is e a-mhàin Stiùiriche Malairteach as urrainn tionndadh cairt reata ùr fhoillseachadh.'
   }
 };

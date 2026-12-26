@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Pricing.Api;
 using Pricing.Application;
 using Pricing.Domain;
+using Pricing.Domain.Exceptions;
 using Pricing.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net.Http.Json;
@@ -98,6 +99,55 @@ public class EstimateServiceTests
 
         var fetched = await service.GetEstimateByIdAsync(created.Id);
         Assert.Null(fetched);
+    }
+
+    [Fact]
+    public async Task UpdateOrDeleteEstimate_LockedRateCardVersion_ThrowsDomainException409()
+    {
+        using var dbContext = GetInMemoryDbContext();
+
+        var rateCardVersion = new RateCardVersionEntity
+        {
+            Id = Guid.NewGuid(),
+            VersionLabel = "v2.0-locked",
+            IsLocked = true
+        };
+        dbContext.RateCardVersions.Add(rateCardVersion);
+
+        var estimate = new Estimate
+        {
+            Id = Guid.NewGuid(),
+            Title = "Locked Estimate",
+            RateCardVersionId = rateCardVersion.Id,
+            Subtotal = 1000m,
+            NetTotal = 1000m,
+            GrossTotal = 1000m
+        };
+        dbContext.Estimates.Add(estimate);
+        await dbContext.SaveChangesAsync();
+
+        var repo = new SqlEstimateRepository(dbContext);
+        var service = new EstimateService(repo);
+
+        var updateDto = new UpdateEstimateDto
+        {
+            Title = "Updated Title",
+            Allocations = new List<WorkstreamAllocationDto>()
+        };
+
+        var ex1 = await Assert.ThrowsAsync<DomainException>(() => service.UpdateEstimateAsync(estimate.Id, updateDto));
+        Assert.Equal(409, ex1.StatusCode);
+
+        var updateAllocDto = new UpdateAllocationsDto
+        {
+            Allocations = new List<WorkstreamAllocationDto>()
+        };
+
+        var ex2 = await Assert.ThrowsAsync<DomainException>(() => service.UpdateAllocationsAsync(estimate.Id, updateAllocDto));
+        Assert.Equal(409, ex2.StatusCode);
+
+        var ex3 = await Assert.ThrowsAsync<DomainException>(() => service.DeleteEstimateAsync(estimate.Id));
+        Assert.Equal(409, ex3.StatusCode);
     }
 }
 

@@ -31,7 +31,10 @@
         <tbody class="govuk-table__body">
           @for (est of filteredEstimates(); track est.id) {
             <tr class="govuk-table__row">
-              <td class="govuk-table__cell font-medium">{{ est.title || 'Untitled Estimate' }}</td>
+              <td class="govuk-table__cell font-medium">
+                <span class="govuk-tag rate-card-badge mr-2">{{ est.rateCardVersionLabel || 'v1.0' }}</span>
+                {{ est.title || 'Untitled Estimate' }}
+              </td>
               <td class="govuk-table__cell">{{ est.createdAt ? (est.createdAt | date:'mediumDate') : 'N/A' }}</td>
               <td class="govuk-table__cell font-bold text-primary">{{ state.formatCurrency(est.grossTotal) }}</td>
               <td class="govuk-table__cell text-right actions-cell">

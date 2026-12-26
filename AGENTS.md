@@ -32,3 +32,5 @@ Inherits global standards from `~/.config/opencode/AGENTS.md` and `~/.config/ope
 - NEVER write `N/A` in **Section 5 (Visual Before & After)** for any story touching `src/client`; you MUST capture real Playwright `before.png` and `after.png` screenshots (`1280x800` and `375x812`) and embed them with unquoted Markdown image links (`![Before](assets/AB-XXXX-before.png)`).
 - NEVER modify or re-save screenshot assets belonging to earlier `AB-*` stories.
 - **Section 2** MUST include verbatim `git diff --stat` output, and **Section 4** MUST include actual `dotnet test` and `npm run test:e2e` pass counts (plus `@code-reviewer` findings).
+- Every Markdown image link (`![...](assets/...)`) in `specs/reviews/AB-XXXX-review-pack.md` MUST correspond to an actual, non-empty `.png` file committed inside `specs/reviews/assets/`.
+- NEVER write `(Pending run)` or placeholders for test counts—you MUST execute `dotnet test` and `npm run test:e2e` and paste the actual pass counts and `git diff --stat master` output.

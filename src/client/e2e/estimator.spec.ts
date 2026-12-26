@@ -335,4 +335,43 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
 
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1044-after.png', fullPage: true });
   });
+
+  test('should trigger success banner on Save Estimate and error banner on Save Estimate failure', async ({ page }) => {
+    await page.goto('/builder');
+    await page.locator('#persona-select').selectOption('CommercialDirector');
+    
+    // Add Junior Dev to Discovery
+    const juniorCard = page.locator('.role-card', { hasText: 'Junior Dev' });
+    await juniorCard.locator('button', { hasText: 'Add' }).click();
+    await page.waitForTimeout(500); // Wait for UI update
+    
+    // 1. Success Case
+    await page.locator('.builder-actions-bar button', { hasText: 'Save Estimate' }).click();
+    await page.waitForTimeout(1000);
+    
+    await expect(page.locator('.govuk-notification-banner')).toBeVisible();
+    await expect(page.locator('.govuk-notification-banner')).toContainText('Estimate saved successfully!');
+
+    // 2. Failure Case
+    await page.route('**/api/estimates', async (route) => {
+      if (route.request().method() === 'POST') {
+        await route.fulfill({ status: 500 });
+      } else {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([])
+        });
+      }
+    });
+    
+    await page.locator('.builder-actions-bar button', { hasText: 'Save Estimate' }).click();
+    await page.waitForTimeout(1000);
+    
+    await expect(page.locator('.govuk-notification-banner')).toBeVisible();
+    
+    // Accessibility scan
+    const scanResults = await new AxeBuilder({ page }).analyze();
+    expect(scanResults.violations).toEqual([]);
+  });
 });

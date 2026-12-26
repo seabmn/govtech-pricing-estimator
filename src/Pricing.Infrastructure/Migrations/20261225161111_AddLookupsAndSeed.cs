@@ -40,9 +40,11 @@ namespace Pricing.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // [AllowDestructiveMigration]
             migrationBuilder.DropTable(
                 name: "RoleRates");
 
+            // [AllowDestructiveMigration]
             migrationBuilder.DropTable(
                 name: "Workstreams");
         }

@@ -52,6 +52,11 @@
 - **Resilience**: `AddApplication()` and `AddInfrastructure()` extensions; `CancellationToken` thread-through; Global `IExceptionHandler` mapping `DomainException` to RFC 7807 `ProblemDetails`.
 - **RBAC Enforcement**: Angular `HttpInterceptor` propagates `X-Active-Persona` header; API enforces role-based policy on write/delete operations.
 
+### Database Migrations & Data Safety (AB#1069)
+- **Destructive Actions Gate**: CI/CD unit test enforces explicit `[AllowDestructiveMigration]` justification comments for `DropTable`/`DropColumn`/`TRUNCATE`/`DELETE FROM` in any migration created after initial release.
+- **Deletion Protection**: Unit tests prevent `EnsureDeleted()` usage in `Infrastructure` or `Api` projects.
+- **Idempotent Migration**: Startup `MigrateAsync()` gated via `Database:AutoMigrateOnStartup` configuration.
+
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).
 

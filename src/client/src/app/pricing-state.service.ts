@@ -3,6 +3,50 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { SupportedLocale, TRANSLATIONS } from './i18n';
+import { NotificationService } from './notifications/notification.service';
+
+export interface Persona {
+  code: string;
+  name: string;
+  canSave: boolean;
+  canDelete: boolean;
+  canEditRateCard: boolean;
+  maxDiscount: number;
+}
+
+export interface AllocationItem {
+  id: string;
+  workstream: string;
+  role: string;
+  days: number;
+  dayRate: number;
+}
+
+export interface WorkstreamAllocationDto {
+  workstream: string;
+  role: string;
+  days: number;
+  dayRate: number;
+  totalCost: number;
+}
+
+export interface EstimateDto {
+  id: string;
+  title: string;
+  subtotal: number;
+  discountPercent: number;
+  discountAmount: number;
+  discountedSubtotal: number;
+  contingencyPercent: number;
+  contingencyAmount: number;
+  netTotal: number;
+  vatPercent: number;
+  vatAmount: number;
+  grossTotal: number;
+  createdAt: string;
+  updatedAt?: string | null;
+  allocations: WorkstreamAllocationDto[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +54,7 @@ import { SupportedLocale, TRANSLATIONS } from './i18n';
 export class PricingStateService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private notificationService = inject(NotificationService);
 
   readonly currentLocale = signal<SupportedLocale>(
     (typeof localStorage !== 'undefined' && localStorage.getItem('govtech_locale') as SupportedLocale) || 'en-GB'
@@ -19,7 +64,7 @@ export class PricingStateService {
     (typeof localStorage !== 'undefined' && localStorage.getItem('govtech_active_persona')) || 'CommercialDirector'
   );
 
-  readonly personas = signal<any[]>([
+  readonly personas = signal<Persona[]>([
     { code: 'BidViewer', name: 'Bid Reviewer', canSave: false, canDelete: false, canEditRateCard: false, maxDiscount: 0 },
     { code: 'DeliveryManager', name: 'Delivery Manager', canSave: true, canDelete: false, canEditRateCard: false, maxDiscount: 10 },
     { code: 'CommercialDirector', name: 'Commercial Director', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 }
@@ -40,7 +85,7 @@ export class PricingStateService {
     return this.personas().find(p => p.code === code) || this.personas().find(p => p.code === 'CommercialDirector') || { code: 'CommercialDirector', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 };
   });
 
-  setDiscountPercent(val: any) {
+  setDiscountPercent(val: number | string) {
     const num = Number(val) || 0;
     const max = this.currentPersonaObj().maxDiscount ?? 100;
     if (num > max) {
@@ -53,13 +98,15 @@ export class PricingStateService {
   }
 
   loadPersonas() {
-    this.http.get<any[]>('/api/personas').subscribe({
+    this.http.get<Persona[]>('/api/personas').subscribe({
       next: (list) => {
         if (list && list.length > 0) {
           this.personas.set(list);
         }
       },
-      error: () => {}
+      error: () => {
+        // ignored
+      }
     });
   }
 
@@ -94,7 +141,9 @@ export class PricingStateService {
           this.workstreams.set(wsList);
         }
       },
-      error: () => {}
+      error: () => {
+        // ignored
+      }
     });
   }
 
@@ -132,15 +181,9 @@ export class PricingStateService {
   readonly contingencyPercent = signal<number>(15);
   readonly vatPercent = signal<number>(20);
 
-  readonly allocations = signal<Array<{
-    id: string;
-    workstream: string;
-    role: string;
-    days: number;
-    dayRate: number;
-  }>>([]);
+  readonly allocations = signal<AllocationItem[]>([]);
 
-  readonly savedEstimates = signal<any[]>([]);
+  readonly savedEstimates = signal<EstimateDto[]>([]);
   readonly currentEstimateId = signal<string | null>(null);
 
   // Computed summary
@@ -181,12 +224,14 @@ export class PricingStateService {
           this.roles.set(rates);
         }
       },
-      error: () => {}
+      error: () => {
+        // ignored
+      }
     });
   }
 
   loadEstimates() {
-    this.http.get<any[]>('/api/estimates').subscribe({
+    this.http.get<EstimateDto[]>('/api/estimates').subscribe({
       next: (estimates) => {
         this.savedEstimates.set(estimates || []);
       },
@@ -196,12 +241,13 @@ export class PricingStateService {
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   drop(event: CdkDragDrop<any>, targetWorkstream: string) {
-    const item = event.item.data;
+    const item = event.item.data as { name?: string; rate?: number; id?: string };
     if (item && item.name) {
       // Dragged from palette
       const rate = this.roles()[item.name] ?? item.rate ?? 500;
-      const newAlloc = {
+      const newAlloc: AllocationItem = {
         id: Math.random().toString(36).substring(2, 9),
         workstream: targetWorkstream,
         role: item.name,
@@ -217,9 +263,9 @@ export class PricingStateService {
     }
   }
 
-  addRole(role: { name: string; rate: number }, workstream: string = 'Discovery') {
+  addRole(role: { name: string; rate: number }, workstream = 'Discovery') {
     const rate = this.roles()[role.name] ?? role.rate ?? 500;
-    const newAlloc = {
+    const newAlloc: AllocationItem = {
       id: Math.random().toString(36).substring(2, 9),
       workstream: workstream,
       role: role.name,
@@ -233,7 +279,7 @@ export class PricingStateService {
     this.allocations.update(list => list.filter(a => a.id !== id));
   }
 
-  updateDays(id: string, days: any) {
+  updateDays(id: string, days: number | string) {
     const num = Number(days);
     this.allocations.update(list =>
       list.map(a => a.id === id ? { ...a, days: isNaN(num) ? 0 : num } : a)
@@ -257,7 +303,7 @@ export class PricingStateService {
     if (!this.currentPersonaObj().canSave) {
       const msg = this.t('bidViewerRestriction');
       this.restrictionMessage.set(msg);
-      alert(msg);
+      this.notificationService.show('error', msg);
       return;
     }
     const payload = {
@@ -276,36 +322,36 @@ export class PricingStateService {
 
     const id = this.currentEstimateId();
     if (id) {
-      this.http.put<any>(`/api/estimates/${id}`, payload).subscribe({
+      this.http.put<unknown>(`/api/estimates/${id}`, payload).subscribe({
         next: () => {
           this.loadEstimates();
-          alert(this.t('estimateUpdated'));
+          this.notificationService.show('success', this.t('estimateUpdated'));
         },
-        error: (err) => {
-          alert(this.t('errorUpdating') + (err.error?.message || err.message));
+        error: (err: { error?: { message?: string }; message?: string }) => {
+          this.notificationService.show('error', this.t('errorUpdating') + (err.error?.message || err.message));
         }
       });
     } else {
-      this.http.post<any>('/api/estimates', payload).subscribe({
+      this.http.post<EstimateDto>('/api/estimates', payload).subscribe({
         next: (created) => {
           this.currentEstimateId.set(created.id);
           this.loadEstimates();
-          alert(this.t('estimateSaved'));
+          this.notificationService.show('success', this.t('estimateSaved'));
         },
-        error: (err) => {
-          alert(this.t('errorSaving') + (err.error?.message || err.message));
+        error: (err: { error?: { message?: string }; message?: string }) => {
+          this.notificationService.show('error', this.t('errorSaving') + (err.error?.message || err.message));
         }
       });
     }
   }
 
-  loadEstimate(est: any) {
+  loadEstimate(est: EstimateDto) {
     this.currentEstimateId.set(est.id);
     this.estimateTitle.set(est.title || 'Untitled Estimate');
     this.discountPercent.set(est.discountPercent ?? 0);
     this.contingencyPercent.set(est.contingencyPercent ?? 15);
     this.vatPercent.set(est.vatPercent ?? 20);
-    const loadedAllocs = (est.allocations || []).map((a: any) => ({
+    const loadedAllocs: AllocationItem[] = (est.allocations || []).map(a => ({
       id: Math.random().toString(36).substring(2, 9),
       workstream: a.workstream,
       role: a.role,
@@ -321,11 +367,10 @@ export class PricingStateService {
     if (!this.currentPersonaObj().canDelete) {
       const msg = this.currentPersonaObj().code === 'BidViewer' ? this.t('bidViewerRestriction') : this.t('deliveryManagerRestriction');
       this.restrictionMessage.set(msg);
-      alert(msg);
+      this.notificationService.show('error', msg);
       return;
     }
-    if (confirm(this.t('deleteEstimateConfirm'))) {
-      this.http.delete(`/api/estimates/${id}`).subscribe({
+    this.http.delete(`/api/estimates/${id}`).subscribe({
         next: () => {
           this.loadEstimates();
           if (this.currentEstimateId() === id) {
@@ -333,10 +378,9 @@ export class PricingStateService {
           }
         },
         error: () => {
-          alert(this.t('errorDeleting'));
+          this.notificationService.show('error', this.t('errorDeleting'));
         }
       });
-    }
   }
 
   formatCurrency(amount: number): string {

@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "eslint ."
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -28,10 +29,15 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@angular/localize": "^22.3.4",
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "^22.9.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.0.0"
   }
 }

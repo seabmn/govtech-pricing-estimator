@@ -57,7 +57,7 @@ public class SqlEstimateRepository : IEstimateRepository
                 Workstream = a.Workstream,
                 Role = a.Role,
                 Days = a.Days,
-                DayRate = a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 500m),
+                DayRate = ResolveDayRate(a.DayRate, a.Role),
                 TotalCost = a.TotalCost
             }).ToList()
         };
@@ -106,7 +106,7 @@ public class SqlEstimateRepository : IEstimateRepository
                 Workstream = a.Workstream,
                 Role = a.Role,
                 Days = a.Days,
-                DayRate = a.DayRate > 0 ? a.DayRate : (RoleRates.TryGetRate(a.Role, out var rate) ? rate : 500m),
+                DayRate = ResolveDayRate(a.DayRate, a.Role),
                 TotalCost = a.TotalCost
             }).ToList()
         };
@@ -156,5 +156,14 @@ public class SqlEstimateRepository : IEstimateRepository
                 TotalCost = a.TotalCost
             }).ToList()
         };
+    }
+
+    private static decimal ResolveDayRate(decimal inputRate, string role)
+    {
+        if (inputRate > 0)
+        {
+            return inputRate;
+        }
+        return RoleRates.TryGetRate(role, out var rate) ? rate : 500m;
     }
 }

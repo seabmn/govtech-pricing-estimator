@@ -1,20 +1,16 @@
-﻿# 00 — M365 Copilot Conversion Blueprint (Civica Branded `.pptx` / `.docx`)
+﻿# 00 — M365 Copilot Deck & Whitepaper Generation Blueprint
 
-## Suggested M365 Copilot Prompt (Run on Work PC with Civica Brand Template)
-> "Using our Civica corporate presentation template, create a 10-slide executive & engineering briefing from `01-EXECUTIVE-BRIEF.md`, `02-LEARNING-JOURNEY.md`, `03-ARCHITECTURE-AND-GOVERNANCE.md`, `04-EVIDENCE-SHOWCASE.md`, and `05-FAILURE-CASE-STUDIES.md`. Keep slides visual and concise with speaker notes, highlighting how repository governance (`AGENTS.md`, Gherkin specs, `NetArchTest`, and non-destructive EF migration gates) enables safe delivery under GitHub Enterprise Copilot seats and client-funded Azure OpenAI tenants."
+> **How to Use on January 11, 2027**: Upload `docs/presentation/01` through `08` to OneDrive/SharePoint, open **Microsoft 365 Copilot** inside PowerPoint or Word using Civica's corporate template, and paste the prompt below.
 
-## Recommended 10-Slide Structure
-- **Slide 1 — Title & Framing**: *Operationalizing Autonomous Coding Agents Safely for UK Public Sector Delivery* (Personal £0.00 R&D Spike → Civica Enterprise Playbook).
-- **Slide 2 — Strategic Goal**: Positioning as a Governance & Reliability Force-Multiplier (offloading Gherkin backlog delivery & hardening rapid prototypes for production).
-- **Slide 3 — Enterprise Tooling Fit**: Zero-extra-token baseline via **GitHub Enterprise Copilot** (`AGENTS.md` + `.github/copilot-instructions.md`) + **M365 Copilot** Gherkin authoring + client-funded **Azure OpenAI (UK South, ZDR)** bursts.
-- **Slide 4 — Architecture Overview**: `.NET 10` Clean Architecture (`Domain` → `Application` → `Infrastructure` → `Api`), SQL Server 2025, Angular Signals, and `govuk-frontend`.
-- **Slide 5 — Empirical Learning Journey**: Local LLMs → 7-way parallel `TPM` crash → sequential failover queue (`3.5-flash-lite` ↔ `3.1-flash-lite`).
-- **Slide 6 — Prompt Engineering Evolution**: Moving from fragile mega-prompts to terse orchestration pointers backed by versioned `AGENTS.md` rules and executable Gherkin scenarios.
-- **Slide 7 — Failure Case Study 1 (Debugging & Quality)**: Stopping agent thrashing via Hypothesis-Driven Debugging (`AB#1060`) & catching "Green Tests, Broken UI" (`AB#1048`, `AB#1067` / `UI-13`).
-- **Slide 8 — Failure Case Study 2 (Production Data Safety)**: Blocking destructive EF Core migrations (`DropColumn`, `EnsureDeleted` in `AB#1069`) & enforcing Clean Architecture (`NetArchTest` in `AB#1068`).
-- **Slide 9 — Evidence & Audit Trail**: Live walkthrough of `REVIEW_PACK.md` (Before/After PNGs, per-scenario Playwright `.webm` playlists, and clickable HTML coverage).
-- **Slide 10 — Next Steps on January 11th**: Retrofitting these guardrails onto live internal tools & taking on well-scoped Gherkin stories.
+## Complete Source Document Index (`docs/presentation/`)
+- **`01-EXECUTIVE-BRIEF.md`**: Strategic overview, £0.00 R&D framing, and Civica enterprise tooling alignment.
+- **`02-COMPREHENSIVE-LESSONS-LEARNED.md`**: Full practitioner field log (quota physics, prompt evolution, debugging protocols, testing pyramid).
+- **`03-KEY-FINDINGS-AND-PLAYBOOK.md`**: Top 10 distilled engineering rules of thumb.
+- **`04-ARCHITECTURE-AND-GOVERNANCE.md`**: `.NET 10` Clean Architecture, static/migration gates, 31,800-test pyramid, and ADO/GitHub MCP portability.
+- **`05-FAILURE-CASE-STUDIES.md`**: Real failure post-mortems and concrete engineering fixes.
+- **`06-AGENTIC-TOOLING-COMPARISON.md`**: OpenCode CLI + daemon vs. GitHub Enterprise Copilot, GUI IDEs, and M365 Copilot.
+- **`07-ENGINEER-ENABLEMENT-BLUEPRINT.md`**: Two self-service paths for staff to level up (Build-It-Yourself Kata vs. `govtech-agentic-starter`).
+- **`08-LIVE-DEMO-SCRIPT.md`**: 10-minute live demo and offline `.webm` fallback runbook.
 
-## Living Sprint Metrics Ledger (Update as Batches Merge)
-- **Foundation & Governance Merged on `master`**: `AB#1042`–`AB#1051`, `AB#1060`, `AB#1064` (SonarAnalyzer/ESLint), `AB#1067` (UI-13), `AB#1068` (NetArchTest), `AB#1069` (Migration Safety).
-- **Personal Study API Spend**: **£0.00** (Synthetic data only; zero Civica or client IP).
+## Ready-to-Paste M365 Copilot Prompt (PowerPoint / Word)
+> *"Create a 10-slide executive and engineering presentation (and accompanying briefing paper) grounded in `01-EXECUTIVE-BRIEF.md` through `08-LIVE-DEMO-SCRIPT.md`. Cover: (1) Why I ran this £0.00 personal R&D study on synthetic data, (2) How repository governance (`AGENTS.md`, 3-outcome Gherkin, real-DB API tests, `NetArchTest` & migration safety gates) prevents AI agent drift, (3) Key empirical lessons learned (quota physics, 7-way parallel TPM collisions, mocked-test blind spots), (4) Fitting into Civica's existing estate (GitHub Enterprise Copilot, M365 Copilot, Azure OpenAI UK South ZDR), and (5) How engineers can level up via either the self-guided kata or our reusable `govtech-agentic-starter` template."*

@@ -1,23 +1,37 @@
 ﻿# 03 — Architecture & Governance Guardrails (Annotated Guide)
 
-> **Design Note**: To avoid inflating per-turn LLM input tokens (`TPM`), `AGENTS.md` and `.opencode/standards/*.md` are kept intentionally terse. This document provides the human commentary explaining *why* each guardrail exists.
+> **Token Efficiency Design**: `AGENTS.md`, `.github/copilot-instructions.md`, and `.opencode/standards/*.md` are kept intentionally terse because AI coding agents re-read them on every tool turn. This guide provides the human commentary explaining *why* each control exists and how it maps to enterprise governance.
 
-## 1. Layered Clean Architecture & Automated Enforcement (`AB#1068`)
-- **`Pricing.Domain`**: Pure C# records, invariants, and `PricingCalculator` (`decimal` financial math, `MidpointRounding.AwayFromZero`). Zero framework dependencies.
-- **`Pricing.Application`**: Use-case orchestration, DTOs, and repository interfaces.
-- **`Pricing.Infrastructure`**: EF Core 10 + SQL Server 2025 persistence, migrations, and idempotent seeding.
-- **`Pricing.Api`**: Thin controllers, `X-Active-Persona` RBAC enforcement, and RFC 7807 `ProblemDetails`.
-- **Automated Gate**: `NetArchTest.Rules` (`ArchitectureTests.cs`) fails `dotnet test` immediately if any agent introduces an illegal layer dependency or forgets an EF migration (`HasPendingModelChanges()`).
+## 1. Clean Architecture & Automated Boundary Enforcement (`AB#1068`)
 
-## 2. Zero-Server Static Quality Gates (`AB#1064`)
-- **`SonarAnalyzer.CSharp` + `TreatWarningsAsErrors`**: Enforces SonarQube C# complexity, null-safety, and security rules inside every `dotnet build` with zero background server overhead.
-- **`angular-eslint` + `eslint-plugin-sonarjs`**: Enforces TypeScript/HTML complexity and accessibility rules inside `npm run lint`.
+    [ Angular SPA + govuk-frontend ]  (Signals, Trilingual i18n, X-Active-Persona)
+                   |  HTTPS / JSON + RFC 7807 ProblemDetails
+                   v
+    [ Pricing.Api ]                   (Thin Controllers, RBAC Policies, OpenTelemetry)
+                   |
+                   v
+    [ Pricing.Application ]           (Use-Case Services, DTOs, Repository Interfaces)
+                   |
+                   +-----------------------------+
+                   v                             v
+    [ Pricing.Domain ]                [ Pricing.Infrastructure ]
+    (Pure C# Records,                 (EF Core 10, SQL Server 2025,
+     PricingCalculator,                Migrations, RateCardVersions,
+     DomainExceptions)                 Idempotent DbInitializer)
 
-## 3. Production Data-Safety Migration Guardrails (`AB#1069`)
-- **Why**: Autonomous agents resolving schema conflicts can accidentally generate `DropColumn`, `DropTable`, or `EnsureDeleted()`, which would destroy live production data on deployment.
-- **Enforcement**: `MigrationSafetyTests.cs` scans all migrations after initial release and fails the build unless destructive operations carry an explicit `[AllowDestructiveMigration]` justification, while `Database:AutoMigrateOnStartup` is disabled in Production in favour of idempotent CI/CD SQL scripts.
+- **Automated Architecture Gate (`tests/Pricing.Tests/ArchitectureTests.cs`)**: Uses `NetArchTest.Rules` to fail `dotnet test` immediately if `Pricing.Domain` references any external framework, if `Pricing.Api` touches `DbContext` directly, or if `EstimatorDbContext` has unmigrated schema changes (`HasPendingModelChanges()`).
 
-## 4. Scaling & Visual Verification Guardrails (`ANG-07`, `UI-13`, `UI-14`)
-- **`ANG-07` (Feature-Scoped E2E Files)**: Each story writes `e2e/ab-XXXX-<feature>.spec.ts` instead of bloating a monolithic spec file.
-- **`UI-13` (Visible GDS Labels)**: Prevents agents from using `aria-label` alone on inputs.
-- **`UI-14` (Per-Scenario Video Playlists)**: Playwright records `.webm` clips for new Gherkin scenarios (`video: 'on'`) and retains failure videos (`retain-on-failure`) at zero LLM token cost.
+## 2. Production Data-Safety & Multi-Branch Isolation (`AB#1069`)
+- **Non-Destructive Migration Gate (`tests/Pricing.Tests/MigrationSafetyTests.cs`)**: Scans every EF Core migration created after `InitialCreate` and fails `dotnet test` if `DropTable`, `DropColumn`, `TRUNCATE`, or `DELETE FROM` appears without an explicit `[AllowDestructiveMigration]` justification comment.
+- **No `EnsureDeleted()` in Production Code**: Automated test fails if `EnsureDeleted(` appears anywhere in `Pricing.Infrastructure` or `Pricing.Api`.
+- **Safe Production Startup**: `Database:AutoMigrateOnStartup` is `true` in `appsettings.Development.json` and `false` in `appsettings.json` (where Azure DevOps release pipelines apply idempotent SQL scripts).
+- **Worktree & Database Isolation**: Each branch runs against its own `GovTechEstimator_ABXXXX` database, cleaned up via `scripts/cleanup-merged.ps1` and `scripts/reset-dev-db.ps1`.
+
+## 3. Zero-Server Static Analysis & Quality Gates (`AB#1064`)
+- **Backend**: `SonarAnalyzer.CSharp` enforced via `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` in `Directory.Build.props`.
+- **Frontend**: `angular-eslint` + `eslint-plugin-sonarjs` enforced via `npm run lint`.
+
+## 4. Enterprise Tooling Portability (GitHub Copilot Enterprise + M365 + Azure OpenAI)
+- **Zero-Extra-Token Baseline**: `.github/copilot-instructions.md` and `AGENTS.md` work out-of-the-box inside Civica's existing **GitHub Enterprise Copilot** seats with zero external API token spend.
+- **M365 Copilot Grounding**: Product Owners author Gherkin scenarios grounded in SharePoint bid policies and brand guidelines, then drop them into `backlog/ready/`.
+- **Client-Funded Burst Scale**: Where a client project funds Azure OpenAI / Microsoft Foundry tokens (UK South, Private Link, Zero Data Retention), the sequential worktree orchestrator scales delivery unattended.

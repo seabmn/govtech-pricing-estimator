@@ -1,0 +1,20 @@
+﻿{
+  "dailyCapPerModel": 650,
+  "models": [
+    "google/gemini-3.5-flash-lite",
+    "google/gemini-3.1-flash-lite"
+  ],
+  "items": [
+    { "id": "AB-1088", "priority": 1, "status": "pending", "branch": "fix/AB-1088-resave-and-delete-v1",          "spec": "backlog/defects/AB-1088-resave-estimate-failure.md",       "port": 5088, "needsAiReview": false },
+    { "id": "AB-1087", "priority": 1, "status": "pending", "branch": "fix/AB-1087-accessible-banner-dismiss",      "spec": "backlog/defects/AB-1087-notification-auto-dismiss-timer.md", "port": 5087, "needsAiReview": false },
+    { "id": "AB-1089", "priority": 1, "status": "pending", "branch": "fix/AB-1089-localize-notification-banners",  "spec": "backlog/defects/AB-1089-localize-notification-banners.md",   "port": 5089, "needsAiReview": false },
+    { "id": "AB-1090", "priority": 1, "status": "pending", "branch": "feat/AB-1090-button-cues-and-timeout",       "spec": "backlog/ready/AB-1090-button-cues-and-timeout.md",           "port": 5090, "needsAiReview": true  },
+    { "id": "AB-1052", "priority": 2, "status": "pending", "branch": "feat/AB-1052-blended-rates-margin",          "spec": "backlog/ready/AB-1052-blended-rates-margin.md",              "port": 5052, "needsAiReview": true  },
+    { "id": "AB-1053", "priority": 2, "status": "pending", "branch": "feat/AB-1053-tm-vs-fixed-price",             "spec": "backlog/ready/AB-1053-tm-vs-fixed-price.md",                 "port": 5053, "needsAiReview": true  },
+    { "id": "AB-1054", "priority": 2, "status": "pending", "branch": "feat/AB-1054-raci-matrix-sidecar",           "spec": "backlog/ready/AB-1054-raci-matrix-sidecar.md",               "port": 5054, "needsAiReview": true  },
+    { "id": "AB-1061", "priority": 2, "status": "pending", "branch": "feat/AB-1061-production-observability",      "spec": "backlog/ready/AB-1061-production-observability-auditing.md",   "port": 5061, "needsAiReview": true  },
+    { "id": "AB-1063", "priority": 2, "status": "pending", "branch": "feat/AB-1063-phases-schedules-milestones",   "spec": "backlog/ready/AB-1063-phases-schedules-milestones.md",       "port": 5063, "needsAiReview": true  },
+    { "id": "AB-1085", "priority": 3, "status": "pending", "branch": "feat/AB-1085-http-and-property-tests",       "spec": "backlog/ready/AB-1085-http-and-property-tests.md",           "port": 5085, "needsAiReview": true  },
+    { "id": "AB-1086", "priority": 3, "status": "pending", "branch": "feat/AB-1086-code-coverage-gates",           "spec": "backlog/ready/AB-1086-code-coverage-gates.md",               "port": 5086, "needsAiReview": true  }
+  ]
+}

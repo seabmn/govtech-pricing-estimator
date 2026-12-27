@@ -17,3 +17,5 @@
         When "npm test -- --watch=false --code-coverage" executes
         Then coverage-summary.json is generated with line and branch metrics
         And AGENTS.md is updated so Section 4 of every REVIEW_PACK.md reports .NET and Angular coverage %
+## Unified Reporting Script (`scripts/get-coverage-report.ps1`)
+- Create `scripts/get-coverage-report.ps1` that executes both `.NET` Coverlet collection and Angular V8 coverage, parses `coverage.cobertura.xml` and `src/client/coverage/coverage-summary.json`, and outputs one unified Markdown coverage table (`.NET Domain`, `.NET Overall`, `Angular`, and `Combined Weighted Coverage`) ready to embed in `specs/reviews/AB-XXXX-review-pack.md` and publish in Azure DevOps / GitHub Actions.

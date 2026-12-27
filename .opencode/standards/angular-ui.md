@@ -52,3 +52,5 @@ pm run test:e2e once at final sign-off.
 - **UI-16 (True Before Screenshots):** Capture specs/reviews/assets/AB-XXXX-before.png BEFORE modifying any Angular template or component file so efore.png shows the actual baseline UI rather than the newly implemented feature.
 
 - **ANG-08 (Numeric Output Assertions on Every UI Control):** Every Playwright E2E test that toggles a commercial model, checkbox, discount, or role allocation MUST explicitly assert that Gross Total (and Save Estimate) remains visible and that its rendered £ text changes to the exact expected arithmetic value.
+
+- **ANG-10 (Valid, Warning & Invalid Button Outcome Coverage):** Every new UI action button in e2e/ab-XXXX-<feature>.spec.ts MUST be clicked against the real API and assert rendered UI output across **valid** (success state), **warning** (validation/audit findings), and **invalid** (error banner/400-403) outcomes, while exhaustive field/role permutations live in fast .NET WebApplicationFactory API specs.

@@ -39,3 +39,5 @@ ole="alert" or ria-live="polite".
 - **ANG-07 (Feature-Scoped E2E & Modular Files — No Monolith Bloat):** NEVER append new feature tests into e2e/estimator.spec.ts; create a dedicated e2e/ab-XXXX-<feature>.spec.ts file per story, iterate against that single spec during development (
 px playwright test e2e/ab-XXXX-...), and run full 
 pm run test:e2e once at final sign-off.
+
+- **UI-14 (Selective Walkthrough & Failure Videos):** Playwright retains video/traces on failure globally (etain-on-failure) and records walkthrough .webm videos (ideo: 'on') for new e2e/ab-XXXX-*.spec.ts feature scenarios (zero token cost). Keep 	est-results/ gitignored, and list the local .webm walkthrough path in Section 5 of specs/reviews/AB-XXXX-review-pack.md.

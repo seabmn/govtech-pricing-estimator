@@ -9,18 +9,18 @@
 ### 1.1 Local Open-Weight Models vs. Hosted Frontier Models
 - **What We Tried**: Running local open-weight models (`Ollama` / `LM Studio`) to achieve zero external API dependency.
 - **What Happened**: Local models succeeded on isolated single-file edits, but broke down across a 5-project `.NET` solution + `Angular` SPA—struggling with multi-file tool schemas, losing track of compiler diagnostics across iterations, and hallucinating file paths.
-- **Lesson**: Autonomous multi-file engineering requires frontier-class tool-calling models. For Civica enterprise delivery, that means **GitHub Enterprise Copilot** (for interactive/PR workflows under existing seat licences) and **Azure OpenAI / Microsoft Foundry (UK South, Private Link, Zero Data Retention)** for unattended batch execution.
+- **Lesson**: Autonomous multi-file engineering requires frontier-class tool-calling models. For Civica enterprise delivery, that means **GitHub Enterprise Copilot** (under existing seat licences) and **Azure OpenAI / Microsoft Foundry (UK South, Private Link, Zero Data Retention)** for unattended batch execution.
 
 ### 1.2 Empirical Quota Telemetry (`RPM`, `TPM`, and `RPD` Realities)
 Testing against Google AI Studio's Free Tier exposed three interacting rate-limit ceilings that govern throughput far more than raw model speed:
 - **`gemini-3-flash-preview` / `gemini-3.8-flash` (`5 RPM`, `250K TPM`, `20 RPD`)**: Exhausted an entire day's `20 RPD` allocation mid-investigation on a single bug (`AB#1060`). **Rule**: Low-RPD reasoning models must never drive multi-turn builder loops; reserve them strictly for single-pass architectural audits.
-- **`gemini-2.5-flash-lite` (`10 RPM`, `250K TPM`, `20 RPD` on current tier)**: Too low in daily RPD and weaker on multi-file TypeScript/C# build-fix loops.
+- **`gemini-2.5-flash-lite` (`10 RPM`, `250K TPM`, `20 RPD`)**: Too low in daily RPD and weaker on multi-file TypeScript/C# build-fix loops.
 - **`gemini-3.5-flash-lite` & `gemini-3.1-flash-lite` (`15 RPM`, `250K TPM`, `500 RPD` each = `1,000` combined RPD)**: The workhorse pair. Each full-stack feature story consumes ~60–140 requests depending on test-fix loops, yielding **4–6 stories/day** when properly governed.
-- **The 65% Daily Reserve Pattern (`325` requests/model)**: Consuming 100% of daily quota in an automated morning batch leaves zero capacity for afternoon defect triage or ad-hoc exploration. Capping the daemon at `65%` (`325` of `500` RPD) preserves ~350 requests/day for interactive sessions.
+- **The 65% Daily Reserve Pattern (`325` requests/model)**: Capping the daemon at `65%` (`325` of `500` RPD per model) preserves ~350 requests/day for interactive defect triage and ad-hoc exploration.
 
 ### 1.3 Why 7-Way Parallel Worktrees Failed (`0/7` Completed)
 - **What We Tried**: Spawning 7 concurrent `git worktree` agents simultaneously to maximize wall-clock throughput.
-- **What Happened**: All 7 agents read `AGENTS.md`, `.opencode/standards/*.md`, and the solution tree within the opening 10 seconds—colliding immediately on the `250,000 TPM` (Tokens Per Minute) and `15 RPM` ceilings (`0/7` completed).
+- **What Happened**: All 7 agents read `AGENTS.md`, `.opencode/standards/*.md`, and the solution tree within the opening 10 seconds—colliding immediately on the `250,000 TPM` and `15 RPM` ceilings (`0/7` completed).
 - **Engineering Fix**:
   1. Switched to a **sequential priority daemon** (`scripts/run-daemon.ps1`) with 20–30 second inter-story cooldowns.
   2. Added automatic `429` model rotation (`3.5-flash-lite` ↔ `3.1-flash-lite`) and dynamic parsing of Google's `Please retry in XhYmZs` timestamp (+60s safety buffer) so the daemon sleeps across midnight Pacific Time (`08:02 GMT`) and resumes where it left off on disk.
@@ -31,13 +31,13 @@ Testing against Google AI Studio's Free Tier exposed three interacting rate-limi
 ## Chapter 2: Prompt Engineering Evolution (From Mega-Prompts to Repository Governance)
 
 ### 2.1 Four Distinct Generations of Prompting
-1. **Generation 1 — Inline Mega-Prompts (Fragile & Unscalable)**: Early prompts embedded 40+ lines of coding rules (Angular Signals, C# `decimal` rounding, Playwright selectors). Every new story required hand-tuning the prompt, and rules drifted across turns.
+1. **Generation 1 — Inline Mega-Prompts (Fragile & Unscalable)**: Early prompts embedded 40+ lines of coding rules. Every new story required hand-tuning the prompt, and rules drifted across turns.
 2. **Generation 2 — Versioned Repository Standards (`AGENTS.md` + `.opencode/standards/*.md`)**: Extracted recurring engineering rules into version-controlled Markdown files (`NET-01..05`, `ANG-01..10`, `UI-13..16`) so every agent session inherits identical guardrails automatically.
-3. **Generation 3 — Executable Gherkin Specifications (`backlog/ready/*.md`)**: Replaced prose feature requests with structured `Feature` / `Scenario` Gherkin blocks. Because Gherkin maps 1:1 to xUnit `[Theory]` tests and Playwright E2E specs, ambiguity dropped sharply.
+3. **Generation 3 — Executable Gherkin Specifications (`backlog/ready/*.md`)**: Replaced prose feature requests with structured `Feature` / `Scenario` Gherkin blocks mapping 1:1 to xUnit `[Theory]` tests and Playwright E2E specs.
 4. **Generation 4 — Minimalist Orchestration Pointers**: The runtime prompt shrank to a single parameterized instruction pointing to the backlog file and `AGENTS.md`—cleanly separating **Product Intent (Human PO)** from **Implementation & Verification (Agent + Repo Guardrails)**.
 
 ### 2.2 The 3-Outcome Gherkin Rule (Solving Silent Dead Buttons)
-- **What Happened**: When specs only described the happy path (e.g., *"Add an Audit button on `/estimates`"* in `AB#1061`, or *"Add Run RACI Audit"* in `AB#1054`), agents implemented the API call and happy-path state—leaving buttons that silently did nothing on screen when `` was returned or when the output panel was omitted.
+- **What Happened**: When specs only described the happy path (`AB#1054` RACI audit, `AB#1061` Audit button), agents implemented the API call and happy-path state—leaving buttons that silently did nothing on screen when `[]` was returned.
 - **Fix**: Mandated **3-Outcome Behavioral Coverage** in `AGENTS.md`: every UI/API feature must specify and test **(1) Valid / Populated**, **(2) Empty / Zero-Records / Warning**, and **(3) Invalid / Forbidden (`400`/`403`/`409`)** outcomes.
 
 ---
@@ -49,8 +49,8 @@ Testing against Google AI Studio's Free Tier exposed three interacting rate-limi
 - **Fix**: Enforced the **Hypothesis-Driven Debugging Protocol** + **2-Strike Circuit Breaker** in `AGENTS.md`: on any test failure, the agent must capture runtime traces (`error-context.md`, HTTP status codes, DOM state), write 3–4 ranked hypotheses, isolate the root cause, and escalate cleanly if 2 targeted attempts fail.
 
 ### 3.2 Process, File-System & Database Hygiene on Windows
-- **Ephemeral Per-Branch SQL Databases**: Running parallel or sequential branches against a single `GovTechEstimator` database caused EF Core `PendingModelChangesWarning` and schema collisions. Overriding `ConnectionStrings__DefaultConnection` per worktree (`GovTechEstimator_AB1089`) + `scripts/cleanup-merged.ps1` eliminated cross-branch DB drift.
-- **Isolated `npm ci --prefer-offline` vs. Shared Junctions**: Sharing a single `node_modules` directory junction across worktrees risks cross-branch `package-lock.json` corruption; `npm ci --prefer-offline --no-audit` installs isolated dependencies from the local cache in ~10 seconds cleanly.
+- **Ephemeral Per-Branch SQL Databases**: Overriding `ConnectionStrings__DefaultConnection` per worktree (`GovTechEstimator_AB1089`) + `scripts/cleanup-merged.ps1` eliminated cross-branch EF Core `PendingModelChangesWarning` and schema drift.
+- **Isolated `npm ci --prefer-offline` vs. Shared Junctions**: Running `npm ci --prefer-offline --no-audit` per worktree installs isolated dependencies from the local cache in ~10 seconds without cross-branch `package-lock.json` pollution.
 - **Banning `Start-Process` / `Invoke-Item` (`No External Window Spawning`)**: Agents calling `Start-Process` on Windows spawned stray `ng serve` terminal windows and `.ps1` file-association dialogs that stole desktop focus. Enforcing Playwright's built-in `webServer` inside `src/client` eliminated all popup windows.
 
 ---
@@ -62,7 +62,7 @@ Testing against Google AI Studio's Free Tier exposed three interacting rate-limi
 - **Fix (`ANG-06`, `ANG-08`, `ANG-09`, `ANG-10`)**: Banned happy-path API mocks in Playwright. Every UI button must be clicked against the real `.NET` API and SQL database and assert numeric/DOM output across Valid, Warning/Empty, and Error outcomes.
 
 ### 4.2 Fitting AI Agents Into a 31,800-Test Enterprise Estate
-- In large public-sector `.NET` estates (~9,500 strict single-method `Moq` unit tests + ~21,000 zero-mock real-DB API specifications + ~1,300 overnight Cucumber scenarios), letting AI agents dump permutations into browser tests balloons the 7-hour overnight bottleneck.
+- Large public-sector `.NET` estates already maintain ~9,500 strict single-method `Moq` unit tests (~4.5m), ~21,000 zero-mock real-DB API specifications (~25m), and ~1,300 overnight Cucumber scenarios (~7h).
 - Our architecture mirrors that enterprise discipline: **strict unit tests** for domain math, **zero-mock real-DB `WebApplicationFactory` tests (`AB#1085`)** for exhaustive route/verb/RBAC permutations in ~2 seconds, and **thin, parallel real-backend Playwright specs** for UI journeys and `axe-core` WCAG 2.2 AA verification.
 
 ---
@@ -76,23 +76,19 @@ Testing against Google AI Studio's Free Tier exposed three interacting rate-limi
 ## Chapter 6: Concrete Engineering Artifacts (What Actually Made the Difference)
 
 ### 6.1 Automated EF Core Migration Safety Gate (`AB#1069`)
-In a multi-branch workflow where AI agents generate EF Core migrations independently, an agent resolving a schema mismatch can accidentally generate destructive DDL (`DropColumn` or `DropTable`). Adding a deterministic source-scan test in `tests/Pricing.Tests/MigrationSafetyTests.cs` catches destructive operations in **< 200 ms** during `dotnet test`:
-
-- Scans every migration created after `InitialCreate` for `.DropTable(`, `.DropColumn(`, `TRUNCATE TABLE`, and `DELETE FROM` (unless explicitly annotated with `[AllowDestructiveMigration]`).
-- Fails `dotnet test` immediately if `EnsureDeleted(` appears anywhere in `Pricing.Infrastructure` or `Pricing.Api`.
+`tests/Pricing.Tests/MigrationSafetyTests.cs` scans every EF Core migration created after `InitialCreate` in **< 200 ms** during `dotnet test`, failing the build immediately if `.DropTable(`, `.DropColumn(`, `TRUNCATE TABLE`, or `DELETE FROM` appears without an explicit `[AllowDestructiveMigration]` justification—or if `EnsureDeleted(` appears anywhere in `Pricing.Infrastructure` or `Pricing.Api`.
 
 ### 6.2 Dynamic Quota-Reset Parsing & 65% Daily Reserve (`scripts/run-daemon.ps1`)
-Hardcoding sleep timers or failing on `429` wasted hours and caused false escalations. Parsing Google's exact `Please retry in XhYmZs` response (+60s safety buffer) combined with a local `quota-state.json` counter capped at `65%` (`325` of `500` RPD per model) solved both problems cleanly.
+Instead of hardcoding sleep timers or failing on `429`, `run-daemon.ps1` parses Google's exact `Please retry in XhYmZs` timestamp (+60s safety buffer), tracks daily requests per model in `overnight-logs/quota-state.json` capped at `65%` (`325` of `500` RPD), rotates models seamlessly, and resumes pending worktrees on disk after reset.
 
 ---
 
 ## Chapter 7: Human-in-the-Loop Product Owner Workflow (Zero-IDE Governance)
-
-A central question of this R&D study was whether a Technical Lead / Product Owner could steer full-stack software delivery **without manually editing C# or TypeScript in an IDE**. The empirical answer is **yes—provided the human invests their time in four high-leverage control points**:
-1. **Writing Crisp 3-Outcome Gherkin Specs**: Defining **Valid**, **Empty/Warning**, and **Invalid/Forbidden** scenarios up front eliminates 80% of downstream rework.
-2. **Inspecting Visual Review Packs (`REVIEW_PACK.md` + `.webm`)**: Automated tests verify assertions, whereas human visual review catches layout crowding, missing `govuk-frontend` JS initialization (`AB#1048`), unlabeled inputs (`AB#1067`), and silent empty buttons (`AB#1054`, `AB#1061`).
-3. **Converting Every Live Defect Into a Repository Rule**: Rather than fixing a bug once in chat, every live discovery became a permanent standard (`ANG-06`..`ANG-10`, `UI-13`..`UI-16`) so future branches never repeat the mistake.
-4. **Sequential Merging With Immediate Cleanup**: Merging one verified branch at a time (`dotnet build --warnaserror` + `dotnet test` after each merge) followed by `scripts/cleanup-merged.ps1` keeps `master` deployable at every commit.
+A Technical Lead / Product Owner can steer full-stack delivery without manually editing C# or TypeScript in an IDE by focusing on four high-leverage control points:
+1. **Writing Crisp 3-Outcome Gherkin Specs** (`Valid`, `Empty/Warning`, `Invalid`).
+2. **Inspecting Visual Review Packs (`REVIEW_PACK.md` + `.webm`)** to catch layout crowding, unlabeled inputs (`AB#1067`), and silent empty buttons (`AB#1054`, `AB#1061`).
+3. **Converting Every Live Defect Into a Versioned Standard** (`ANG-06`..`ANG-10`, `UI-13`..`UI-16`).
+4. **Sequential Merging With Immediate Cleanup** (`dotnet build --warnaserror` + `dotnet test` after each merge + `scripts/cleanup-merged.ps1`).
 
 ---
 

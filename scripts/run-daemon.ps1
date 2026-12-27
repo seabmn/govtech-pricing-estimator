@@ -48,18 +48,42 @@ function Get-AvailableModel {
     return $null
 }
 
+$script:NextApiResetUtc = $null
+
+function Update-NextApiResetFromLog {
+    param([string]$LogPath)
+    $text = Get-Content $LogPath -Raw -ErrorAction SilentlyContinue
+    if ($text -match 'Please retry in (?:(?<h>\d+)h)?(?:(?<m>\d+)m)?(?<s>[\d\.]+)s') {
+        $h = if ($Matches['h']) { [int]$Matches['h'] } else { 0 }
+        $m = if ($Matches['m']) { [int]$Matches['m'] } else { 0 }
+        $s = [Math]::Ceiling([double]$Matches['s']) + 60
+        $candidate = [DateTime]::UtcNow.AddHours($h).AddMinutes($m).AddSeconds($s)
+        if (-not $script:NextApiResetUtc -or $candidate -lt $script:NextApiResetUtc) {
+            $script:NextApiResetUtc = $candidate
+        }
+    }
+}
+
 function Wait-UntilPacificReset {
-    $ptZone = [System.TimeZoneInfo]::FindSystemTimeZoneById("Pacific Standard Time")
-    $nowPt = [System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $ptZone)
-    $nextResetUtc = [System.TimeZoneInfo]::ConvertTimeToUtc($nowPt.Date.AddDays(1).AddMinutes(2), $ptZone)
+    if ($script:NextApiResetUtc -and $script:NextApiResetUtc -gt [DateTime]::UtcNow) {
+        $nextResetUtc = $script:NextApiResetUtc
+        $reason = "API 'Please retry in' timestamp (+60s buffer)"
+    } else {
+        $ptZone = [System.TimeZoneInfo]::FindSystemTimeZoneById("Pacific Standard Time")
+        $nowPt = [System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $ptZone)
+        $nextResetUtc = [System.TimeZoneInfo]::ConvertTimeToUtc($nowPt.Date.AddDays(1).AddMinutes(2), $ptZone)
+        $reason = "00:02 Pacific Time fallback"
+    }
+    $script:NextApiResetUtc = $null
+
     Write-Host "`n==========================================================================" -ForegroundColor Yellow
-    Write-Host "[$(Get-Date -Format 'HH:mm:ss')] PAUSED: Daily RPD cap reached on all models (35% reserve kept)." -ForegroundColor Yellow
+    Write-Host "[$(Get-Date -Format 'HH:mm:ss')] PAUSED ($reason)." -ForegroundColor Yellow
     Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Pending stories remain 'pending' and WILL resume automatically at $($nextResetUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')) local time." -ForegroundColor Cyan
     Write-Host "==========================================================================`n" -ForegroundColor Yellow
 
     while ([DateTime]::UtcNow -lt $nextResetUtc) {
         $rem = $nextResetUtc - [DateTime]::UtcNow
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Sleeping until quota reset ($([int]$rem.TotalHours)h $($rem.Minutes)m remaining)... Edit backlog/queue.json anytime." -ForegroundColor DarkGray
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Sleeping until reset ($([int]$rem.TotalHours)h $($rem.Minutes)m remaining)... Edit backlog/queue.json anytime." -ForegroundColor DarkGray
         Start-Sleep -Seconds ([Math]::Min(300, [Math]::Max(1, [int]$rem.TotalSeconds)))
     }
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] QUOTA RESET REACHED! Resuming priority queue ===" -ForegroundColor Green
@@ -168,6 +192,7 @@ while ($true) {
     # 1. Quota / Rate-Limit Detection: NEVER increment failure retries on 429/quota!
     if (Select-String -Path $tmp -Pattern "429|RESOURCE_EXHAUSTED|RequestsPerDay|quota|rate limit|limit exceeded|high demand" -Quiet) {
         if (Select-String -Path $tmp -Pattern "RequestsPerDay|generate_content_free_tier_requests|requests per day|daily.*quota|RESOURCE_EXHAUSTED" -Quiet) {
+            Update-NextApiResetFromLog -LogPath $tmp
             Mark-ModelExhaustedToday -Model $model -Cap ([int]$config.dailyCapPerModel)
             Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $model daily RPD exhausted — rotating to next model (item $($nextItem.id) stays 'pending')." -ForegroundColor Yellow
         } else {
@@ -199,6 +224,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 20
 }
+
 
 
 

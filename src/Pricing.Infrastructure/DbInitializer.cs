@@ -50,11 +50,12 @@ public static class DbInitializer
                 .FirstOrDefaultAsync(r => r.RateCardVersionId == defaultVersion.Id && r.Name == kvp.Key, cancellationToken);
             if (existing == null)
             {
-                context.RoleRates.Add(new RoleRateEntity
-                {
-                    RateCardVersionId = defaultVersion.Id,
-                    Name = kvp.Key,
-                    DayRate = kvp.Value.rate,
+            context.RoleRates.Add(new RoleRateEntity
+            {
+                RateCardVersion = defaultVersion,
+                Name = kvp.Key,
+                DayRate = kvp.Value.rate,
+
                     SfiaLevel = kvp.Value.sfia,
                     Description = kvp.Value.desc
                 });

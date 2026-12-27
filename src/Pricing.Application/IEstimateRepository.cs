@@ -17,4 +17,5 @@ public interface IEstimateService
     Task<EstimateDto?> UpdateEstimateAsync(Guid id, UpdateEstimateDto dto, CancellationToken cancellationToken = default);
     Task<EstimateDto?> UpdateAllocationsAsync(Guid id, UpdateAllocationsDto dto, CancellationToken cancellationToken = default);
     Task<bool> DeleteEstimateAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IEnumerable<AuditEntryDto>> GetAuditEntriesAsync(Guid estimateId, CancellationToken cancellationToken = default);
 }

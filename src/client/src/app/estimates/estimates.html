@@ -39,6 +39,12 @@
               <td class="govuk-table__cell font-bold text-primary">{{ state.formatCurrency(est.grossTotal) }}</td>
               <td class="govuk-table__cell text-right actions-cell">
                 <button 
+                  class="govuk-button govuk-button--secondary btn btn-sm" 
+                  (click)="loadAudit(est.id)"
+                >
+                  Audit
+                </button>
+                <button 
                   class="govuk-button btn btn-primary btn-sm" 
                   (click)="state.loadEstimate(est)"
                   [attr.aria-label]="state.t('loadIntoBuilder') + ' ' + (est.title || 'Estimate')"
@@ -57,6 +63,30 @@
           }
         </tbody>
       </table>
+      
+      @if (auditEntries.length > 0) {
+        <div class="govuk-!-margin-top-5">
+          <h3 class="govuk-heading-m">Audit History</h3>
+          <table class="govuk-table">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header">Action</th>
+                <th scope="col" class="govuk-table__header">Timestamp</th>
+                <th scope="col" class="govuk-table__header">Summary</th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+              @for (audit of auditEntries; track audit.action + audit.timestampUtc) {
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">{{audit.action}}</td>
+                  <td class="govuk-table__cell">{{audit.timestampUtc | date:'short'}}</td>
+                  <td class="govuk-table__cell">{{audit.summary}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     }
   </div>
 </div>

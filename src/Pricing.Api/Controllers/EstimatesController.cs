@@ -43,6 +43,13 @@ public class EstimatesController : ControllerBase
         return Ok(estimates);
     }
 
+    [HttpGet("{id:guid}/audit")]
+    public async Task<ActionResult<IEnumerable<AuditEntryDto>>> GetAuditEntries(Guid id, CancellationToken cancellationToken)
+    {
+        var auditEntries = await _estimateService.GetAuditEntriesAsync(id, cancellationToken);
+        return Ok(auditEntries);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<EstimateDto>> GetEstimateById(Guid id, CancellationToken cancellationToken)
     {

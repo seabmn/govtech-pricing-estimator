@@ -25,3 +25,4 @@ An enterprise-grade UK Public Sector / GDS commercial pricing and bid assurance 
        dotnet build GovTechEstimator.slnx --warnaserror
        dotnet test tests/Pricing.Tests/Pricing.Tests.csproj
        cd src/client && npm run lint && npm run test:e2e
+- **[06 — Agentic Tooling Evaluation](docs/presentation/06-AGENTIC-TOOLING-COMPARISON.md)**: Why OpenCode CLI was chosen, honest CLI vs. GUI trade-offs, and how it pairs with GitHub Enterprise Copilot and M365 Copilot.

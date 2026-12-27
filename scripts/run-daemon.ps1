@@ -167,7 +167,7 @@ while ($true) {
 
     # 1. Quota / Rate-Limit Detection: NEVER increment failure retries on 429/quota!
     if (Select-String -Path $tmp -Pattern "429|RESOURCE_EXHAUSTED|RequestsPerDay|quota|rate limit|limit exceeded|high demand" -Quiet) {
-        if (Select-String -Path $tmp -Pattern "RequestsPerDay|daily.*quota|RESOURCE_EXHAUSTED" -Quiet) {
+        if (Select-String -Path $tmp -Pattern "RequestsPerDay|generate_content_free_tier_requests|requests per day|daily.*quota|RESOURCE_EXHAUSTED" -Quiet) {
             Mark-ModelExhaustedToday -Model $model -Cap ([int]$config.dailyCapPerModel)
             Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $model daily RPD exhausted — rotating to next model (item $($nextItem.id) stays 'pending')." -ForegroundColor Yellow
         } else {
@@ -199,5 +199,6 @@ while ($true) {
     }
     Start-Sleep -Seconds 20
 }
+
 
 

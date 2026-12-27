@@ -48,3 +48,5 @@ pm run test:e2e once at final sign-off.
   - Every mutating `<button class="govuk-button">` MUST include `data-prevent-double-click="true"`, disable (`[disabled]="isBusy()"`, `[attr.aria-disabled]="isBusy()"`) while an async request is in flight, and switch to a localized active progress label (e.g., `"Saving…"` / `"Exporting…"`).
   - Clear any prior notification banner when a new mutation starts and include a `HH:mm:ss` timestamp in success confirmations so repeated saves are visually unmistakable.
   - Enforce a default `10,000 ms` HTTP timeout in a shared `HttpInterceptor` backed by an `HttpContextToken<number>(() => 10_000)` so long-running endpoints (e.g., CSV/Markdown exports) can opt into longer timeouts (`60_000 ms`) while slow/stalled calls fail politely with a localized GOV.UK error banner and re-enable buttons.
+
+- **UI-16 (True Before Screenshots):** Capture specs/reviews/assets/AB-XXXX-before.png BEFORE modifying any Angular template or component file so efore.png shows the actual baseline UI rather than the newly implemented feature.

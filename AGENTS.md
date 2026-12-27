@@ -40,3 +40,7 @@ When any unit or E2E test fails, NEVER make speculative edits in a loop. You MUS
 1. **Capture Telemetry**: Inspect the exact stack trace, `error-context.md`, browser console/page errors, and network requests/responses.
 2. **Rank Hypotheses**: Write down 3–4 ranked, falsifiable root-cause hypotheses in your reasoning before editing code.
 3. **Empirically Isolate**: Verify the top hypothesis against the actual code/DOM/network trace first, apply one targeted fix, and re-run the failing test.
+
+## Database Isolation & Migration Merge Rule
+- **Isolated Test & Branch Databases**: Never run feature branches or automated tests against the shared `GovTechEstimator` dev database; always use branch-specific `ConnectionStrings__DefaultConnection` or isolated test databases (`GovTechEstimator_Tests` / SQLite `:memory:`).
+- **Snapshot Conflict Resolution**: If merging `master` causes a conflict in `EstimatorDbContextModelSnapshot.cs`, NEVER hand-edit `.Designer.cs` files—keep `master`'s snapshot, remove the unmerged branch migration, and regenerate it via `dotnet ef migrations add`.

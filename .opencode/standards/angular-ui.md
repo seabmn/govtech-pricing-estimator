@@ -41,3 +41,4 @@ px playwright test e2e/ab-XXXX-...), and run full
 pm run test:e2e once at final sign-off.
 
 - **UI-14 (Selective Walkthrough & Failure Videos):** Playwright retains video/traces on failure globally (etain-on-failure) and records walkthrough .webm videos (ideo: 'on') for new e2e/ab-XXXX-*.spec.ts feature scenarios (zero token cost). Keep 	est-results/ gitignored, and list the local .webm walkthrough path in Section 5 of specs/reviews/AB-XXXX-review-pack.md.
+ Each 	est('Scenario: ...') in e2e/ab-XXXX-*.spec.ts produces its own short .webm video; list each scenario's clip individually in Section 5 as - **Scenario: <Title>**: [Watch Video](../../src/client/test-results/<folder>/video.webm).

@@ -24,3 +24,8 @@
 1. **Playwright E2E Coverage Merging**: Instrument Playwright E2E runs (`v8-to-istanbul` / `istanbul-lib-coverage`) so browser journeys merge into `src/client/coverage/coverage-summary.json` alongside Angular unit tests.
 2. **Diff-Coverage Ratchet (Clean as You Code)**: Update `scripts/get-coverage-report.ps1` to calculate line coverage specifically on changed lines (`git diff master`), failing if new/modified lines fall below `85%`.
 3. **Mutation Testing Gate (`Stryker.NET`)**: Configure `stryker-config.json` targeting `Pricing.Domain` so `dotnet stryker` verifies mutation score >= `85%` on financial and domain invariants.
+
+## Same-Language Coverage Merging Architecture (No Cross-Language Distortion)
+- **Backend C# Pillar (`ReportGenerator` Merge)**: Merge `dotnet test` Cobertura XML (xUnit + `WebApplicationFactory`) with optional `dotnet-coverage` Cobertura XML from full-stack API runs into one unified C# coverage report.
+- **Frontend TypeScript Pillar (`nyc merge`)**: Merge Angular unit-test Istanbul JSON with Playwright V8-to-Istanbul JSON into one unified TypeScript coverage report so UI code tested via Playwright is never misreported as untested.
+- **Side-by-Side Reporting**: Display Backend C# and Frontend TypeScript coverage as distinct rows in `REVIEW_PACK.md` rather than averaging across different languages.

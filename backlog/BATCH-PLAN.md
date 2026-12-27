@@ -17,3 +17,4 @@ All stories in `backlog/ready/` and `backlog/defects/` have pre-approved GovTech
 6. **Batch F (Pricing Math Extensions — Run Sequentially, Merge Each Before Next)**: `AB-1056` -> `AB-1070` -> `AB-1072`
 7. **Batch G (Commercial Polish — P2/P3)**: `AB-1071`, `AB-1079`, `AB-1080`, `AB-1078`, `AB-1081`, `AB-1082`, `AB-1083`
    - AB-1089 (Localize notification banner titles/messages across en-GB/cy-GB/gd-GB + zero-token key-parity test)
+   - AB-1090 (GDS button progress cues, double-click prevention, timestamped save banners & 10s extendable HTTP timeout interceptor)

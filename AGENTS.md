@@ -44,3 +44,6 @@ When any unit or E2E test fails, NEVER make speculative edits in a loop. You MUS
 ## Database Isolation & Migration Merge Rule
 - **Isolated Test & Branch Databases**: Never run feature branches or automated tests against the shared `GovTechEstimator` dev database; always use branch-specific `ConnectionStrings__DefaultConnection` or isolated test databases (`GovTechEstimator_Tests` / SQLite `:memory:`).
 - **Snapshot Conflict Resolution**: If merging `master` causes a conflict in `EstimatorDbContextModelSnapshot.cs`, NEVER hand-edit `.Designer.cs` files—keep `master`'s snapshot, remove the unmerged branch migration, and regenerate it via `dotnet ef migrations add`.
+- **Artifacts & Evidence Links in Review Packs**:
+  - **Section 4 (Standards & Coverage)**: Link to the local clickable HTML coverage report (`[Coverage Report](../../artifacts/coverage-report/index.html)`) once `AB#1086` is active.
+  - **Section 5 (Visual Before & After + Videos)**: In addition to `before.png` and `after.png`, link any recorded Playwright `.webm` acceptance walkthrough videos (`[Acceptance Video](../../src/client/test-results/...)`) or failure videos (`## Escalation Summary`).

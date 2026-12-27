@@ -49,3 +49,6 @@ When any unit or E2E test fails, NEVER make speculative edits in a loop. You MUS
   - **Section 5 (Visual Before & After + Videos)**: In addition to `before.png` and `after.png`, link any recorded Playwright `.webm` acceptance walkthrough videos (`[Acceptance Video](../../src/client/test-results/...)`) or failure videos (`## Escalation Summary`).
 
 - **3-Outcome Behavioral Coverage (Happy, Empty/Warning, Error)**: Every UI/API feature and Gherkin specification MUST explicitly handle and test three outcomes: (1) **Valid / Populated** success state, (2) **Empty / Zero-Records / Warning** state (never a silent dead button when [] is returned), and (3) **Invalid / Forbidden (400/403/409)** error banner state.
+
+- **No External Window Spawning**: Never call Start-Process or Invoke-Item (which spawn external terminal windows or Windows .ps1 file-association dialogs); run E2E tests directly inside src/client (
+pm run test:e2e) so Playwright's built-in webServer manages the server lifecycle cleanly.

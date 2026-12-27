@@ -52,32 +52,46 @@ function Wait-UntilPacificReset {
     $ptZone = [System.TimeZoneInfo]::FindSystemTimeZoneById("Pacific Standard Time")
     $nowPt = [System.TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $ptZone)
     $nextResetUtc = [System.TimeZoneInfo]::ConvertTimeToUtc($nowPt.Date.AddDays(1).AddMinutes(2), $ptZone)
-    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] 65% daily budget reached on all models (~35% kept in reserve). Sleeping until $($nextResetUtc.ToLocalTime().ToString('HH:mm')) local time ===" -ForegroundColor Yellow
+    Write-Host "`n==========================================================================" -ForegroundColor Yellow
+    Write-Host "[$(Get-Date -Format 'HH:mm:ss')] PAUSED: Daily RPD cap reached on all models (35% reserve kept)." -ForegroundColor Yellow
+    Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Pending stories remain 'pending' and WILL resume automatically at $($nextResetUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')) local time." -ForegroundColor Cyan
+    Write-Host "==========================================================================`n" -ForegroundColor Yellow
+
     while ([DateTime]::UtcNow -lt $nextResetUtc) {
         $rem = $nextResetUtc - [DateTime]::UtcNow
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Sleeping until reset ($([int]$rem.TotalHours)h $($rem.Minutes)m left)... Edit backlog/queue.json anytime." -ForegroundColor DarkGray
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Sleeping until quota reset ($([int]$rem.TotalHours)h $($rem.Minutes)m remaining)... Edit backlog/queue.json anytime." -ForegroundColor DarkGray
         Start-Sleep -Seconds ([Math]::Min(300, [Math]::Max(1, [int]$rem.TotalSeconds)))
     }
+    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] QUOTA RESET REACHED! Resuming priority queue ===" -ForegroundColor Green
 }
 
 function Test-WorktreeGates {
     param([string]$WtPath, [string]$ReviewPackPath)
-    if (-not (Test-Path $ReviewPackPath)) { return $false }
+    if (-not (Test-Path $ReviewPackPath)) {
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing review pack: $ReviewPackPath" -ForegroundColor Red
+        return $false
+    }
     $pack = Get-Content $ReviewPackPath -Raw
-    if ($pack -match "\[BLOCKER\]|\(Screenshots not captured|\(Pending run\)") { return $false }
+    if ($pack -match "\[BLOCKER\]|\(Screenshots not captured|\(Pending run\)") {
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Review pack contains [BLOCKER] or placeholder" -ForegroundColor Red
+        return $false
+    }
 
     Push-Location $WtPath
     try {
         dotnet build GovTechEstimator.slnx --warnaserror -v quiet | Out-Null
-        if ($LASTEXITCODE -ne 0) { return $false }
+        if ($LASTEXITCODE -ne 0) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] dotnet build --warnaserror failed" -ForegroundColor Red; return $false }
+
         dotnet test tests/Pricing.Tests/Pricing.Tests.csproj --no-build -v quiet | Out-Null
-        if ($LASTEXITCODE -ne 0) { return $false }
+        if ($LASTEXITCODE -ne 0) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] dotnet test failed" -ForegroundColor Red; return $false }
+
         Push-Location "$WtPath\src\client"
         try {
             npm run lint --silent | Out-Null
-            if ($LASTEXITCODE -ne 0) { return $false }
+            if ($LASTEXITCODE -ne 0) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] npm run lint failed" -ForegroundColor Red; return $false }
+
             npm run build --silent | Out-Null
-            if ($LASTEXITCODE -ne 0) { return $false }
+            if ($LASTEXITCODE -ne 0) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] ng build failed" -ForegroundColor Red; return $false }
         } finally { Pop-Location }
         return $true
     } finally { Pop-Location }
@@ -101,13 +115,13 @@ function Update-QueueItemStatus {
     $lines | Set-Content -Path "specs/reviews/BATCH-BRIEF.md" -Encoding UTF8
 }
 
-Write-Host "=== Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
+Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
 while ($true) {
     $config = Get-Content $queuePath -Raw | ConvertFrom-Json
     $nextItem = $config.items | Where-Object { $_.status -eq "pending" } | Sort-Object priority | Select-Object -First 1
 
     if (-not $nextItem) {
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] No 'pending' items in backlog/queue.json. Polling again in 60s..." -ForegroundColor DarkGray
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Queue idle (no 'pending' items in backlog/queue.json). Polling again in 60s..." -ForegroundColor DarkGray
         Start-Sleep -Seconds 60
         continue
     }
@@ -125,11 +139,13 @@ while ($true) {
 
     git checkout master -q
     if (-not (Test-Path $wt)) {
-        git worktree add -b $nextItem.branch $wt master
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
+        git worktree add -b $nextItem.branch $wt master | Out-Null
     } else {
-        git -C $wt merge master --no-edit
+        git -C $wt merge master --no-edit | Out-Null
         if ($LASTEXITCODE -ne 0) {
-            opencode run -m $model --dir $wt "Resolve git merge conflicts with master cleanly, preserving master's docs, standards, and backlog alongside this branch's work, then commit."
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Resolving merge conflict with master in $wt..." -ForegroundColor Yellow
+            opencode run -m $model --dir $wt "Resolve git merge conflicts with master cleanly, preserving master's docs, standards, and backlog alongside this branch's work, then commit." | Tee-Object -FilePath $log -Append
             Add-QuotaUsage -Model $model -EstimatedTurns 5
         }
     }
@@ -137,33 +153,34 @@ while ($true) {
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
     $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"
 
-    Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Running P$($nextItem.priority) $($nextItem.id) on $model ===" -ForegroundColor Cyan
+    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) on $model (DB: $dbName) ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
-    opencode run -m $model --dir $wt "Complete backlog item $($nextItem.spec) (Azure DevOps $($nextItem.id)) in this worktree following AGENTS.md (including Hypothesis-Driven Debugging and 3-Outcome Behavioral Coverage) and .opencode/standards/*.md. Use ConnectionStrings:DefaultConnection ($dbName). Verify dotnet build --warnaserror, dotnet test, npm run lint, ng build, and npm run test:e2e pass 100%, and write specs/reviews/$($nextItem.id)-review-pack.md with verbatim git diff --stat master, test counts, and unchecked '- [ ]' boxes. Do NOT merge to master." *> $tmp
+    opencode run -m $model --dir $wt "Complete backlog item $($nextItem.spec) (Azure DevOps $($nextItem.id)) in this worktree following AGENTS.md (including Hypothesis-Driven Debugging and 3-Outcome Behavioral Coverage) and .opencode/standards/*.md. Use ConnectionStrings:DefaultConnection ($dbName). Verify dotnet build --warnaserror, dotnet test, npm run lint, ng build, and npm run test:e2e pass 100%, and write specs/reviews/$($nextItem.id)-review-pack.md with verbatim git diff --stat master, test counts, and unchecked '- [ ]' boxes. Do NOT merge to master." 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
-    # Count actual tool steps in output log (approx 1 turn per tool arrow) + base overhead
-    $stepCount = [Math]::Max(8, (Select-String -Path $tmp -Pattern "→|←|✱" -AllMatches).Matches.Count)
+    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "→|←|✱" -AllMatches).Matches.Count)
     Add-QuotaUsage -Model $model -EstimatedTurns $stepCount
 
-    if (Select-String -Path $tmp -Pattern "RequestsPerDay|daily.*quota|RESOURCE_EXHAUSTED" -Quiet) {
-        Mark-ModelExhaustedToday -Model $model -Cap ([int]$config.dailyCapPerModel)
-        Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] $model hit daily quota; rotating model ===" -ForegroundColor Yellow
-        continue
-    }
-    if (Select-String -Path $tmp -Pattern "429|limit exceeded|high demand" -Quiet) {
-        Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Temporary TPM/RPM backoff (60s) ===" -ForegroundColor Yellow
-        Start-Sleep -Seconds 60
+    # 1. Quota / Rate-Limit Detection: NEVER increment failure retries on 429/quota!
+    if (Select-String -Path $tmp -Pattern "429|RESOURCE_EXHAUSTED|RequestsPerDay|quota|rate limit|limit exceeded|high demand" -Quiet) {
+        if (Select-String -Path $tmp -Pattern "RequestsPerDay|daily.*quota|RESOURCE_EXHAUSTED" -Quiet) {
+            Mark-ModelExhaustedToday -Model $model -Cap ([int]$config.dailyCapPerModel)
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $model daily RPD exhausted — rotating to next model (item $($nextItem.id) stays 'pending')." -ForegroundColor Yellow
+        } else {
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Temporary 429/TPM backoff on $model — waiting 60s before retrying $($nextItem.id)..." -ForegroundColor Yellow
+            Start-Sleep -Seconds 60
+        }
         continue
     }
 
+    # 2. Hard PowerShell Build/Test Gate Verification
     if (Test-WorktreeGates -WtPath $wt -ReviewPackPath $reviewPack) {
         Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $model
-        Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] $($nextItem.id) PASSED ALL GATES -> READY FOR REVIEW ===" -ForegroundColor Green
+        Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) PASSED ALL GATES -> READY FOR REVIEW ===" -ForegroundColor Green
     } else {
         $retries = if ($nextItem.PSObject.Properties["retries"]) { [int]$nextItem.retries + 1 } else { 1 }
         $q = Get-Content $queuePath -Raw | ConvertFrom-Json
@@ -171,8 +188,10 @@ while ($true) {
         $q | ConvertTo-Json -Depth 6 | Set-Content -Path $queuePath -Encoding UTF8
         if ($retries -ge 2) {
             Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $model
-            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] $($nextItem.id) failed gates twice -> ESCALATED ===" -ForegroundColor Red
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] ESCALATED: $($nextItem.id) failed code/test gates twice ===" -ForegroundColor Red
+        } else {
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $($nextItem.id) incomplete on attempt $retries; retrying in 20s..." -ForegroundColor Yellow
         }
     }
-    Start-Sleep -Seconds 30
+    Start-Sleep -Seconds 20
 }

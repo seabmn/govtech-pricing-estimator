@@ -17,3 +17,6 @@
         Given 100 randomized combinations of Days (0..500), DayRates (£100..£2500), Contingency (0..35%), and Discount (0..25%)
         When PricingCalculator computes EstimateBreakdown for every generated input
         Then GrossTotal always equals NetTotal + VatAmount to exact 2-decimal GBP precision
+## CI/CD Database Portability & Seed Requirements
+1. **Idempotent Reference Seeding**: `WebApplicationFactory<Program>` test fixtures must invoke `DbInitializer` so SFIA Roles, Workstreams, Personas, and Rate Card `v1.0` are deterministically seeded before tests run, while each write test creates isolated data (`Guid`) so tests are order-independent.
+2. **Zero-Config Local + CI Execution**: Support SQL Server 2025 locally when `ConnectionStrings:DefaultConnection` is reachable, and automatically fall back to relational **SQLite In-Memory** (`Microsoft.EntityFrameworkCore.Sqlite`, keeping open a shared `SqliteConnection` per fixture—never EF `UseInMemoryDatabase`) when running on GitHub Actions or Azure DevOps hosted agents without SQL Server.

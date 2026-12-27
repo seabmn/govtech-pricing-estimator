@@ -19,3 +19,8 @@
         And AGENTS.md is updated so Section 4 of every REVIEW_PACK.md reports .NET and Angular coverage %
 ## Unified Reporting Script (`scripts/get-coverage-report.ps1`)
 - Create `scripts/get-coverage-report.ps1` that executes both `.NET` Coverlet collection and Angular V8 coverage, parses `coverage.cobertura.xml` and `src/client/coverage/coverage-summary.json`, and outputs one unified Markdown coverage table (`.NET Domain`, `.NET Overall`, `Angular`, and `Combined Weighted Coverage`) ready to embed in `specs/reviews/AB-XXXX-review-pack.md` and publish in Azure DevOps / GitHub Actions.
+
+## Advanced Assurance Upgrades (Playwright V8, Diff-Ratchet & Stryker Mutation Testing)
+1. **Playwright E2E Coverage Merging**: Instrument Playwright E2E runs (`v8-to-istanbul` / `istanbul-lib-coverage`) so browser journeys merge into `src/client/coverage/coverage-summary.json` alongside Angular unit tests.
+2. **Diff-Coverage Ratchet (Clean as You Code)**: Update `scripts/get-coverage-report.ps1` to calculate line coverage specifically on changed lines (`git diff master`), failing if new/modified lines fall below `85%`.
+3. **Mutation Testing Gate (`Stryker.NET`)**: Configure `stryker-config.json` targeting `Pricing.Domain` so `dotnet stryker` verifies mutation score >= `85%` on financial and domain invariants.

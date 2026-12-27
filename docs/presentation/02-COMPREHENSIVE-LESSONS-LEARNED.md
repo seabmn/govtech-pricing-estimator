@@ -70,3 +70,33 @@ Testing against Google AI Studio's Free Tier exposed three interacting rate-limi
 ## Chapter 5: Hard Verification Gates (Never Trusting Agent Self-Reports)
 - **What Happened**: In `AB#1052`, an agent wrote `[BLOCKER] Tests are currently failing` inside `AB-1052-review-pack.md`, yet an early orchestrator script marked the branch `READY FOR REVIEW` merely because the markdown file existed on disk.
 - **Fix**: `scripts/run-daemon.ps1` now enforces deterministic PowerShell gates (`Test-WorktreeGates`)—parsing `REVIEW_PACK.md` for `[BLOCKER]` markers and independently executing `dotnet build --warnaserror`, `dotnet test`, `npm run lint`, and `ng build` before any branch can be marked `READY FOR REVIEW`.
+
+---
+
+## Chapter 6: Concrete Engineering Artifacts (What Actually Made the Difference)
+
+### 6.1 Automated EF Core Migration Safety Gate (`AB#1069`)
+In a multi-branch workflow where AI agents generate EF Core migrations independently, an agent resolving a schema mismatch can accidentally generate destructive DDL (`DropColumn` or `DropTable`). Adding a deterministic source-scan test in `tests/Pricing.Tests/MigrationSafetyTests.cs` catches destructive operations in **< 200 ms** during `dotnet test`:
+
+- Scans every migration created after `InitialCreate` for `.DropTable(`, `.DropColumn(`, `TRUNCATE TABLE`, and `DELETE FROM` (unless explicitly annotated with `[AllowDestructiveMigration]`).
+- Fails `dotnet test` immediately if `EnsureDeleted(` appears anywhere in `Pricing.Infrastructure` or `Pricing.Api`.
+
+### 6.2 Dynamic Quota-Reset Parsing & 65% Daily Reserve (`scripts/run-daemon.ps1`)
+Hardcoding sleep timers or failing on `429` wasted hours and caused false escalations. Parsing Google's exact `Please retry in XhYmZs` response (+60s safety buffer) combined with a local `quota-state.json` counter capped at `65%` (`325` of `500` RPD per model) solved both problems cleanly.
+
+---
+
+## Chapter 7: Human-in-the-Loop Product Owner Workflow (Zero-IDE Governance)
+
+A central question of this R&D study was whether a Technical Lead / Product Owner could steer full-stack software delivery **without manually editing C# or TypeScript in an IDE**. The empirical answer is **yes—provided the human invests their time in four high-leverage control points**:
+1. **Writing Crisp 3-Outcome Gherkin Specs**: Defining **Valid**, **Empty/Warning**, and **Invalid/Forbidden** scenarios up front eliminates 80% of downstream rework.
+2. **Inspecting Visual Review Packs (`REVIEW_PACK.md` + `.webm`)**: Automated tests verify assertions, whereas human visual review catches layout crowding, missing `govuk-frontend` JS initialization (`AB#1048`), unlabeled inputs (`AB#1067`), and silent empty buttons (`AB#1054`, `AB#1061`).
+3. **Converting Every Live Defect Into a Repository Rule**: Rather than fixing a bug once in chat, every live discovery became a permanent standard (`ANG-06`..`ANG-10`, `UI-13`..`UI-16`) so future branches never repeat the mistake.
+4. **Sequential Merging With Immediate Cleanup**: Merging one verified branch at a time (`dotnet build --warnaserror` + `dotnet test` after each merge) followed by `scripts/cleanup-merged.ps1` keeps `master` deployable at every commit.
+
+---
+
+## Chapter 8: Chronological Delivery Ledger (Waves 0–1 & Stabilization)
+- **Foundation (`AB#1042`–`AB#1051`)**: Trilingual UK localization (`en-GB`, `cy-GB`, `gd-GB`), mobile-first responsive grid (`375x812`), SQL Server 2025 persistence, official `govuk-frontend` chrome, Clean Architecture + RBAC personas, and versioned immutable rate cards (`v1.0`).
+- **Quality & Safety Hardening (`AB#1060`, `AB#1064`, `AB#1067`–`AB#1069`)**: Accessible GOV.UK notification banners, `SonarAnalyzer.CSharp` + `eslint-plugin-sonarjs` zero-warning gates, `NetArchTest.Rules` architecture boundaries, and non-destructive EF Core migration gates.
+- **Live Review Defect Discovery (`AB#1087`–`AB#1090`)**: Human browser testing uncovered `409 Conflict` when updating/deleting Draft estimates linked to `v1.0` (`AB#1088`), WCAG 2.2.1 banner dismissal rules (`AB#1087`), untranslated banner keys (`AB#1089`), and GDS double-click + 10s extendable timeout cues (`AB#1090`).

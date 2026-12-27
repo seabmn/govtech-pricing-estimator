@@ -19,3 +19,4 @@ All stories in `backlog/ready/` and `backlog/defects/` have pre-approved GovTech
    - AB-1089 (Localize notification banner titles/messages across en-GB/cy-GB/gd-GB + zero-token key-parity test)
    - AB-1090 (GDS button progress cues, double-click prevention, timestamped save banners & 10s extendable HTTP timeout interceptor)
    - AB-1052 (Fix DbInitializer seeding + restore emoveAllocation / oles() in PricingStateService + capture screenshots)
+   - AB-1053 (Fix missing Fixed Price totals/Save button + add ANG-08 E2E numeric recalculation tests for SC/DV & Legacy risk factors)

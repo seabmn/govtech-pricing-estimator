@@ -6,3 +6,11 @@
    - **Time & Materials (T&M)**: Contingency is locked to `0.00%` (delivery risk sits with client); displays clean T&M rate summary.
    - **Fixed Price**: Requires delivery risk contingency (`10.00%`–`35.00%` selectable via risk factors: SC/DV Clearance, Legacy Integration, Hard Milestone Penalties) and clearly articulates **Unadjusted Base Price**, **Risk Contingency Buffer (£)**, and **Risk-Adjusted Expected Margin**.
 2. Persist `CommercialModel` in SQL Server 2025 via EF Core migration, expose in API DTOs, and render an accessible GOV.UK radio group in `/builder` (localized in `en-GB`, `cy-GB`, `gd-GB`).
+
+## Remediation & Missing Test Coverage (From Live Review — Do Not Merge Until Fixed)
+1. **Restore Missing Fixed Price Summary & Save Button**: In live testing (`image_yzico7.png`), switching to **Fixed Price** hides `Unadjusted Base Price`, `Risk Contingency Buffer (£)`, `Net Total`, `VAT`, `Gross Total`, and `Save Estimate`. Keep all summary rows and the Save button visible and bound in both `TimeAndMaterials` and `FixedPrice` modes.
+2. **Mandatory Playwright E2E Numeric Recalculation Tests (`ANG-08`)**:
+   - Allocate 10 Senior Dev days (£6,500.00 base) in `TimeAndMaterials` -> assert `Gross Total` is visible and equals `£7,800.00` (0% contingency + 20% VAT).
+   - Switch to `FixedPrice` (default 10% contingency) -> assert `Gross Total` remains visible and updates to `£8,580.00`.
+   - Tick **SC/DV Clearance (+5%)** -> assert `Contingency %` updates to `15` and `Gross Total` updates to `£8,970.00`.
+   - Tick **Legacy Integration (+10%)** -> assert `Contingency %` updates to `25` and `Gross Total` updates to `£9,750.00`.

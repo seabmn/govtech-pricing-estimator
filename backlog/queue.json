@@ -103,6 +103,15 @@
                       "spec":  "backlog/ready/AB-1086-code-coverage-gates.md",
                       "port":  5086,
                       "needsAiReview":  true
+                  },
+                  {
+                      "id":  "AB-1075",
+                      "priority":  2,
+                      "status":  "pending",
+                      "branch":  "feat/AB-1075-azure-bicep-iac",
+                      "spec":  "backlog/ready/AB-1075-azure-bicep-iac.md",
+                      "port":  5075,
+                      "needsAiReview":  true
                   }
               ]
 }

@@ -141,6 +141,9 @@ while ($true) {
     if (-not (Test-Path $wt)) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
+        if ((Test-Path "E:\dev\govtech-pricing-estimator\src\client\node_modules") -and -not (Test-Path "$wt\src\client\node_modules")) {
+            cmd /c mklink /J "$wt\src\client\node_modules" "E:\dev\govtech-pricing-estimator\src\client\node_modules" | Out-Null
+        }
     } else {
         git -C $wt merge master --no-edit | Out-Null
         if ($LASTEXITCODE -ne 0) {
@@ -195,3 +198,4 @@ while ($true) {
     }
     Start-Sleep -Seconds 20
 }
+

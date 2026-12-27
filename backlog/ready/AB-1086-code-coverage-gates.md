@@ -29,3 +29,7 @@
 - **Backend C# Pillar (`ReportGenerator` Merge)**: Merge `dotnet test` Cobertura XML (xUnit + `WebApplicationFactory`) with optional `dotnet-coverage` Cobertura XML from full-stack API runs into one unified C# coverage report.
 - **Frontend TypeScript Pillar (`nyc merge`)**: Merge Angular unit-test Istanbul JSON with Playwright V8-to-Istanbul JSON into one unified TypeScript coverage report so UI code tested via Playwright is never misreported as untested.
 - **Side-by-Side Reporting**: Display Backend C# and Frontend TypeScript coverage as distinct rows in `REVIEW_PACK.md` rather than averaging across different languages.
+
+## Clickable HTML Coverage Reports & Azure DevOps Integration
+- **Local Clickable HTML Bundle**: Configure `ReportGenerator` (`-reporttypes:HtmlInline_AzurePipelines;MarkdownSummaryGithub;Cobertura`) so running `scripts/get-coverage-report.ps1` outputs a clickable line-by-line red/green HTML report at `artifacts/coverage-report/index.html` (gitignored) showing whether every C# and TypeScript line was hit at least once across unit, HTTP integration, and Playwright E2E tests.
+- **Azure DevOps Pipeline Support**: Add/update `azure-pipelines.yml` (or CI workflow) to run `scripts/get-coverage-report.ps1` and publish merged Cobertura/HTML results via `PublishCodeCoverageResults@2` for interactive PR diff-coverage inspection in ADO.

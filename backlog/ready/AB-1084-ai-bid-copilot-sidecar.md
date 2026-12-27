@@ -1,0 +1,29 @@
+﻿# AB#1084 — In-App AI Bid Co-Pilot & Omission Reviewer Sidecar
+- **Priority**: P2 | **Sponsor**: Bid Lead & Delivery Director | **Status**: Ready
+- **Scope**: `src/Pricing.Application`, `src/Pricing.Api`, `src/client`, `tests/Pricing.Tests`
+
+## Architecture & Safety Rules
+1. **Zero LLM Arithmetic**: All pricing, margin, and discount mutations MUST execute through `Pricing.Application` services (`PricingCalculator`), never via LLM-generated numbers.
+2. **Graceful Offline / Deterministic Fallback**: Configure via `Microsoft.Extensions.AI` (`IChatClient`) using environment-configured API keys; when no API key is configured in local/CI environments, fall back deterministically to the rule-based Bid Assurance & Omission Analyzer so E2E tests and offline demos work reliably with zero external network calls.
+3. **RBAC Enforcement**: Enforce active persona permissions (`CanSave`, `MaxDiscount`) on every chat-triggered mutation.
+
+## Behavioral Gherkin Scenarios
+
+    Feature: In-App AI Bid Co-Pilot and Omission Reviewer Sidecar
+
+      Scenario: Estimator adds team allocations via natural-language chat command
+        Given a Draft estimate is open in "/builder" as "DeliveryManager"
+        When the user opens the "Bid Co-Pilot" sidecar and sends "Add 10 days of Senior Dev and 5 days of User Researcher to Alpha"
+        Then the backend invokes the typed allocation tool against Pricing.Application
+        And the Alpha workstream updates immediately in the UI with exact GBP totals from PricingCalculator
+
+      Scenario: AI Bid Reviewer flags missing roles, low margin, and RACI omissions
+        Given an estimate has 40 Senior Dev days in Beta with 0 QA/Test days and 0 User Research days
+        When the user clicks "Review Bid for Omissions" in the sidecar
+        Then the sidecar flags missing User Research (GDS Service Standard) and missing QA/Testing assurance
+        And provides one-click remediation suggestions
+
+      Scenario: BidViewer cannot mutate an estimate through the AI Co-Pilot
+        Given the active persona is "BidViewer"
+        When the user asks the Co-Pilot to "Apply a 10% discount"
+        Then the API rejects the mutation with HTTP 403 Forbidden ProblemDetails and explains the role restriction

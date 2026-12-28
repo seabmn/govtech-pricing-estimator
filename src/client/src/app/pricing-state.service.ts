@@ -161,6 +161,10 @@ export class PricingStateService {
     });
   }
 
+  showError(message: string) {
+    this.notificationService.show('error', message);
+  }
+
   setLocale(locale: SupportedLocale) {
     this.currentLocale.set(locale);
     if (typeof localStorage !== 'undefined') {

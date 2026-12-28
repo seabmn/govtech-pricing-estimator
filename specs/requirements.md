@@ -57,6 +57,14 @@
 - **Deletion Protection**: Unit tests prevent `EnsureDeleted()` usage in `Infrastructure` or `Api` projects.
 - **Idempotent Migration**: Startup `MigrateAsync()` gated via `Database:AutoMigrateOnStartup` configuration.
 
+### Production Cross-Cutting Foundation & Compliance Audit Trail (AB-1061)
+- **Observability & Health**: OpenTelemetry tracing and metrics configured with service name `Pricing.Api`, plus `/health/live` and `/health/ready` endpoints checking `EstimatorDbContext`.
+- **Resilience & Concurrency**: SQL Server `EnableRetryOnFailure` and `[Timestamp] byte[] RowVersion` optimistic concurrency on `Estimate` mapped to `409 Conflict` `ProblemDetails`.
+- **Edge Security & Rate Limiting**: ASP.NET Core `AddRateLimiter` and security headers middleware (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
+- **Transactional Compliance Audit Ledger**: EF Core `SaveChangesInterceptor` (`AuditInterceptor`) capturing `Added`, `Modified`, and `Deleted` events for `Estimate` inside the transaction, exposed via `GET /api/estimates/{id}/audit`.
+- **Angular Audit History & Localization**: Saved Estimates register displays Audit action button; clicking opens Audit History panel with populated `govuk-table` or localized (`en-GB`, `cy-GB`, `gd-GB`) empty-state inset notice.
+- **Playwright E2E Verification**: Dedicated Playwright test `src/client/e2e/ab-1061-audit-trail.spec.ts` verifying both empty state and populated state audit UI interactions.
+
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).
 

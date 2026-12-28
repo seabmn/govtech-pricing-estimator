@@ -78,7 +78,14 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     publishRateCardVersion: 'Publish New Version',
     rateCardVersionPublished: 'Rate card version published successfully!',
     errorPublishingRateCard: 'Error publishing rate card version: ',
-    rateCardEditRestriction: 'Only Commercial Director can publish a new Rate Card Version.'
+    rateCardEditRestriction: 'Only Commercial Director can publish a new Rate Card Version.',
+    auditHistory: 'Audit History',
+    noAuditEntries: 'No audit entries recorded for this estimate yet.',
+    errorLoadingAudit: 'Error loading audit entries',
+    auditTimestamp: 'Timestamp (UTC)',
+    auditPersona: 'Persona',
+    auditAction: 'Action',
+    auditChangedFields: 'Changed Fields',
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -157,7 +164,14 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     publishRateCardVersion: 'Cyhoeddi Fersiwn Newydd',
     rateCardVersionPublished: 'Wedi cyhoeddi fersiwn cerdyn cyfradd yn llwyddiannus!',
     errorPublishingRateCard: 'Gwall wrth gyhoeddi fersiwn cerdyn cyfradd: ',
-    rateCardEditRestriction: 'Dim ond Cyfarwyddwr Masnachol gall gyhoeddi fersiwn cerdyn cyfradd newydd.'
+    rateCardEditRestriction: 'Dim ond Cyfarwyddwr Masnachol gall gyhoeddi fersiwn cerdyn cyfradd newydd.',
+    auditHistory: 'Hanes Archwilio',
+    noAuditEntries: "Dim cofnodion archwilio wedi'u cofnodi ar gyfer yr amcangyfrif hwn eto.",
+    errorLoadingAudit: 'Gwall wrth lwytho cofnodion archwilio',
+    auditTimestamp: 'Timestamp (UTC)',
+    auditPersona: 'Persona',
+    auditAction: 'Gweithred',
+    auditChangedFields: 'Meysydd a Newidiwyd',
   },
   'gd-GB': {
     appTitle: 'Measgaiche Prìsean GovTech',
@@ -236,6 +250,13 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     publishRateCardVersion: 'Foillsich Tionndadh Ùr',
     rateCardVersionPublished: 'Chaidh tionndadh cairt reata fhoillseachadh gu soirbheachail!',
     errorPublishingRateCard: 'Mearachd ag foillseachadh tionndadh cairt reata: ',
-    rateCardEditRestriction: 'Is e a-mhàin Stiùiriche Malairteach as urrainn tionndadh cairt reata ùr fhoillseachadh.'
+    rateCardEditRestriction: 'Is e a-mhàin Stiùiriche Malairteach as urrainn tionndadh cairt reata ùr fhoillseachadh.',
+    auditHistory: 'Taazair Sgrùdaidh',
+    noAuditEntries: "Chan eil clàran sgrùdaidh air an clàradh airson a' mheasgaiche seo fhathast.",
+    errorLoadingAudit: 'Mearachd a\' luchdadh clàran sgrùdaidh',
+    auditTimestamp: 'Timestamp (UTC)',
+    auditPersona: 'Persona',
+    auditAction: 'Gnìomh',
+    auditChangedFields: 'Raointean air an Atharrachadh',
   }
 };

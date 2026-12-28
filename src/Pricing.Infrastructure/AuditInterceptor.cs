@@ -30,21 +30,57 @@ public class AuditInterceptor : SaveChangesInterceptor
     {
         if (context is not EstimatorDbContext dbContext) return;
 
-        var entries = dbContext.ChangeTracker.Entries<Estimate>();
+        var persona = _httpContextAccessor.HttpContext?.Request.Headers["X-Active-Persona"].FirstOrDefault() 
+                      ?? _httpContextAccessor.HttpContext?.User?.Identity?.Name 
+                      ?? "CommercialDirector";
+        var correlationId = _httpContextAccessor.HttpContext?.TraceIdentifier ?? Guid.NewGuid().ToString();
+
+        var entries = dbContext.ChangeTracker.Entries<Estimate>().ToList();
         foreach (var entry in entries)
         {
-            if (entry.State == EntityState.Modified)
+            if (entry.State == EntityState.Added)
             {
                 var auditEntry = new AuditEntry
                 {
                     EstimateId = entry.Entity.Id,
-                    ActorPersona = _httpContextAccessor.HttpContext?.User?.Identity?.Name ?? "Unknown",
+                    ActorPersona = persona,
+                    Action = "Created",
+                    BeforeGrossTotal = 0m,
+                    AfterGrossTotal = entry.Entity.GrossTotal,
+                    Summary = $"Created estimate {entry.Entity.Title}",
+                    TimestampUtc = DateTime.UtcNow,
+                    CorrelationId = correlationId
+                };
+                dbContext.AuditEntries.Add(auditEntry);
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                var beforeTotal = entry.OriginalValues[nameof(Estimate.GrossTotal)] is decimal val ? val : 0m;
+                var auditEntry = new AuditEntry
+                {
+                    EstimateId = entry.Entity.Id,
+                    ActorPersona = persona,
                     Action = "Update",
-                    BeforeGrossTotal = (decimal)entry.OriginalValues[nameof(Estimate.GrossTotal)]!,
+                    BeforeGrossTotal = beforeTotal,
                     AfterGrossTotal = entry.Entity.GrossTotal,
                     Summary = $"Updated estimate {entry.Entity.Title}",
                     TimestampUtc = DateTime.UtcNow,
-                    CorrelationId = _httpContextAccessor.HttpContext?.TraceIdentifier ?? Guid.NewGuid().ToString()
+                    CorrelationId = correlationId
+                };
+                dbContext.AuditEntries.Add(auditEntry);
+            }
+            else if (entry.State == EntityState.Deleted)
+            {
+                var auditEntry = new AuditEntry
+                {
+                    EstimateId = entry.Entity.Id,
+                    ActorPersona = persona,
+                    Action = "Deleted",
+                    BeforeGrossTotal = entry.Entity.GrossTotal,
+                    AfterGrossTotal = 0m,
+                    Summary = $"Deleted estimate {entry.Entity.Title}",
+                    TimestampUtc = DateTime.UtcNow,
+                    CorrelationId = correlationId
                 };
                 dbContext.AuditEntries.Add(auditEntry);
             }

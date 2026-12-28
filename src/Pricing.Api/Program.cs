@@ -32,6 +32,7 @@ builder.Services.AddRateLimiter(options =>
 
 // OpenTelemetry
 builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r => r.AddService("Pricing.Api"))
     .WithTracing(tracing =>
     {
         tracing.AddAspNetCoreInstrumentation()

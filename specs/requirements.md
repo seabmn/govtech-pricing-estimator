@@ -57,6 +57,12 @@
 - **Deletion Protection**: Unit tests prevent `EnsureDeleted()` usage in `Infrastructure` or `Api` projects.
 - **Idempotent Migration**: Startup `MigrateAsync()` gated via `Database:AutoMigrateOnStartup` configuration.
 
+### GDS Button Progress Cues, Double-Click Protection & Configurable HTTP Timeout Interceptor (AB#1090)
+- **Active Button Progress Cues & Double-Click Protection**: Save Estimate button displays `data-prevent-double-click="true"`, disables when in-flight, shows localized "Saving…" text, prevents duplicate HTTP requests during submission, and displays success notification with timestamp (`Estimate saved at HH:mm:ss`).
+- **Configurable HTTP Timeout Interceptor**: Default 10-second (10000ms) HTTP timeout via RxJS timeout operator and HttpInterceptorFn, aborting timed-out requests cleanly, re-enabling buttons, and showing localized GOV.UK timeout error banners.
+- **Request Timeout Override**: Allows long-running requests to override the default 10-second timeout via `HttpContextToken` (`REQUEST_TIMEOUT_MS`).
+- **3-Outcome Behavioral Coverage & Accessibility**: Comprehensive test coverage across valid success, warning/empty state, and error/timeout states, with zero `@axe-core/playwright` accessibility violations.
+
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).
 

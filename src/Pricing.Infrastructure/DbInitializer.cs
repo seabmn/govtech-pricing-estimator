@@ -52,6 +52,7 @@ public static class DbInitializer
             {
                 context.RoleRates.Add(new RoleRateEntity
                 {
+                    RateCardVersion = defaultVersion,
                     RateCardVersionId = defaultVersion.Id,
                     Name = kvp.Key,
                     DayRate = kvp.Value.rate,

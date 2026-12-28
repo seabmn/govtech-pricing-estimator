@@ -78,7 +78,9 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     publishRateCardVersion: 'Publish New Version',
     rateCardVersionPublished: 'Rate card version published successfully!',
     errorPublishingRateCard: 'Error publishing rate card version: ',
-    rateCardEditRestriction: 'Only Commercial Director can publish a new Rate Card Version.'
+    rateCardEditRestriction: 'Only Commercial Director can publish a new Rate Card Version.',
+    saving: 'Saving…',
+    errorTimeout: 'Request timed out. Please try again.'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -157,7 +159,9 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     publishRateCardVersion: 'Cyhoeddi Fersiwn Newydd',
     rateCardVersionPublished: 'Wedi cyhoeddi fersiwn cerdyn cyfradd yn llwyddiannus!',
     errorPublishingRateCard: 'Gwall wrth gyhoeddi fersiwn cerdyn cyfradd: ',
-    rateCardEditRestriction: 'Dim ond Cyfarwyddwr Masnachol gall gyhoeddi fersiwn cerdyn cyfradd newydd.'
+    rateCardEditRestriction: 'Dim ond Cyfarwyddwr Masnachol gall gyhoeddi fersiwn cerdyn cyfradd newydd.',
+    saving: 'Cadw…',
+    errorTimeout: 'Gorffennais amser y cais. Rhowch gynnig arall ar ben.'
   },
   'gd-GB': {
     appTitle: 'Measgaiche Prìsean GovTech',
@@ -236,6 +240,8 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     publishRateCardVersion: 'Foillsich Tionndadh Ùr',
     rateCardVersionPublished: 'Chaidh tionndadh cairt reata fhoillseachadh gu soirbheachail!',
     errorPublishingRateCard: 'Mearachd ag foillseachadh tionndadh cairt reata: ',
-    rateCardEditRestriction: 'Is e a-mhàin Stiùiriche Malairteach as urrainn tionndadh cairt reata ùr fhoillseachadh.'
+    rateCardEditRestriction: 'Is e a-mhàin Stiùiriche Malairteach as urrainn tionndadh cairt reata ùr fhoillseachadh.',
+    saving: 'A\' sàbhaladh…',
+    errorTimeout: 'Thàinig an t-àm gu crìch airson an iarrtais. Feuch ris a-rithist.'
   }
 };

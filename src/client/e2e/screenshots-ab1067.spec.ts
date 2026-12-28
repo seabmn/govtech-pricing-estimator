@@ -9,6 +9,18 @@ test.describe('AB-1067: Duplicate Banner & Title Label', () => {
   });
 
   test('should verify estimate title label, single notification banner count 1, and zero axe violations', async ({ page }) => {
+    await page.route('**/api/estimates', async (route) => {
+      if (route.request().method() === 'POST') {
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ id: 'est-1', title: 'Test Estimate', grossTotal: 5400 })
+        });
+      } else {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) });
+      }
+    });
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.locator('#persona-select').selectOption('CommercialDirector');
@@ -31,7 +43,7 @@ test.describe('AB-1067: Duplicate Banner & Title Label', () => {
 
     const banners = page.locator('.govuk-notification-banner');
     await expect(banners).toHaveCount(1);
-    await expect(banners.first()).toContainText('Estimate saved successfully!');
+    await expect(banners.first()).toContainText(/Estimate saved at \d{2}:\d{2}:\d{2}/);
 
     // 3. Axe accessibility scan
     const scanResults = await new AxeBuilder({ page }).analyze();

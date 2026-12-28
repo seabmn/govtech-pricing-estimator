@@ -1,7 +1,7 @@
 ﻿{
     "dailyCapPerModel":  10000,
     "models":  [
-                   "azure/gpt-41"
+                   "azure-oss/gpt-oss-120b"
                ],
     "items":  [
                   {
@@ -129,6 +129,6 @@
                       "retries":  0
                   }
               ],
-    "utilityModel":  "azure/gpt-41",
-    "escalationModel":  "azure/gpt-41"
+    "utilityModel":  "azure-oss/gpt-oss-120b",
+    "escalationModel":  "azure-oss/gpt-oss-120b"
 }

@@ -8,7 +8,7 @@
                   {
                       "id":  "AB-1088",
                       "priority":  1,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "pending",
                       "branch":  "fix/AB-1088-resave-and-delete-v1",
                       "spec":  "backlog/defects/AB-1088-resave-estimate-failure.md",
                       "port":  5088,

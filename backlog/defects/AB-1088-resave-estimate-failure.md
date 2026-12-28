@@ -12,3 +12,5 @@
 4. **Delete Estimate Round-Trip Gate (`.NET` + `Playwright E2E`)**:
    - Verify in `EstimateServiceTests.cs` that `DeleteEstimateAsync` succeeds (`true`) for a Draft estimate linked to the seeded `"v1.0"` (`IsLocked = true`) rate card.
    - Extend `src/client/e2e/ab-1088-resave-estimate.spec.ts` so it tests the complete lifecycle: **Create & Save estimate -> add resource & Re-Save (`200 OK`) -> navigate to `/estimates` -> click Delete (`200 OK`) -> verify row is removed and zero `409 Conflict` errors occur**.
+
+5. **Dedicated Captioned E2E Video (UI-18)**: Add src/client/e2e/ab-1088-resave-and-delete.spec.ts with burned-in step captions (data-testid="e2e-caption", 800ms holds) demonstrating: (1) Save new Draft estimate (1.0), (2) Add second role and click Save Estimate again (200 OK, no 409 Conflict), (3) Navigate to /estimates and Delete (204 No Content), and (4) BidViewer 403 RBAC check. Link ONLY b-1088-*.webm in AB-1088-review-pack.md.

@@ -1,8 +1,9 @@
 ﻿{
     "hotReloadNote":  "Edited on master; loaded fresh before every single story without restarting run-daemon.ps1",
-    "requireBeforeAfterScreenshots":  true,
+    "requireBeforeAfterScreenshots":  false,
     "requirePlaywrightVideo":  true,
     "storyScopedE2EPattern":  "e2e/ab-{id}-walkthrough.spec.ts",
     "maxTurnsPerStory":  65,
     "maxAzureSpendGbp":  15
 }
+

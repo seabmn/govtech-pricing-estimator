@@ -22,7 +22,8 @@
 2. **Zero-Config Local + CI Execution**: Support SQL Server 2025 locally when `ConnectionStrings:DefaultConnection` is reachable, and automatically fall back to relational **SQLite In-Memory** (`Microsoft.EntityFrameworkCore.Sqlite`, keeping open a shared `SqliteConnection` per fixture—never EF `UseInMemoryDatabase`) when running on GitHub Actions or Azure DevOps hosted agents without SQL Server.
 
 ## First-Pass Verification Artifacts (AB-1085)
-- **E2E Spec**: `src/client/e2e/ab-1085-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1085-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 800ms holds).
-- **Screenshots**: `specs/reviews/assets/AB-1085-before.png` and `specs/reviews/assets/AB-1085-after.png`.
+- **E2E Spec**: `src/client/e2e/ab-1085-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1085-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 2500ms holds).
+- **Screenshots**: `specs/reviews/assets/AB-1085.webm` and `specs/reviews/assets/AB-1085.webm`.
 - **Video**: `specs/reviews/videos/ab-1085.webm` (single self-contained walkthrough video for AB-1085 only).
 - **Review Pack**: `specs/reviews/AB-1085-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
+

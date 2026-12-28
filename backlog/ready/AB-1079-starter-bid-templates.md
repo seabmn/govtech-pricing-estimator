@@ -11,3 +11,4 @@
         When they select "GDS 8-Week Discovery Squad" from the Create Estimate template picker
         Then a new draft estimate is populated with Product Manager, Delivery Manager, User Researcher, Interaction Designer, and Technical Architect allocations
         And all day rates calculate against the latest active Rate Card Version
+

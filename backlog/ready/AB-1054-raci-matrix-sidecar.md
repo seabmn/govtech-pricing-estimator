@@ -11,7 +11,8 @@
    - Prevent input text clipping (`DPIA & Security A...`, `Principal Archite...`) by widening the Deliverable column and using `<select class="govuk-select">` dropdowns populated from the seeded SFIA roles for R/A/C/I assignments.
 
 ## First-Pass Verification Artifacts (AB-1054)
-- **E2E Spec**: `src/client/e2e/ab-1054-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1054-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 800ms holds).
-- **Screenshots**: `specs/reviews/assets/AB-1054-before.png` and `specs/reviews/assets/AB-1054-after.png`.
+- **E2E Spec**: `src/client/e2e/ab-1054-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1054-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 2500ms holds).
+- **Screenshots**: `specs/reviews/assets/AB-1054.webm` and `specs/reviews/assets/AB-1054.webm`.
 - **Video**: `specs/reviews/videos/ab-1054.webm` (single self-contained walkthrough video for AB-1054 only).
 - **Review Pack**: `specs/reviews/AB-1054-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
+

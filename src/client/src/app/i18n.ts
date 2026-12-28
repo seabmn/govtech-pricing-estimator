@@ -81,7 +81,14 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardEditRestriction: 'Only Commercial Director can publish a new Rate Card Version.',
     dismiss: 'Dismiss',
     saving: 'Savingâ€¦',
-    errorTimeout: 'Request timed out. Please try again.'
+    errorTimeout: 'Request timed out. Please try again.',
+    auditHistory: 'Audit History',
+    noAuditEntries: 'No audit entries recorded for this estimate yet.',
+    errorLoadingAudit: 'Error loading audit entries',
+    auditTimestamp: 'Timestamp (UTC)',
+    auditPersona: 'Persona',
+    auditAction: 'Action',
+    auditChangedFields: 'Changed Fields'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -248,5 +255,6 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     errorTimeout: 'ThÃ inig an t-Ã m gu crÃ¬ch airson an iarrtais. Feuch ris a-rithist.'
   }
 };
+
 
 

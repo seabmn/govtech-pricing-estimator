@@ -19,3 +19,4 @@
       Scenario: Negative expense amount or markup is rejected by domain invariants
         When an estimator submits a non-labour expense with amount -£50.00
         Then the API rejects the request with HTTP 400 Bad Request ProblemDetails
+

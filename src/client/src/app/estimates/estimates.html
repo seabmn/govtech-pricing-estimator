@@ -39,6 +39,12 @@
               <td class="govuk-table__cell font-bold text-primary">{{ state.formatCurrency(est.grossTotal) }}</td>
               <td class="govuk-table__cell text-right actions-cell">
                 <button 
+                  class="govuk-button govuk-button--secondary btn btn-sm" 
+                  (click)="loadAudit(est)"
+                >
+                  Audit
+                </button>
+                <button 
                   class="govuk-button btn btn-primary btn-sm" 
                   (click)="state.loadEstimate(est)"
                   [attr.aria-label]="state.t('loadIntoBuilder') + ' ' + (est.title || 'Estimate')"
@@ -57,6 +63,38 @@
           }
         </tbody>
       </table>
+      
+      @if (selectedEstimateId) {
+        <div class="govuk-!-margin-top-6 govuk-section-break--visible pt-4" aria-live="polite">
+          <h3 class="govuk-heading-m">{{ state.t('auditHistory') }} — {{ selectedAuditEstimateTitle() }}</h3>
+          @if (auditEntries().length === 0) {
+            <div class="govuk-inset-text">
+              {{ state.t('noAuditEntries') }}
+            </div>
+          } @else {
+            <table class="govuk-table" role="table">
+              <thead class="govuk-table__head">
+                <tr class="govuk-table__row">
+                  <th scope="col" class="govuk-table__header">{{ state.t('auditTimestamp') }}</th>
+                  <th scope="col" class="govuk-table__header">{{ state.t('auditPersona') }}</th>
+                  <th scope="col" class="govuk-table__header">{{ state.t('auditAction') }}</th>
+                  <th scope="col" class="govuk-table__header">{{ state.t('auditChangedFields') }}</th>
+                </tr>
+              </thead>
+              <tbody class="govuk-table__body">
+                @for (entry of auditEntries(); track entry.timestampUtc + entry.action) {
+                  <tr class="govuk-table__row">
+                    <td class="govuk-table__cell">{{ entry.timestampUtc | date:'medium' }}</td>
+                    <td class="govuk-table__cell"><span class="govuk-tag">{{ entry.actorPersona }}</span></td>
+                    <td class="govuk-table__cell">{{ entry.action }}</td>
+                    <td class="govuk-table__cell">{{ entry.summary }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
     }
   </div>
 </div>

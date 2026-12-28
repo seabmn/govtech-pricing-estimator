@@ -6,10 +6,29 @@ namespace Pricing.Application;
 public class EstimateService : IEstimateService
 {
     private readonly IEstimateRepository _repository;
+    private readonly IAuditRepository _auditRepository;
 
-    public EstimateService(IEstimateRepository repository)
+    public EstimateService(IEstimateRepository repository, IAuditRepository auditRepository)
     {
         _repository = repository;
+        _auditRepository = auditRepository;
+    }
+
+    public async Task<IEnumerable<AuditEntryDto>> GetAuditEntriesAsync(Guid estimateId, CancellationToken cancellationToken = default)
+    {
+        var entries = await _auditRepository.GetByEstimateIdAsync(estimateId, cancellationToken);
+        return entries.Select(e => new AuditEntryDto
+        {
+            Id = e.Id,
+            EstimateId = e.EstimateId,
+            ActorPersona = e.ActorPersona,
+            Action = e.Action,
+            BeforeGrossTotal = e.BeforeGrossTotal,
+            AfterGrossTotal = e.AfterGrossTotal,
+            Summary = e.Summary,
+            TimestampUtc = e.TimestampUtc,
+            CorrelationId = e.CorrelationId
+        });
     }
 
     public async Task<IEnumerable<EstimateDto>> ListEstimatesAsync(CancellationToken cancellationToken = default)

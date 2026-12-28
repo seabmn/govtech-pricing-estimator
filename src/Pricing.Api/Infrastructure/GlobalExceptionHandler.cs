@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Pricing.Domain.Exceptions;
 
 namespace Pricing.Api.Infrastructure;
@@ -8,19 +9,35 @@ public class GlobalExceptionHandler : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not DomainException domainException)
+        ProblemDetails problemDetails;
+        int statusCode;
+
+        if (exception is DbUpdateConcurrencyException)
+        {
+            statusCode = StatusCodes.Status409Conflict;
+            problemDetails = new ProblemDetails
+            {
+                Status = statusCode,
+                Title = "Concurrency Conflict",
+                Detail = "The resource has been modified by another user."
+            };
+        }
+        else if (exception is DomainException domainException)
+        {
+            statusCode = domainException.StatusCode;
+            problemDetails = new ProblemDetails
+            {
+                Status = statusCode,
+                Title = "Domain Error",
+                Detail = domainException.Message
+            };
+        }
+        else
         {
             return false;
         }
 
-        var problemDetails = new ProblemDetails
-        {
-            Status = domainException.StatusCode,
-            Title = "Domain Error",
-            Detail = domainException.Message
-        };
-
-        httpContext.Response.StatusCode = domainException.StatusCode;
+        httpContext.Response.StatusCode = statusCode;
         await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
         
         return true;

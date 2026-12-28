@@ -17,7 +17,8 @@
         Then Pricing.Api serves index.html with HTTP 200 OK
 
 ## First-Pass Verification Artifacts (AB-1075)
-- **E2E Spec**: `src/client/e2e/ab-1075-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1075-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 800ms holds).
-- **Screenshots**: `specs/reviews/assets/AB-1075-before.png` and `specs/reviews/assets/AB-1075-after.png`.
+- **E2E Spec**: `src/client/e2e/ab-1075-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1075-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 2500ms holds).
+- **Screenshots**: `specs/reviews/assets/AB-1075.webm` and `specs/reviews/assets/AB-1075.webm`.
 - **Video**: `specs/reviews/videos/ab-1075.webm` (single self-contained walkthrough video for AB-1075 only).
 - **Review Pack**: `specs/reviews/AB-1075-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
+

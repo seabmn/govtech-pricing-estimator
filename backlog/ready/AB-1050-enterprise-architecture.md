@@ -10,3 +10,4 @@
 - `ArchitectureTests.cs` enforces zero EF Core usage in `Pricing.Api` and zero outer references in `Pricing.Domain`.
 - Unauthorized API calls (e.g., `BidViewer` calling `POST` or `DELETE /api/estimates`) return `403 Forbidden` with `ProblemDetails`.
 - All `.NET` and Playwright + `axe-core` tests pass with 0 warnings.
+

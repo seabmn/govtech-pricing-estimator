@@ -27,3 +27,4 @@
         Given configuration "Features:McpServer" is set to true
         When an MCP client lists available tools
         Then "delete_estimate" and "publish_rate_card_version" are NOT exposed
+

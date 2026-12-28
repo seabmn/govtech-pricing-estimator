@@ -16,3 +16,4 @@
         Given an estimate has 14% gross margin (below 25% target) and 1 deliverable missing an Accountable role
         When the user opens "/assure"
         Then both rules display Red/Amber findings with direct navigation links to fix each issue
+

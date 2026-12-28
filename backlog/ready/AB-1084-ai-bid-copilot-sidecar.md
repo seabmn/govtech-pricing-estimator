@@ -27,3 +27,4 @@
         Given the active persona is "BidViewer"
         When the user asks the Co-Pilot to "Apply a 10% discount"
         Then the API rejects the mutation with HTTP 403 Forbidden ProblemDetails and explains the role restriction
+

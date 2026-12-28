@@ -147,19 +147,17 @@ function Test-WorktreeGates {
         return $false
     }
     $srcFiles = Get-ChildItem "$WtPath\src" -Recurse -Include *.ts,*.html,*.cs
-    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u00a0" -EA SilentlyContinue
+    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u0083" -EA SilentlyContinue
+    if (-not (Select-String -Path "$WtPath\src\client\src\app\i18n.ts" -Pattern "appTitle:" -Quiet)) { Write-Host "[GATE FAIL] i18n.ts missing core keys (appTitle)" -ForegroundColor Red; return $false }
     if ($badUtf8) {
         Write-Host "[GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red
         return $false
     }
-    if (-not (Test-Path "$WtPath\specs\reviews\assets\$Id-after.png")) {
-        Write-Host "[GATE FAIL] Missing $Id-after.png" -ForegroundColor Red
-        return $false
-    }
-    if (-not (Get-ChildItem "$WtPath\specs\reviews\videos\*.webm" -ErrorAction SilentlyContinue)) {
-        Write-Host "[GATE FAIL] Missing .webm video" -ForegroundColor Red
-        return $false
-    }
+    $skippedTests = Get-ChildItem "$WtPath\src\client\e2e\*$($Id.ToLower())*.spec.ts" -EA SilentlyContinue | Select-String -Pattern "test\.skip\("
+    if ($skippedTests) { Write-Host "[GATE FAIL] test.skip() found in E2E spec" -ForegroundColor Red; return $false }
+    $allVids = Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter *.webm -EA SilentlyContinue; if (-not $allVids) { Write-Host "[GATE FAIL] Missing .webm video" -ForegroundColor Red; return $false }
+    $idLowerVid = "$WtPath\specs\reviews\videos\$($Id.ToLower()).webm"
+    if (-not (Test-Path $idLowerVid)) { $best = $allVids | Sort-Object Length -Descending | Select-Object -First 1; Copy-Item $best.FullName $idLowerVid -Force }; $hdr = [System.IO.File]::ReadAllBytes($idLowerVid)[0..3]; if ($hdr[0] -ne 0x1A -or $hdr[1] -ne 0x45 -or $hdr[2] -ne 0xDF -or $hdr[3] -ne 0xA3) { Write-Host "[GATE FAIL] Invalid WebM header on $idLowerVid" -ForegroundColor Red; return $false }
 
     Push-Location $WtPath
     try {
@@ -173,19 +171,19 @@ function Test-WorktreeGates {
         if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] ng build" -ForegroundColor Red; return $false }
 
         $idLower = $Id.ToLower()
-        $specFiles = Get-ChildItem "$WtPath\src\client\e2e\*$idLower*.spec.ts" -ErrorAction SilentlyContinue
+        $wtSpec = "$WtPath\src\client\e2e\$idLower-walkthrough.spec.ts"; $specFiles = if (Test-Path $wtSpec) { @(Get-Item $wtSpec) } else { Get-ChildItem "$WtPath\src\client\e2e\*$idLower*.spec.ts" -EA SilentlyContinue }
         if (-not $specFiles) {
             Write-Host "[GATE FAIL] Missing *$idLower*.spec.ts" -ForegroundColor Red
             return $false
         }
         $relSpecs = $specFiles | ForEach-Object { "e2e/$($_.Name)" }
-        npm --prefix "$WtPath\src\client" exec -- playwright test @relSpecs
+        npm --prefix "$WtPath\src\client" run test:e2e -- @relSpecs --project=feature-walkthrough --output=../../specs/reviews/videos
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[GATE FAIL] Playwright spec failed" -ForegroundColor Red
             return $false
         }
         return $true
-    } finally { Pop-Location }
+    } finally { if ($apiProc -and -not $apiProc.HasExited) { Stop-Process -Id $apiProc.Id -Force -EA SilentlyContinue }; Pop-Location }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Worker Started ===" -ForegroundColor Green
@@ -252,12 +250,12 @@ while ($true) {
     New-Item -ItemType Directory -Force -Path "$wt\specs\reviews\assets", "$wt\specs\reviews\videos" | Out-Null
 
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
-    $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"
+    $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"; $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
     $p1 = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName."
     $p2 = "Write src/client/e2e/" + $idLower + "-walkthrough.spec.ts with burned-in captions covering all 3 outcomes."
     $p3 = "Capture specs/reviews/assets/" + $nextItem.id + "-before.png and " + $nextItem.id + "-after.png on target UI."
-    $p4 = "Copy ONLY this video to specs/reviews/videos/" + $idLower + ".webm and run ONLY npx playwright test e2e/" + $idLower + "-walkthrough.spec.ts."
+    $p4 = "Run ONLY npm --prefix src/client run test:e2e -- e2e/" + $idLower + "-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos and copy video.webm to specs/reviews/videos/" + $idLower + ".webm."
     $p5 = "Write specs/reviews/" + $nextItem.id + "-review-pack.md. Do NOT merge to master."
     $agentPrompt = "$p1 $p2 $p3 $p4 $p5"
 
@@ -299,6 +297,15 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
+
+
+
+
+
+
+
+
 
 
 

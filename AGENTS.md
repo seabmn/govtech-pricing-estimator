@@ -72,3 +72,7 @@ Every story or defect branch MUST satisfy ALL of the following before writing `s
 - Always run from `src/client` using the pre-configured `feature-walkthrough` project (`video: 'on'`):
   `npm --prefix src/client exec -- playwright test e2e/<id-lower>-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos`
 - Copy the resulting `video.webm` to `specs/reviews/videos/<id-lower>.webm` and remove the temporary subfolder.
+
+## Edit Tool Anti-Thrashing Rule (Token Conservation)
+- Never call `Edit` more than **once** on the same file if `oldString` fails to match (CRLF vs. LF or indentation mismatch).
+- If `Edit` fails once on a file (such as `i18n.ts` or `requirements.md`), immediately `Read` the full file once and use `Write` to replace the complete file cleanly in a single tool call.

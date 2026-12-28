@@ -57,27 +57,17 @@
 - **Deletion Protection**: Unit tests prevent `EnsureDeleted()` usage in `Infrastructure` or `Api` projects.
 - **Idempotent Migration**: Startup `MigrateAsync()` gated via `Database:AutoMigrateOnStartup` configuration.
 
-### Production Cross-Cutting Foundation & Compliance Audit Trail (AB-1061)
-- **Observability & Health**: OpenTelemetry tracing and metrics configured with service name `Pricing.Api`, plus `/health/live` and `/health/ready` endpoints checking `EstimatorDbContext`.
-- **Resilience & Concurrency**: SQL Server `EnableRetryOnFailure` and `[Timestamp] byte[] RowVersion` optimistic concurrency on `Estimate` mapped to `409 Conflict` `ProblemDetails`.
-- **Edge Security & Rate Limiting**: ASP.NET Core `AddRateLimiter` and security headers middleware (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
-- **Transactional Compliance Audit Ledger**: EF Core `SaveChangesInterceptor` (`AuditInterceptor`) capturing `Added`, `Modified`, and `Deleted` events for `Estimate` inside the transaction, exposed via `GET /api/estimates/{id}/audit`.
-- **Angular Audit History & Localization**: Saved Estimates register displays Audit action button; clicking opens Audit History panel with populated `govuk-table` or localized (`en-GB`, `cy-GB`, `gd-GB`) empty-state inset notice.
-- **Playwright E2E Verification**: Dedicated Playwright test `src/client/e2e/ab-1061-audit-trail.spec.ts` verifying both empty state and populated state audit UI interactions.
-
 ### Accessible Notification Banner Dismissal & Auto-Clearing (AB-1087)
 - **WCAG 2.2 SC 2.2.1 Compliance**: No 5-second auto-dismiss timers on notification banners; banners remain visible until explicitly dismissed or cleared by navigation/actions.
 - **Manual Dismiss Button**: Accessible, localized (`en-GB`, `cy-GB`, `gd-GB`) Dismiss button inside `NotificationComponent` that clears the banner immediately on click.
 - **Route Navigation Clearing**: Angular `Router.events` (`NavigationEnd`) automatically clears any active notification banner when navigating between `/builder`, `/estimates`, and `/rate-card`.
 - **Action Clearing**: Automatically clears prior `success` banners when clicking **New Estimate** or mutating allocations/discounts, while error banners persist until explicitly dismissed.
 - **E2E & Accessibility Gate**: Verified via Playwright E2E (`src/client/e2e/ab-1087-notification-dismiss.spec.ts`) across all 3 outcomes (valid dismissal, route-navigation clear, and error banner persistence) with zero `@axe-core/playwright` violations.
-
 ### GDS Button Progress Cues, Double-Click Protection & Configurable HTTP Timeout Interceptor (AB#1090)
-- **Active Button Progress Cues & Double-Click Protection**: Save Estimate button displays `data-prevent-double-click=\"true\"`, disables when in-flight, shows localized "Savingâ€¦" text, prevents duplicate HTTP requests during submission, and displays success notification with timestamp (`Estimate saved at HH:mm:ss`).
+- **Active Button Progress Cues & Double-Click Protection**: Save Estimate button displays `data-prevent-double-click="true"`, disables when in-flight, shows localized "Savingâ€¦" text, prevents duplicate HTTP requests during submission, and displays success notification with timestamp (`Estimate saved at HH:mm:ss`).
 - **Configurable HTTP Timeout Interceptor**: Default 10-second (10000ms) HTTP timeout via RxJS timeout operator and HttpInterceptorFn, aborting timed-out requests cleanly, re-enabling buttons, and showing localized GOV.UK timeout error banners.
 - **Request Timeout Override**: Allows long-running requests to override the default 10-second timeout via `HttpContextToken` (`REQUEST_TIMEOUT_MS`).
 - **3-Outcome Behavioral Coverage & Accessibility**: Comprehensive test coverage across valid success, warning/empty state, and error/timeout states, with zero `@axe-core/playwright` accessibility violations.
-
 
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).
@@ -87,7 +77,6 @@
 2. Blended rate calculation for mixed roles
 3. Part-day allocation handling
 4. Currency conversion support
-
 5. Team rate vs individual rate prioritization
 6. Milestone-based billing models
 7. Escalation thresholds for contingency

@@ -48,16 +48,15 @@ public static class DbInitializer
         {
             var existing = await context.RoleRates
                 .FirstOrDefaultAsync(r => r.RateCardVersionId == defaultVersion.Id && r.Name == kvp.Key, cancellationToken);
-             if (existing == null)
-             {
-                 context.RoleRates.Add(new RoleRateEntity
-                 {
-                     RateCardVersion = defaultVersion,
-                     RateCardVersionId = defaultVersion.Id,
-                     Name = kvp.Key,
-                     DayRate = kvp.Value.rate,
-                     SfiaLevel = kvp.Value.sfia,
-
+            if (existing == null)
+            {
+                context.RoleRates.Add(new RoleRateEntity
+                {
+                    RateCardVersion = defaultVersion,
+                    RateCardVersionId = defaultVersion.Id,
+                    Name = kvp.Key,
+                    DayRate = kvp.Value.rate,
+                    SfiaLevel = kvp.Value.sfia,
                     Description = kvp.Value.desc
                 });
             }

@@ -79,7 +79,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardVersionPublished: 'Rate card version published successfully!',
     errorPublishingRateCard: 'Error publishing rate card version: ',
     rateCardEditRestriction: 'Only Commercial Director can publish a new Rate Card Version.',
-    dismiss: 'Dismiss'
+    dismiss: 'Dismiss',
     saving: 'Savingâ€¦',
     errorTimeout: 'Request timed out. Please try again.'
   },
@@ -161,7 +161,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardVersionPublished: 'Wedi cyhoeddi fersiwn cerdyn cyfradd yn llwyddiannus!',
     errorPublishingRateCard: 'Gwall wrth gyhoeddi fersiwn cerdyn cyfradd: ',
     rateCardEditRestriction: 'Dim ond Cyfarwyddwr Masnachol gall gyhoeddi fersiwn cerdyn cyfradd newydd.',
-    dismiss: 'Diswyddo'
+    dismiss: 'Diswyddo',
     saving: 'Cadwâ€¦',
     errorTimeout: 'Gorffennais amser y cais. Rhowch gynnig arall ar ben.'
   },
@@ -243,9 +243,10 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardVersionPublished: 'Chaidh tionndadh cairt reata fhoillseachadh gu soirbheachail!',
     errorPublishingRateCard: 'Mearachd ag foillseachadh tionndadh cairt reata: ',
     rateCardEditRestriction: 'Is e a-mhÃ in StiÃ¹iriche Malairteach as urrainn tionndadh cairt reata Ã¹r fhoillseachadh.',
-    dismiss: 'Sguab Ã s'
+    dismiss: 'Sguab Ã s',
     saving: 'A\' sÃ bhaladhâ€¦',
     errorTimeout: 'ThÃ inig an t-Ã m gu crÃ¬ch airson an iarrtais. Feuch ris a-rithist.'
   }
 };
+
 

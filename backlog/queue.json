@@ -33,7 +33,7 @@
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "lastModel":  "azure/gpt-41-mini",
+                      "lastModel":  "azure-oss/gpt-oss-120b",
                       "retries":  0
                   },
                   {
@@ -96,8 +96,8 @@
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
-                      "lastModel":  "azure/gpt-41-mini",
-                      "retries":  0
+                      "retries":  1,
+                      "lastModel":  "azure-oss/gpt-oss-120b"
                   },
                   {
                       "id":  "AB-1085",

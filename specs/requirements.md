@@ -52,6 +52,9 @@
 - **Resilience**: `AddApplication()` and `AddInfrastructure()` extensions; `CancellationToken` thread-through; Global `IExceptionHandler` mapping `DomainException` to RFC 7807 `ProblemDetails`.
 - **RBAC Enforcement**: Angular `HttpInterceptor` propagates `X-Active-Persona` header; API enforces role-based policy on write/delete operations.
 
+### Versioned Rate Cards & Estimate Resave / Delete (AB#1088)
+- **Immutable Day Rates vs Mutable Draft Estimates**: Published rate cards (`RateCardVersion`, e.g. `v1.0`, seeded with `IsLocked = true`) protect day rates from alteration. However, Draft estimates referencing published rate card versions remain freely editable (`PUT /api/estimates/{id}`, `PUT /api/estimates/{id}/allocations`) and deletable (`DELETE /api/estimates/{id}`) without `409 Conflict` errors until the estimate itself is locked.
+
 ### Database Migrations & Data Safety (AB#1069)
 - **Destructive Actions Gate**: CI/CD unit test enforces explicit `[AllowDestructiveMigration]` justification comments for `DropTable`/`DropColumn`/`TRUNCATE`/`DELETE FROM` in any migration created after initial release.
 - **Deletion Protection**: Unit tests prevent `EnsureDeleted()` usage in `Infrastructure` or `Api` projects.

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Pricing.Api;
 using Pricing.Application;
 using Pricing.Domain;
@@ -111,53 +111,62 @@ public class EstimateServiceTests
     }
 
     [Fact]
-    public async Task UpdateOrDeleteEstimate_LockedRateCardVersion_ThrowsDomainException409()
+    public async Task DraftEstimate_LinkedToLockedV1RateCard_CanUpdateAndAllocationsAndUpdateEstimateAndDelete_Success()
     {
         using var dbContext = GetInMemoryDbContext();
+        await DbInitializer.SeedAsync(dbContext);
 
-        var rateCardVersion = new RateCardVersionEntity
-        {
-            Id = Guid.NewGuid(),
-            VersionLabel = "v2.0-locked",
-            IsLocked = true
-        };
-        dbContext.RateCardVersions.Add(rateCardVersion);
-
-        var estimate = new Estimate
-        {
-            Id = Guid.NewGuid(),
-            RowVersion = new byte[] { 1, 2, 3, 4 },
-            Title = "Locked Estimate",
-            RateCardVersionId = rateCardVersion.Id,
-            Subtotal = 1000m,
-            NetTotal = 1000m,
-            GrossTotal = 1000m
-        };
-        dbContext.Estimates.Add(estimate);
+        var v1 = await dbContext.RateCardVersions.FirstAsync(v => v.VersionLabel == "v1.0");
+        v1.IsLocked = true;
         await dbContext.SaveChangesAsync();
 
         var repo = new SqlEstimateRepository(dbContext);
         var service = new EstimateService(repo, new FakeAuditRepository());
 
-        var updateDto = new UpdateEstimateDto
+        var created = await service.CreateEstimateAsync(new CreateEstimateDto
         {
-            Title = "Updated Title",
-            Allocations = new List<WorkstreamAllocationDto>()
-        };
+            Title = "Draft Estimate v1.0 Linked",
+            Allocations = new List<WorkstreamAllocationDto>
+            {
+                new() { Workstream = "Discovery", Role = "Senior Dev", Days = 5m }
+            }
+        });
 
-        var ex1 = await Assert.ThrowsAsync<DomainException>(() => service.UpdateEstimateAsync(estimate.Id, updateDto));
-        Assert.Equal(409, ex1.StatusCode);
+        Assert.NotNull(created);
 
-        var updateAllocDto = new UpdateAllocationsDto
+        var updatedAllocations = await service.UpdateAllocationsAsync(created.Id, new UpdateAllocationsDto
         {
-            Allocations = new List<WorkstreamAllocationDto>()
-        };
+            Allocations = new List<WorkstreamAllocationDto>
+            {
+                new() { Workstream = "Discovery", Role = "Senior Dev", Days = 5m },
+                new() { Workstream = "Alpha", Role = "Junior Dev", Days = 10m }
+            }
+        });
 
-        var ex2 = await Assert.ThrowsAsync<DomainException>(() => service.UpdateAllocationsAsync(estimate.Id, updateAllocDto));
-        Assert.Equal(409, ex2.StatusCode);
+        Assert.NotNull(updatedAllocations);
+        Assert.Equal(2, updatedAllocations.Allocations.Count);
 
-        var ex3 = await Assert.ThrowsAsync<DomainException>(() => service.DeleteEstimateAsync(estimate.Id));
-        Assert.Equal(409, ex3.StatusCode);
+        var updatedEstimate = await service.UpdateEstimateAsync(created.Id, new UpdateEstimateDto
+        {
+            Title = "Updated Draft Estimate v1.0",
+            DiscountPercent = 5m,
+            Allocations = updatedAllocations.Allocations.Select(a => new WorkstreamAllocationDto
+            {
+                Workstream = a.Workstream,
+                Role = a.Role,
+                Days = a.Days,
+                DayRate = a.DayRate
+            }).ToList()
+        });
+
+        Assert.NotNull(updatedEstimate);
+        Assert.Equal("Updated Draft Estimate v1.0", updatedEstimate.Title);
+
+        var deleted = await service.DeleteEstimateAsync(created.Id);
+        Assert.True(deleted);
+
+        var fetched = await service.GetEstimateByIdAsync(created.Id);
+        Assert.Null(fetched);
     }
 }
 

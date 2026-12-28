@@ -1,14 +1,14 @@
 ﻿Set-Location "$PSScriptRoot\.."
 Start-Service MSSQLSERVER -ErrorAction SilentlyContinue
-if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { $env:Path += ";C:\Program Files\nodejs;$env:APPDATA\npm" }
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    $env:Path += ";C:\Program Files\nodejs;$env:APPDATA\npm"
+}
 New-Item -ItemType Directory -Force -Path "overnight-logs", "specs/reviews" | Out-Null
 
 $ScriptPath = $PSCommandPath
 $InitialScriptWriteTime = (Get-Item $ScriptPath).LastWriteTimeUtc
 $queuePath = "backlog/queue.json"
 $quotaPath = "overnight-logs/quota-state.json"
-$policyPath = "scripts/daemon-policy.json"
-$script:NextApiResetUtc = $null
 
 function Get-PacificDayKey {
     $ptZone = [System.TimeZoneInfo]::FindSystemTimeZoneById("Pacific Standard Time")
@@ -43,7 +43,7 @@ function Add-QuotaUsage {
             $prevGbp = if ($state.PSObject.Properties["azureSpendGbp"]) { [double]$state.azureSpendGbp } else { 0.0 }
             $newGbp = [Math]::Round($prevGbp + $costGbp, 4)
             $state | Add-Member -NotePropertyName "azureSpendGbp" -NotePropertyValue $newGbp -Force
-            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Azure gpt-4.1-mini est. run cost: £$costGbp | Cumulative est. spend: £$newGbp" -ForegroundColor Cyan
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Azure est. cost: GBP $costGbp | Cumulative: GBP $newGbp" -ForegroundColor Cyan
         }
         $state | ConvertTo-Json -Depth 5 | Set-Content -Path $quotaPath -Encoding UTF8
     } finally {
@@ -103,7 +103,11 @@ function Update-QueueItemStatus {
         }
         $q | ConvertTo-Json -Depth 6 | Set-Content -Path $queuePath -Encoding UTF8
 
-        $lines = @("# Live Daemon Brief — $(Get-Date -Format 'yyyy-MM-dd HH:mm')`n", "| Priority | Story | Branch | Model | Status |", "|---|---|---|---|---|")
+        $lines = @(
+            "# Live Daemon Brief — $(Get-Date -Format 'yyyy-MM-dd HH:mm')`n",
+            "| Priority | Story | Branch | Model | Status |",
+            "|---|---|---|---|---|"
+        )
         foreach ($i in ($q.items | Sort-Object priority)) {
             $lines += "| P$($i.priority) | $($i.id) | ``$($i.branch)`` | ``$($i.lastModel)`` | **$($i.status)** |"
         }
@@ -116,15 +120,28 @@ function Update-QueueItemStatus {
 
 function Test-WorktreeGates {
     param([string]$Id, [string]$WtPath, [string]$ReviewPackPath)
-    if (-not (Test-Path $ReviewPackPath)) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing review pack" -ForegroundColor Red; return $false }
+    if (-not (Test-Path $ReviewPackPath)) {
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing review pack" -ForegroundColor Red
+        return $false
+    }
     $pack = Get-Content $ReviewPackPath -Raw
     if ($pack -match "\[BLOCKER\]|\(Screenshots not captured|\(Pending run\)|Assumed pass") {
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Placeholder or [BLOCKER] in review pack" -ForegroundColor Red; return $false
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Placeholder or [BLOCKER] in review pack" -ForegroundColor Red
+        return $false
     }
     $badUtf8 = Get-ChildItem "$WtPath\src" -Recurse -Include *.ts,*.html,*.cs | Select-String -Pattern "â€”|Â©|Ã |Ã¹|Ã¡" -ErrorAction SilentlyContinue
-    if ($badUtf8) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red; return $false }
-    if (-not (Test-Path "$WtPath\specs\reviews\assets\$Id-after.png")) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing $Id-after.png" -ForegroundColor Red; return $false }
-    if (-not (Get-ChildItem "$WtPath\specs\reviews\videos\*.webm" -ErrorAction SilentlyContinue)) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing .webm video" -ForegroundColor Red; return $false }
+    if ($badUtf8) {
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red
+        return $false
+    }
+    if (-not (Test-Path "$WtPath\specs\reviews\assets\$Id-after.png")) {
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing $Id-after.png" -ForegroundColor Red
+        return $false
+    }
+    if (-not (Get-ChildItem "$WtPath\specs\reviews\videos\*.webm" -ErrorAction SilentlyContinue)) {
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing .webm video" -ForegroundColor Red
+        return $false
+    }
 
     Push-Location $WtPath
     try {
@@ -139,10 +156,16 @@ function Test-WorktreeGates {
 
         $idLower = $Id.ToLower()
         $specFiles = Get-ChildItem "$WtPath\src\client\e2e\*$idLower*.spec.ts" -ErrorAction SilentlyContinue
-        if (-not $specFiles) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing *$idLower*.spec.ts" -ForegroundColor Red; return $false }
+        if (-not $specFiles) {
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Missing *$idLower*.spec.ts" -ForegroundColor Red
+            return $false
+        }
         $relSpecs = $specFiles | ForEach-Object { "e2e/$($_.Name)" }
         npm --prefix "$WtPath\src\client" exec -- playwright test @relSpecs
-        if ($LASTEXITCODE -ne 0) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Story Playwright spec failed" -ForegroundColor Red; return $false }
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [GATE FAIL] Story Playwright spec failed" -ForegroundColor Red
+            return $false
+        }
         return $true
     } finally { Pop-Location }
 }
@@ -181,7 +204,7 @@ while ($true) {
     $idLower = $nextItem.id.ToLower()
 
     if (-not (Test-Path $wt)) {
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating clean isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating clean worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
         if ((Test-Path "$wt\src\client\package.json") -and -not (Test-Path "$wt\src\client\node_modules")) {
             npm --prefix "$wt\src\client" ci --prefer-offline --no-audit --silent | Out-Null
@@ -199,7 +222,7 @@ while ($true) {
         git -C $wt merge master --no-edit | Out-Null
         if ($LASTEXITCODE -ne 0) {
             $uModel = if ($config.utilityModel) { $config.utilityModel } else { $runModel }
-            opencode run -m $uModel --dir $wt "Resolve git merge conflicts with master cleanly, preserving master's docs, standards, and backlog alongside this branch's work, then commit." | Tee-Object -FilePath $log -Append
+            opencode run -m $uModel --dir $wt "Resolve git merge conflicts with master cleanly, preserving master docs, standards, and backlog alongside this branch work, then commit." | Tee-Object -FilePath $log -Append
             Add-QuotaUsage -Model $uModel -EstimatedTurns 5
         }
     }
@@ -210,9 +233,20 @@ while ($true) {
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
     $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"
 
+    $promptLines = @(
+        "Complete $($nextItem.spec) ($($nextItem.id)) following AGENTS.md and .opencode/standards/*.md.",
+        "Use DB $dbName.",
+        "Write a story-specific Playwright spec src/client/e2e/$idLower-walkthrough.spec.ts with burned-in step captions (data-testid='e2e-caption', 800ms holds) showing all 3 outcomes.",
+        "Capture specs/reviews/assets/$($nextItem.id)-before.png and $($nextItem.id)-after.png on the target UI state.",
+        "Copy ONLY this story's .webm video to specs/reviews/videos/$idLower.webm.",
+        "Run ONLY npx playwright test e2e/$idLower-walkthrough.spec.ts (do NOT run the entire E2E suite).",
+        "Write specs/reviews/$($nextItem.id)-review-pack.md. Do NOT merge to master."
+    )
+    $agentPrompt = $promptLines -join " "
+
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) (Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
-    opencode run -m $runModel --dir $wt "Complete $($nextItem.spec) ($($nextItem.id)) following AGENTS.md and .opencode/standards/*.md. Use DB $dbName. Write a story-specific Playwright spec src/client/e2e/$idLower-walkthrough.spec.ts with burned-in step captions (data-testid='e2e-caption', 800ms holds) showing the exact feature working end-to-end across all 3 outcomes, capture specs/reviews/assets/$($nextItem.id)-before.png and $($nextItem.id)-after.png on the target UI state, copy ONLY this story's .webm video to specs/reviews/videos/$idLower.webm, run ONLY npx playwright test e2e/$idLower-walkthrough.spec.ts (do NOT run the entire E2E suite), and write specs/reviews/$($nextItem.id)-review-pack.md. Do NOT merge to master." 2>&1 | Tee-Object -FilePath $tmp
+    opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
     $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "→|←|✱" -AllMatches).Matches.Count)

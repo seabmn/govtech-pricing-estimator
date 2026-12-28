@@ -1,32 +1,39 @@
-﻿import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
+
+const port = process.env['E2E_PORT'] || '4200';
+const baseUrl = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  timeout: 20000,
+  expect: { timeout: 5000 },
+  fullyParallel: false,
   forbidOnly: !!process.env['CI'],
-  retries: process.env['CI'] ? 2 : 0,
-  workers: process.env['CI'] ? 1 : undefined,
-  reporter: 'html',
+  retries: 0,
+  workers: 1,
+  reporter: 'list',
   use: {
     video: 'retain-on-failure',
     trace: 'retain-on-failure',
-    baseURL: 'http://localhost:4200',
-    trace: 'on-first-retry',
+    baseURL: baseUrl,
+    actionTimeout: 5000,
+    navigationTimeout: 10000,
   },
   projects: [
     { name: 'feature-walkthrough', testMatch: /ab-\d+-.+\.spec\.ts/, use: { video: 'on' } },
     {
       name: 'chromium',
       use: {
-    video: 'retain-on-failure',
-    trace: 'retain-on-failure', ...devices['Desktop Chrome'] },
+        video: 'retain-on-failure',
+        trace: 'retain-on-failure',
+        ...devices['Desktop Chrome'],
+      },
     },
   ],
   webServer: {
-    command: 'npm start',
-    url: 'http://localhost:4200',
-    reuseExistingServer: !process.env['CI'],
-    timeout: 300000,
+    command: `npx ng serve --host 127.0.0.1 --port ${port}`,
+    url: baseUrl,
+    reuseExistingServer: !process.env['CI'] && !process.env['E2E_PORT'],
+    timeout: 60000,
   },
 });
-

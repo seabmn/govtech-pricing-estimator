@@ -117,7 +117,7 @@ function Claim-NextPendingStory {
         $acq = $mtx.WaitOne(10000)
         if (-not $acq) { return $null }
         $cfg = Get-Content $queuePath -Raw | ConvertFrom-Json
-        $item = $cfg.items | Where-Object { $_.status -eq "pending" } | Sort-Object priority | Select-Object -First 1
+        foreach ($x in $cfg.items) { if ($x.status -eq "in_progress" -and $x.claimedAtUtc -and ([DateTime]::UtcNow - [DateTime]::Parse($x.claimedAtUtc)).TotalMinutes -gt 60) { $x.status = "pending" } }; $item = $cfg.items | Where-Object { $_.status -eq "pending" } | Sort-Object priority | Select-Object -First 1
         if (-not $item) { return $null }
         foreach ($i in $cfg.items) {
             if ($i.id -eq $item.id) {
@@ -326,3 +326,4 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     }
     Start-Sleep -Seconds 10
 }
+

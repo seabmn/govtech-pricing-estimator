@@ -49,7 +49,7 @@ function Add-QuotaUsage {
             $outTok = if ($txt -match 'output[^\d]*([\d,]+)') {
                 [double]($Matches[1] -replace ',','')
             } else { $EstimatedTurns * 600 }
-            $costGbp = [Math]::Round((($inTok / 1e6) * 0.32) + (($outTok / 1e6) * 1.28), 4)
+            $costGbp = [Math]::Round((($inTok / 1e6) * 1.60) + (($outTok / 1e6) * 6.40), 4)
             $hasGbp = $state.PSObject.Properties["azureSpendGbp"]
             $prevGbp = if ($hasGbp) { [double]$state.azureSpendGbp } else { 0.0 }
             $newGbp = [Math]::Round($prevGbp + $costGbp, 4)
@@ -297,6 +297,7 @@ $storiesProcessed = 0; while ($storiesProcessed -lt 10) { if ((Get-QuotaState).a
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

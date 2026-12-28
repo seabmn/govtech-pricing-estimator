@@ -1,8 +1,7 @@
 ﻿{
     "dailyCapPerModel":  10000,
     "models":  [
-                   "azure/gpt-41",
-                   "azure/gpt-41-mini"
+                   "azure/gpt-41"
                ],
     "items":  [
                   {

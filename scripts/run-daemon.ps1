@@ -179,7 +179,7 @@ function Test-WorktreeGates {
             return $false
         }
         $relSpecs = $specFiles | ForEach-Object { "e2e/$($_.Name)" }
-        npm --prefix "$WtPath\src\client" exec -- playwright test @relSpecs
+        npm --prefix "$WtPath\src\client" run test:e2e -- @relSpecs --project=feature-walkthrough --output=../../specs/reviews/videos
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[GATE FAIL] Playwright spec failed" -ForegroundColor Red
             return $false
@@ -257,7 +257,7 @@ while ($true) {
     $p1 = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName."
     $p2 = "Write src/client/e2e/" + $idLower + "-walkthrough.spec.ts with burned-in captions covering all 3 outcomes."
     $p3 = "Capture specs/reviews/assets/" + $nextItem.id + "-before.png and " + $nextItem.id + "-after.png on target UI."
-    $p4 = "Run ONLY npm --prefix src/client exec -- playwright test e2e/" + $idLower + "-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos and copy video.webm to specs/reviews/videos/" + $idLower + ".webm."
+    $p4 = "Run ONLY npm --prefix src/client run test:e2e -- e2e/" + $idLower + "-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos and copy video.webm to specs/reviews/videos/" + $idLower + ".webm."
     $p5 = "Write specs/reviews/" + $nextItem.id + "-review-pack.md. Do NOT merge to master."
     $agentPrompt = "$p1 $p2 $p3 $p4 $p5"
 
@@ -299,6 +299,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

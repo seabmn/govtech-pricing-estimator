@@ -30,12 +30,12 @@
                   {
                       "id":  "AB-1089",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "retries":  2,
+                      "retries":  3,
                       "lastModel":  "azure/gpt-41-mini"
                   },
                   {
@@ -64,12 +64,14 @@
                       "branch":  "feat/AB-1053-tm-vs-fixed-price",
                       "spec":  "backlog/ready/AB-1053-tm-vs-fixed-price.md",
                       "port":  5053,
-                      "needsAiReview":  true
+                      "needsAiReview":  true,
+                      "retries":  1,
+                      "lastModel":  "google/gemini-3.5-flash-lite"
                   },
                   {
                       "id":  "AB-1054",
                       "priority":  2,
-                      "status":  "in_progress",
+                      "status":  "pending",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
@@ -91,7 +93,7 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "in_progress",
+                      "status":  "pending",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
@@ -120,12 +122,12 @@
                   {
                       "id":  "AB-1075",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "branch":  "feat/AB-1075-azure-bicep-iac",
                       "spec":  "backlog/ready/AB-1075-azure-bicep-iac.md",
                       "port":  5075,
                       "needsAiReview":  true,
-                      "retries":  1,
+                      "retries":  2,
                       "lastModel":  "azure/gpt-41-mini"
                   }
               ],

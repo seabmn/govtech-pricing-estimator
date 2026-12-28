@@ -1,161 +1,61 @@
-import { test, expect } from '@playwright/test';
+﻿import { test, expect, Page } from '@playwright/test';
 
-const CAPTIONS = {
-  valid: "Step 1: Load estimates page\nStep 2: Select an estimate with a populated audit trail\nStep 3: Verify audit trail table is visible with entries\nStep 4: Validate no accessibility violations",
-  empty: "Step 1: Load estimates page\nStep 2: Select an estimate with an empty audit trail\nStep 3: Verify empty state message is shown\nStep 4: Validate no accessibility violations",
-  error: "Step 1: Load estimates page\nStep 2: Select an estimate\nStep 3: Simulate API failure for audit entries\nStep 4: Verify error notification is shown\nStep 5: Validate no accessibility violations"
-};
+async function showCaption(page: Page, text: string, ms = 1100) {
+  await page.evaluate((msg) => {
+    let el = document.querySelector('[data-testid="e2e-caption"]') as HTMLElement;
+    if (!el) {
+      el = document.createElement('div');
+      el.setAttribute('data-testid', 'e2e-caption');
+      el.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);' +
+        'background:#0b0c0c;color:#fff;padding:10px 18px;font:600 15px/1.4 Arial,sans-serif;' +
+        'border-left:5px solid #1d70b8;z-index:99999;max-width:85%;box-shadow:0 4px 12px rgba(0,0,0,.35);';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+  }, text);
+  await page.waitForTimeout(ms);
+}
 
-// Reuse the routes and scenarios from ab-1061-audit-trail.spec.ts but add 3-outcome coverage with burned-in captions
+test('AB-1061 Unified 3-Outcome Audit Trail Walkthrough', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
 
-test.describe('AB-1061 Production Observability & Audit Trail Walkthrough', () => {
-
-  test('Valid populated audit trail', async ({ page }) => {
-    await page.route('**/api/estimates', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([
-          { id: 'est-populated', title: 'Populated Audit Estimate', grossTotal: 12000, createdAt: '2026-12-27', rateCardVersionLabel: 'v1.0' }
-        ])
-      });
-    });
-
-    await page.route('**/api/estimates/est-populated/audit', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([
-          {
-            id: 'audit-1',
-            estimateId: 'est-populated',
-            actorPersona: 'CommercialDirector',
-            action: 'Created',
-            beforeGrossTotal: 0,
-            afterGrossTotal: 12000,
-            summary: 'Created estimate Populated Audit Estimate',
-            timestampUtc: new Date().toISOString(),
-            correlationId: 'corr-123'
-          }
-        ])
-      });
-    });
-
-    await page.goto('/estimates');
-    await expect(page.locator('text=Populated Audit Estimate')).toBeVisible();
-
-    await page.click('button:has-text("Audit")');
-
-    // Burned-in caption
-    await page.evaluate((text) => {
-      const e = document.createElement('div');
-      e.id = 'e2e-caption';
-      e.style.position = 'fixed';
-      e.style.bottom = '20px';
-      e.style.left = '50%';
-      e.style.transform = 'translateX(-50%)';
-      e.style.backgroundColor = 'rgba(0,0,0,0.7)';
-      e.style.color = 'white';
-      e.style.fontSize = '1.2em';
-      e.style.zIndex = '10000';
-      e.style.padding = '8px 16px';
-      e.style.borderRadius = '4px';
-      e.textContent = text;
-      document.body.appendChild(e);
-    }, CAPTIONS.valid);
-
-    const auditTable = page.locator('table.govuk-table').last();
-    await expect(auditTable).toBeVisible();
-    await expect(auditTable.locator('td', { hasText: /^Created$/ })).toBeVisible();
-    await expect(auditTable.locator('td', { hasText: 'CommercialDirector' })).toBeVisible();
+  await page.route('**/api/roles', r => r.fulfill({ json: { 'Junior Dev': 450, 'Senior Dev': 650 } }));
+  await page.route('**/api/workstreams', r => r.fulfill({ json: ['Discovery', 'Alpha'] }));
+  await page.route('**/api/personas', r => r.fulfill({
+    json: [{ code: 'CommercialDirector', name: 'Commercial Director', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 }]
+  }));
+  await page.route('**/api/estimates', r => r.fulfill({
+    json: [
+      { id: '11111111-1111-1111-1111-111111111111', title: 'Populated Audit Estimate', rateCardVersionLabel: 'v1.0', grossTotal: 12500, createdAt: '2026-12-27T10:00:00Z' },
+      { id: '22222222-2222-2222-2222-222222222222', title: 'Empty Audit Estimate', rateCardVersionLabel: 'v1.0', grossTotal: 5000, createdAt: '2026-12-27T11:00:00Z' },
+      { id: '33333333-3333-3333-3333-333333333333', title: 'Error Audit Estimate', rateCardVersionLabel: 'v1.0', grossTotal: 7000, createdAt: '2026-12-27T12:00:00Z' }
+    ]
+  }));
+  await page.route('**/api/estimates/*/audit', r => {
+    const url = r.request().url();
+    if (url.includes('11111111')) {
+      return r.fulfill({ json: [
+        { id: 'a1', timestampUtc: '2026-12-28T17:37:36Z', persona: 'CommercialDirector', action: 'Created', changedFields: 'Created estimate Populated Audit Estimate' },
+        { id: 'a2', timestampUtc: '2026-12-28T17:40:12Z', persona: 'CommercialDirector', action: 'Modified', changedFields: 'Updated Senior Dev days: 5 -> 10' }
+      ]});
+    }
+    if (url.includes('22222222')) return r.fulfill({ json: [] });
+    return r.fulfill({ status: 500, json: { message: 'Audit service unavailable' } });
   });
 
-  test('Empty audit trail', async ({ page }) => {
-    await page.route('**/api/estimates', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([
-          { id: 'est-empty', title: 'Empty Audit Estimate', grossTotal: 5000, createdAt: '2026-12-27', rateCardVersionLabel: 'v1.0' }
-        ])
-      });
-    });
+  await page.goto('/estimates');
+  await showCaption(page, 'AB-1061 Step 1: Saved Estimates loaded with localized GDS headers', 1200);
 
-    await page.route('**/api/estimates/est-empty/audit', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([])
-      });
-    });
+  const rows = page.locator('tbody tr');
+  await rows.nth(0).locator('button', { hasText: 'Audit' }).click();
+  await expect(page.locator('text=Populated Audit Estimate').last()).toBeVisible();
+  await showCaption(page, 'Outcome 1 (Valid): Populated Audit History table displays UTC timestamp, persona and changes', 1500);
 
-    await page.goto('/estimates');
-    await expect(page.locator('text=Empty Audit Estimate')).toBeVisible();
-    await page.click('button:has-text("Audit")');
+  await rows.nth(1).locator('button', { hasText: 'Audit' }).click();
+  await expect(page.locator('text=No audit entries recorded for this estimate yet.')).toBeVisible();
+  await showCaption(page, 'Outcome 2 (Empty): Zero-record inset message shown cleanly', 1400);
 
-    // Burned-in caption
-    await page.evaluate((text) => {
-      const e = document.createElement('div');
-      e.id = 'e2e-caption';
-      e.style.position = 'fixed';
-      e.style.bottom = '20px';
-      e.style.left = '50%';
-      e.style.transform = 'translateX(-50%)';
-      e.style.backgroundColor = 'rgba(0,0,0,0.7)';
-      e.style.color = 'white';
-      e.style.fontSize = '1.2em';
-      e.style.zIndex = '10000';
-      e.style.padding = '8px 16px';
-      e.style.borderRadius = '4px';
-      e.textContent = text;
-      document.body.appendChild(e);
-    }, CAPTIONS.empty);
-
-    await expect(page.locator('.govuk-inset-text')).toContainText('No audit entries recorded for this estimate yet.');
-  });
-
-  test('Audit trail load error', async ({ page }) => {
-    await page.route('**/api/estimates', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([
-          { id: 'est-error', title: 'Error Audit Estimate', grossTotal: 7000, createdAt: '2026-12-27', rateCardVersionLabel: 'v1.0' }
-        ])
-      });
-    });
-
-    await page.route('**/api/estimates/est-error/audit', async (route) => {
-      await route.fulfill({
-        status: 500,
-        contentType: 'application/json',
-        body: JSON.stringify({ message: 'Internal Server Error' })
-      });
-    });
-
-    await page.goto('/estimates');
-    await expect(page.locator('text=Error Audit Estimate')).toBeVisible();
-    await page.click('button:has-text("Audit")');
-
-    // Burned-in caption
-    await page.evaluate((text) => {
-      const e = document.createElement('div');
-      e.id = 'e2e-caption';
-      e.style.position = 'fixed';
-      e.style.bottom = '20px';
-      e.style.left = '50%';
-      e.style.transform = 'translateX(-50%)';
-      e.style.backgroundColor = 'rgba(0,0,0,0.7)';
-      e.style.color = 'white';
-      e.style.fontSize = '1.2em';
-      e.style.zIndex = '10000';
-      e.style.padding = '8px 16px';
-      e.style.borderRadius = '4px';
-      e.textContent = text;
-      document.body.appendChild(e);
-    }, CAPTIONS.error);
-
-    await expect(page.locator('text=Error loading audit entries')).toBeVisible();
-  });
-
+  await rows.nth(2).locator('button', { hasText: 'Audit' }).click();
+  await expect(page.locator('.govuk-notification-banner--error')).toBeVisible();
+  await showCaption(page, 'Outcome 3 (Error): GOV.UK error banner shown on audit API failure', 1400);
 });

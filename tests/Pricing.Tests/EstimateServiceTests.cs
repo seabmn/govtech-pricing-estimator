@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Pricing.Api;
 using Pricing.Application;
 using Pricing.Domain;
+using Pricing.Domain.Entities;
 using Pricing.Domain.Exceptions;
 using Pricing.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -11,6 +12,14 @@ namespace Pricing.Tests;
 
 public class EstimateServiceTests
 {
+    private class FakeAuditRepository : IAuditRepository
+    {
+        public Task<IEnumerable<AuditEntry>> GetByEstimateIdAsync(Guid estimateId, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(Enumerable.Empty<AuditEntry>());
+        }
+    }
+
     private static EstimatorDbContext GetInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<EstimatorDbContext>()
@@ -24,7 +33,7 @@ public class EstimateServiceTests
     {
         using var dbContext = GetInMemoryDbContext();
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo);
+        var service = new EstimateService(repo, new FakeAuditRepository());
 
         var dto = new CreateEstimateDto
         {
@@ -53,7 +62,7 @@ public class EstimateServiceTests
     {
         using var dbContext = GetInMemoryDbContext();
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo);
+        var service = new EstimateService(repo, new FakeAuditRepository());
 
         var created = await service.CreateEstimateAsync(new CreateEstimateDto
         {
@@ -86,7 +95,7 @@ public class EstimateServiceTests
     {
         using var dbContext = GetInMemoryDbContext();
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo);
+        var service = new EstimateService(repo, new FakeAuditRepository());
 
         var created = await service.CreateEstimateAsync(new CreateEstimateDto
         {
@@ -117,6 +126,7 @@ public class EstimateServiceTests
         var estimate = new Estimate
         {
             Id = Guid.NewGuid(),
+            RowVersion = new byte[] { 1, 2, 3, 4 },
             Title = "Locked Estimate",
             RateCardVersionId = rateCardVersion.Id,
             Subtotal = 1000m,
@@ -127,7 +137,7 @@ public class EstimateServiceTests
         await dbContext.SaveChangesAsync();
 
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo);
+        var service = new EstimateService(repo, new FakeAuditRepository());
 
         var updateDto = new UpdateEstimateDto
         {

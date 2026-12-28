@@ -1,16 +1,18 @@
 using Microsoft.EntityFrameworkCore;
+using Pricing.Domain.Entities;
 
 namespace Pricing.Infrastructure;
 
 public class EstimatorDbContext : DbContext
 {
-    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator_AB1051;Trusted_Connection=True;TrustServerCertificate=True";
+    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator_AB1061;Trusted_Connection=True;TrustServerCertificate=True";
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
     public DbSet<PersonaEntity> Personas => Set<PersonaEntity>();
     public DbSet<RoleRateEntity> RoleRates => Set<RoleRateEntity>();
     public DbSet<WorkstreamEntity> Workstreams => Set<WorkstreamEntity>();
     public DbSet<RateCardVersionEntity> RateCardVersions => Set<RateCardVersionEntity>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     public EstimatorDbContext()
     {
@@ -96,6 +98,17 @@ public class EstimatorDbContext : DbContext
         {
             entity.HasKey(w => w.Id);
             entity.Property(w => w.Name).IsRequired().HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<AuditEntry>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.ActorPersona).IsRequired().HasMaxLength(100);
+            entity.Property(a => a.Action).IsRequired().HasMaxLength(50);
+            entity.Property(a => a.BeforeGrossTotal).HasPrecision(18, 2);
+            entity.Property(a => a.AfterGrossTotal).HasPrecision(18, 2);
+            entity.Property(a => a.Summary).IsRequired().HasMaxLength(1000);
+            entity.Property(a => a.CorrelationId).HasMaxLength(100);
         });
     }
 }

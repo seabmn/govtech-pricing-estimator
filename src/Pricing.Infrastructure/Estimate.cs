@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Pricing.Infrastructure;
@@ -6,6 +7,9 @@ namespace Pricing.Infrastructure;
 public class Estimate
 {
     public Guid Id { get; set; }
+
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = new byte[8];
 
     public string Title { get; set; } = string.Empty;
 

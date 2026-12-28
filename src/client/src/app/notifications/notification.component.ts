@@ -17,11 +17,17 @@ import { PricingStateService } from '../pricing-state.service';
            data-module="govuk-notification-banner">
         <div class="govuk-notification-banner__header">
           <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">
-            {{ notification()?.type || '' }}
+            {{ notification()?.type === 'success' ? state.t('success') : state.t('error') }}
           </h2>
         </div>
         <div class="govuk-notification-banner__content">
           <p class="govuk-notification-banner__heading">{{ notification()?.message || '' }}</p>
+          <button type="button" 
+                  class="govuk-button govuk-button--secondary govuk-!-margin-top-2 govuk-!-margin-bottom-0" 
+                  [attr.aria-label]="state.t('dismiss')"
+                  (click)="dismiss()">
+            {{ state.t('dismiss') }}
+          </button>
         </div>
       </div>
     }
@@ -32,9 +38,13 @@ import { PricingStateService } from '../pricing-state.service';
 })
 export class NotificationComponent {
   private notificationService = inject(NotificationService);
-  private state = inject(PricingStateService);
+  readonly state = inject(PricingStateService);
 
   notification = computed(() => {
     return this.notificationService.notification();
   });
+
+  dismiss() {
+    this.notificationService.clear();
+  }
 }

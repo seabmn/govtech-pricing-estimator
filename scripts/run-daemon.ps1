@@ -145,9 +145,9 @@ function Test-WorktreeGates {
     if ($pack -match "\[BLOCKER\]|\(Screenshots not captured|\(Pending run\)|Assumed pass") {
         Write-Host "[GATE FAIL] Placeholder or [BLOCKER] in review pack" -ForegroundColor Red
         return $false
-    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u00a0|\u00c3\u00b9|\u00c3\u00a1" -EA SilentlyContinue
+    }
     $srcFiles = Get-ChildItem "$WtPath\src" -Recurse -Include *.ts,*.html,*.cs
-    $badUtf8 = $srcFiles | Select-String -Pattern "???|??|? |??|??" -ErrorAction SilentlyContinue
+    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u00a0" -EA SilentlyContinue
     if ($badUtf8) {
         Write-Host "[GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red
         return $false
@@ -266,7 +266,7 @@ while ($true) {
     opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
-    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "?|?|?" -AllMatches).Matches.Count)
+    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
     Add-QuotaUsage -Model $runModel -EstimatedTurns $stepCount -LogPath $tmp
 
     if (Select-String -Path $tmp -Pattern "RequestsPerDay|generate_content_free_tier_requests|daily.*quota|RESOURCE_EXHAUSTED" -Quiet) {
@@ -299,4 +299,6 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
+
 

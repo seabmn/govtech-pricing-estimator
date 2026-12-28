@@ -14,8 +14,8 @@
                       "spec":  "backlog/defects/AB-1088-resave-estimate-failure.md",
                       "port":  5088,
                       "needsAiReview":  false,
-                      "retries":  0,
-                      "lastModel":  "google/gemini-3.1-flash-lite"
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "retries":  0
                   },
                   {
                       "id":  "AB-1087",
@@ -35,8 +35,8 @@
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "retries":  0,
-                      "lastModel":  "google/gemini-3.1-flash-lite"
+                      "lastModel":  "azure/gpt-41-mini",
+                      "retries":  0
                   },
                   {
                       "id":  "AB-1090",

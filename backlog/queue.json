@@ -122,5 +122,7 @@
                       "port":  5075,
                       "needsAiReview":  true
                   }
-              ]
+              ],
+    "utilityModel":  "google/gemini-3.8-flash",
+    "escalationModel":  "google/gemini-3.1-flash-lite"
 }

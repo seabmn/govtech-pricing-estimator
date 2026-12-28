@@ -33,3 +33,9 @@
 ## Clickable HTML Coverage Reports & Azure DevOps Integration
 - **Local Clickable HTML Bundle**: Configure `ReportGenerator` (`-reporttypes:HtmlInline_AzurePipelines;MarkdownSummaryGithub;Cobertura`) so running `scripts/get-coverage-report.ps1` outputs a clickable line-by-line red/green HTML report at `artifacts/coverage-report/index.html` (gitignored) showing whether every C# and TypeScript line was hit at least once across unit, HTTP integration, and Playwright E2E tests.
 - **Azure DevOps Pipeline Support**: Add/update `azure-pipelines.yml` (or CI workflow) to run `scripts/get-coverage-report.ps1` and publish merged Cobertura/HTML results via `PublishCodeCoverageResults@2` for interactive PR diff-coverage inspection in ADO.
+
+## First-Pass Verification Artifacts (AB-1086)
+- **E2E Spec**: `src/client/e2e/ab-1086-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1086-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 800ms holds).
+- **Screenshots**: `specs/reviews/assets/AB-1086-before.png` and `specs/reviews/assets/AB-1086-after.png`.
+- **Video**: `specs/reviews/videos/ab-1086.webm` (single self-contained walkthrough video for AB-1086 only).
+- **Review Pack**: `specs/reviews/AB-1086-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.

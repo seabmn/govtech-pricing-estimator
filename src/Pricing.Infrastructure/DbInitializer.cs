@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Pricing.Domain;
 
 namespace Pricing.Infrastructure;
@@ -48,15 +48,16 @@ public static class DbInitializer
         {
             var existing = await context.RoleRates
                 .FirstOrDefaultAsync(r => r.RateCardVersionId == defaultVersion.Id && r.Name == kvp.Key, cancellationToken);
-            if (existing == null)
-            {
-            context.RoleRates.Add(new RoleRateEntity
-            {
-                RateCardVersion = defaultVersion,
-                Name = kvp.Key,
-                DayRate = kvp.Value.rate,
+             if (existing == null)
+             {
+                 context.RoleRates.Add(new RoleRateEntity
+                 {
+                     RateCardVersion = defaultVersion,
+                     RateCardVersionId = defaultVersion.Id,
+                     Name = kvp.Key,
+                     DayRate = kvp.Value.rate,
+                     SfiaLevel = kvp.Value.sfia,
 
-                    SfiaLevel = kvp.Value.sfia,
                     Description = kvp.Value.desc
                 });
             }

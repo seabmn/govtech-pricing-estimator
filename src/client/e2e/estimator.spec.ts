@@ -350,7 +350,7 @@ test.describe('GovTech Pricing Estimator E2E & i18n', () => {
     await page.waitForTimeout(1000);
     
     await expect(page.locator('.govuk-notification-banner')).toBeVisible();
-    await expect(page.locator('.govuk-notification-banner')).toContainText('Estimate saved successfully!');
+    await expect(page.locator('.govuk-notification-banner')).toContainText(/Estimate saved at \d{2}:\d{2}:\d{2}/);
 
     // 2. Failure Case
     await page.route('**/api/estimates', async (route) => {

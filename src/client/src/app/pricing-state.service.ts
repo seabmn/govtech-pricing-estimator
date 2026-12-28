@@ -99,6 +99,7 @@ export class PricingStateService {
   });
 
   setDiscountPercent(val: number | string) {
+    this.notificationService.clearSuccess();
     const num = Number(val) || 0;
     const max = this.currentPersonaObj().maxDiscount ?? 100;
     if (num > max) {
@@ -226,6 +227,7 @@ export class PricingStateService {
   }
 
   moveAllocation(id: string, newWorkstream: string) {
+    this.notificationService.clearSuccess();
     this.allocations.update(list =>
       list.map(a => a.id === id ? { ...a, workstream: newWorkstream } : a)
     );
@@ -240,6 +242,7 @@ export class PricingStateService {
 
   readonly savedEstimates = signal<EstimateDto[]>([]);
   readonly currentEstimateId = signal<string | null>(null);
+  readonly isSaving = signal<boolean>(false);
 
   // Computed summary
   readonly subtotal = computed(() => {
@@ -298,6 +301,7 @@ export class PricingStateService {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   drop(event: CdkDragDrop<any>, targetWorkstream: string) {
+    this.notificationService.clearSuccess();
     const item = event.item.data as { name?: string; rate?: number; id?: string };
     if (item && item.name) {
       // Dragged from palette
@@ -319,6 +323,7 @@ export class PricingStateService {
   }
 
   addRole(role: { name: string; rate: number }, workstream = 'Discovery') {
+    this.notificationService.clearSuccess();
     const rate = this.roles()[role.name] ?? role.rate ?? 500;
     const newAlloc: AllocationItem = {
       id: Math.random().toString(36).substring(2, 9),
@@ -331,10 +336,12 @@ export class PricingStateService {
   }
 
   removeAllocation(id: string) {
+    this.notificationService.clearSuccess();
     this.allocations.update(list => list.filter(a => a.id !== id));
   }
 
   updateDays(id: string, days: number | string) {
+    this.notificationService.clearSuccess();
     const num = Number(days);
     this.allocations.update(list =>
       list.map(a => a.id === id ? { ...a, days: isNaN(num) ? 0 : num } : a)
@@ -346,6 +353,7 @@ export class PricingStateService {
   }
 
   newEstimate() {
+    this.notificationService.clearSuccess();
     this.currentEstimateId.set(null);
     this.estimateTitle.set('GovTech Project Estimate');
     this.discountPercent.set(0);
@@ -355,12 +363,16 @@ export class PricingStateService {
   }
 
   saveEstimate() {
+    if (this.isSaving()) {
+      return;
+    }
     if (!this.currentPersonaObj().canSave) {
       const msg = this.t('bidViewerRestriction');
       this.restrictionMessage.set(msg);
       this.notificationService.show('error', msg);
       return;
     }
+    this.isSaving.set(true);
     const payload = {
       title: this.estimateTitle(),
       discountPercent: Number(this.discountPercent()) || 0,
@@ -375,26 +387,39 @@ export class PricingStateService {
       }))
     };
 
+    const timeStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const successMsg = `Estimate saved at ${timeStr}`;
+
     const id = this.currentEstimateId();
     if (id) {
       this.http.put<unknown>(`/api/estimates/${id}`, payload).subscribe({
         next: () => {
+          this.isSaving.set(false);
           this.loadEstimates();
-          this.notificationService.show('success', this.t('estimateUpdated'));
+          this.notificationService.show('success', successMsg);
         },
-        error: (err: { error?: { message?: string }; message?: string }) => {
-          this.notificationService.show('error', this.t('errorUpdating') + (err.error?.message || err.message));
+        error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
+          this.isSaving.set(false);
+          const errMsg = err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0
+            ? (this.t('errorTimeout') || 'Request timed out. Please try again.')
+            : (this.t('errorUpdating') + (err.error?.message || err.message));
+          this.notificationService.show('error', errMsg);
         }
       });
     } else {
       this.http.post<EstimateDto>('/api/estimates', payload).subscribe({
         next: (created) => {
+          this.isSaving.set(false);
           this.currentEstimateId.set(created.id);
           this.loadEstimates();
-          this.notificationService.show('success', this.t('estimateSaved'));
+          this.notificationService.show('success', successMsg);
         },
-        error: (err: { error?: { message?: string }; message?: string }) => {
-          this.notificationService.show('error', this.t('errorSaving') + (err.error?.message || err.message));
+        error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
+          this.isSaving.set(false);
+          const errMsg = err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0
+            ? (this.t('errorTimeout') || 'Request timed out. Please try again.')
+            : (this.t('errorSaving') + (err.error?.message || err.message));
+          this.notificationService.show('error', errMsg);
         }
       });
     }

@@ -1,9 +1,16 @@
 ﻿{
-    "hotReloadNote":  "Edited on master; loaded fresh before every single story without restarting run-daemon.ps1",
-    "requireBeforeAfterScreenshots":  false,
-    "requirePlaywrightVideo":  true,
-    "storyScopedE2EPattern":  "e2e/ab-{id}-walkthrough.spec.ts",
-    "maxTurnsPerStory":  65,
-    "maxAzureSpendGbp":  15
+  "allowedModels": [
+    "google/gemini-3.5-flash-lite",
+    "google/gemini-3.1-flash-lite"
+  ],
+  "dailyCapPerModel": 450,
+  "providerDailyLimit": 500,
+  "maxTurnsPerStory": 65,
+  "maxStoriesPerRun": 3,
+  "rpmBackoffSeconds": 65,
+  "requireReviewPack": true,
+  "requirePlaywrightVideo": true,
+  "requireBeforeAfterScreenshots": false,
+  "requireGreenBuildAndTests": true,
+  "autoMergeToMaster": false
 }
-

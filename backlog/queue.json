@@ -8,20 +8,23 @@
                   {
                       "id":  "AB-1088",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "branch":  "fix/AB-1088-resave-and-delete-v1",
                       "spec":  "backlog/defects/AB-1088-resave-estimate-failure.md",
                       "port":  5088,
-                      "needsAiReview":  false
+                      "needsAiReview":  false,
+                      "retries":  2,
+                      "lastModel":  "google/gemini-3.5-flash-lite"
                   },
                   {
                       "id":  "AB-1087",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "fix/AB-1087-accessible-banner-dismiss",
                       "spec":  "backlog/defects/AB-1087-notification-auto-dismiss-timer.md",
                       "port":  5087,
-                      "needsAiReview":  false
+                      "needsAiReview":  false,
+                      "lastModel":  "google/gemini-3.5-flash-lite"
                   },
                   {
                       "id":  "AB-1089",
@@ -30,16 +33,19 @@
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
-                      "needsAiReview":  false
+                      "needsAiReview":  false,
+                      "retries":  1,
+                      "lastModel":  "google/gemini-3.5-flash-lite"
                   },
                   {
                       "id":  "AB-1090",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1090-button-cues-and-timeout",
                       "spec":  "backlog/ready/AB-1090-button-cues-and-timeout.md",
                       "port":  5090,
-                      "needsAiReview":  true
+                      "needsAiReview":  true,
+                      "lastModel":  "google/gemini-3.5-flash-lite"
                   },
                   {
                       "id":  "AB-1052",
@@ -75,7 +81,8 @@
                       "branch":  "feat/AB-1061-production-observability",
                       "spec":  "backlog/ready/AB-1061-production-observability-auditing.md",
                       "port":  5061,
-                      "needsAiReview":  true
+                      "needsAiReview":  true,
+                      "retries":  1
                   },
                   {
                       "id":  "AB-1063",

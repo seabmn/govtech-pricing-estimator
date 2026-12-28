@@ -54,3 +54,5 @@ pm run test:e2e once at final sign-off.
 - **ANG-08 (Numeric Output Assertions on Every UI Control):** Every Playwright E2E test that toggles a commercial model, checkbox, discount, or role allocation MUST explicitly assert that Gross Total (and Save Estimate) remains visible and that its rendered £ text changes to the exact expected arithmetic value.
 
 - **ANG-10 (Valid, Warning & Invalid Button Outcome Coverage):** Every new UI action button in e2e/ab-XXXX-<feature>.spec.ts MUST be clicked against the real API and assert rendered UI output across **valid** (success state), **warning** (validation/audit findings), and **invalid** (error banner/400-403) outcomes, while exhaustive field/role permutations live in fast .NET WebApplicationFactory API specs.
+
+- **UI-17 (Meaningful After Screenshots & Human-Readable Video Pacing):** Capture AB-XXXX-after.png directly on the changed UI state (e.g., showing the active localized banner or newly rendered panel, never an idle landing page), and add wait page.waitForTimeout(600) after key user actions in walkthrough tests so .webm frames are clearly readable during human review.

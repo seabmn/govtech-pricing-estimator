@@ -82,11 +82,6 @@ public class EstimateService : IEstimateService
             return null;
         }
 
-        if (existing.IsLocked)
-        {
-            throw new DomainException("Cannot modify an estimate referencing a locked rate card version.", 409);
-        }
-
         var domainAllocations = dto.Allocations.Select(a =>
             new WorkstreamAllocation(
                 a.Workstream,
@@ -137,11 +132,6 @@ public class EstimateService : IEstimateService
             return null;
         }
 
-        if (existing.IsLocked)
-        {
-            throw new DomainException("Cannot modify an estimate referencing a locked rate card version.", 409);
-        }
-
         var domainAllocations = dto.Allocations.Select(a =>
             new WorkstreamAllocation(
                 a.Workstream,
@@ -184,11 +174,6 @@ public class EstimateService : IEstimateService
         if (existing == null)
         {
             return false;
-        }
-
-        if (existing.IsLocked)
-        {
-            throw new DomainException("Cannot delete an estimate referencing a locked rate card version.", 409);
         }
 
         return await _repository.DeleteAsync(id, cancellationToken);

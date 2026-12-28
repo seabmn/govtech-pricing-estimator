@@ -1,7 +1,8 @@
 ﻿{
     "dailyCapPerModel":  10000,
     "models":  [
-                   "azure-oss/gpt-oss-120b"
+                   "google/gemini-3.5-flash-lite",
+                   "google/gemini-3.1-flash-lite"
                ],
     "items":  [
                   {
@@ -96,8 +97,8 @@
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
-                      "lastModel":  "azure-oss/gpt-oss-120b",
-                      "retries":  0
+                      "retries":  1,
+                      "lastModel":  "azure-oss/gpt-oss-120b"
                   },
                   {
                       "id":  "AB-1085",
@@ -129,6 +130,6 @@
                       "retries":  0
                   }
               ],
-    "utilityModel":  "azure-oss/gpt-oss-120b",
-    "escalationModel":  "azure-oss/gpt-oss-120b"
+    "utilityModel":  "google/gemini-3.5-flash-lite",
+    "escalationModel":  "google/gemini-3.1-flash-lite"
 }

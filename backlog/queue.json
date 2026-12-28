@@ -1,6 +1,7 @@
 ﻿{
-    "dailyCapPerModel":  325,
+    "dailyCapPerModel":  200,
     "models":  [
+                   "azure/gpt-41-mini",
                    "google/gemini-3.5-flash-lite",
                    "google/gemini-3.1-flash-lite"
                ],
@@ -13,8 +14,8 @@
                       "spec":  "backlog/defects/AB-1088-resave-estimate-failure.md",
                       "port":  5088,
                       "needsAiReview":  false,
-                      "retries":  0,
-                      "lastModel":  "google/gemini-3.5-flash-lite"
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "retries":  0
                   },
                   {
                       "id":  "AB-1087",
@@ -29,13 +30,13 @@
                   {
                       "id":  "AB-1089",
                       "priority":  1,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "pending",
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "retries":  1,
-                      "lastModel":  "google/gemini-3.1-flash-lite"
+                      "lastModel":  "azure/gpt-41-mini",
+                      "retries":  0
                   },
                   {
                       "id":  "AB-1090",
@@ -77,12 +78,12 @@
                   {
                       "id":  "AB-1061",
                       "priority":  2,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "pending",
                       "branch":  "feat/AB-1061-production-observability",
                       "spec":  "backlog/ready/AB-1061-production-observability-auditing.md",
                       "port":  5061,
                       "needsAiReview":  true,
-                      "retries":  1,
+                      "retries":  0,
                       "lastModel":  "google/gemini-3.1-flash-lite"
                   },
                   {
@@ -92,7 +93,8 @@
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
-                      "needsAiReview":  true
+                      "needsAiReview":  true,
+                      "retries":  1
                   },
                   {
                       "id":  "AB-1085",
@@ -121,5 +123,7 @@
                       "port":  5075,
                       "needsAiReview":  true
                   }
-              ]
+              ],
+    "utilityModel":  "azure/gpt-41-mini",
+    "escalationModel":  "azure/gpt-41-mini"
 }

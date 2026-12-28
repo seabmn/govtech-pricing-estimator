@@ -99,6 +99,7 @@ export class PricingStateService {
   });
 
   setDiscountPercent(val: number | string) {
+    this.notificationService.clearSuccess();
     const num = Number(val) || 0;
     const max = this.currentPersonaObj().maxDiscount ?? 100;
     if (num > max) {
@@ -222,6 +223,7 @@ export class PricingStateService {
   }
 
   moveAllocation(id: string, newWorkstream: string) {
+    this.notificationService.clearSuccess();
     this.allocations.update(list =>
       list.map(a => a.id === id ? { ...a, workstream: newWorkstream } : a)
     );
@@ -294,6 +296,7 @@ export class PricingStateService {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   drop(event: CdkDragDrop<any>, targetWorkstream: string) {
+    this.notificationService.clearSuccess();
     const item = event.item.data as { name?: string; rate?: number; id?: string };
     if (item && item.name) {
       // Dragged from palette
@@ -315,6 +318,7 @@ export class PricingStateService {
   }
 
   addRole(role: { name: string; rate: number }, workstream = 'Discovery') {
+    this.notificationService.clearSuccess();
     const rate = this.roles()[role.name] ?? role.rate ?? 500;
     const newAlloc: AllocationItem = {
       id: Math.random().toString(36).substring(2, 9),
@@ -327,10 +331,12 @@ export class PricingStateService {
   }
 
   removeAllocation(id: string) {
+    this.notificationService.clearSuccess();
     this.allocations.update(list => list.filter(a => a.id !== id));
   }
 
   updateDays(id: string, days: number | string) {
+    this.notificationService.clearSuccess();
     const num = Number(days);
     this.allocations.update(list =>
       list.map(a => a.id === id ? { ...a, days: isNaN(num) ? 0 : num } : a)
@@ -342,6 +348,7 @@ export class PricingStateService {
   }
 
   newEstimate() {
+    this.notificationService.clearSuccess();
     this.currentEstimateId.set(null);
     this.estimateTitle.set('GovTech Project Estimate');
     this.discountPercent.set(0);

@@ -57,6 +57,13 @@
 - **Deletion Protection**: Unit tests prevent `EnsureDeleted()` usage in `Infrastructure` or `Api` projects.
 - **Idempotent Migration**: Startup `MigrateAsync()` gated via `Database:AutoMigrateOnStartup` configuration.
 
+### Accessible Notification Banner Dismissal & Auto-Clearing (AB-1087)
+- **WCAG 2.2 SC 2.2.1 Compliance**: No 5-second auto-dismiss timers on notification banners; banners remain visible until explicitly dismissed or cleared by navigation/actions.
+- **Manual Dismiss Button**: Accessible, localized (`en-GB`, `cy-GB`, `gd-GB`) Dismiss button inside `NotificationComponent` that clears the banner immediately on click.
+- **Route Navigation Clearing**: Angular `Router.events` (`NavigationEnd`) automatically clears any active notification banner when navigating between `/builder`, `/estimates`, and `/rate-card`.
+- **Action Clearing**: Automatically clears prior `success` banners when clicking **New Estimate** or mutating allocations/discounts, while error banners persist until explicitly dismissed.
+- **E2E & Accessibility Gate**: Verified via Playwright E2E (`src/client/e2e/ab-1087-notification-dismiss.spec.ts`) across all 3 outcomes (valid dismissal, route-navigation clear, and error banner persistence) with zero `@axe-core/playwright` violations.
+
 ### Resolved Decisions
 1. Discount application order (contingency vs discount): Contingency is applied to Subtotal FIRST, and Discount is applied to (Subtotal + Contingency) SECOND, before UK VAT (20%).
 

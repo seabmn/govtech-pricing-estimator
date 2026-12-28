@@ -60,3 +60,9 @@ Every story or defect branch MUST satisfy ALL of the following before writing `s
 3. **Clean Before & After Screenshots**: Capture `specs/reviews/assets/<ID>-before.png` and `specs/reviews/assets/<ID>-after.png` on the target UI view. Do NOT modify or add unrelated PNGs or videos from other stories.
 4. **Strict UTF-8 (No Mojibake)**: All `.ts`, `.html`, `.cs`, and `.md` files must be saved as clean UTF-8 without BOM; never introduce mojibake (`â€”`, `Â©`, `Ã `).
 5. **Self-Contained Review Pack**: `specs/reviews/<ID>-review-pack.md` must include `git diff --stat master`, exact API/DB verification output, and relative markdown links to `<ID>-before.png`, `<ID>-after.png`, and `videos/<id-lower>.webm` so the Product Owner can sign off without booting the branch.
+
+## Playwright E2E Execution Rule (Zero-Timeout / Zero-Port-Conflict)
+- **Never start `ng serve` or `npm start` manually in a foreground shell command** (it blocks until the 120s shell timeout and dies).
+- **Always execute Playwright from `src/client`** so `src/client/playwright.config.ts` boots its own `webServer` automatically:
+  `npm --prefix src/client exec -- playwright test e2e/<id-lower>-walkthrough.spec.ts`
+- Never pass `--project=chromium` or run `npx playwright test` from the repository root.

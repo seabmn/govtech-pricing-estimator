@@ -41,7 +41,7 @@ function Add-QuotaUsage {
         $prev = if ($hasProp) { [int]$state.counts.$Model } else { 0 }
         $newVal = $prev + $EstimatedTurns
         $state.counts | Add-Member -NotePropertyName $Model -NotePropertyValue $newVal -Force
-        if ($Model -like "azure/*") {
+        if ($Model -like "azure*") {
             $txt = if ($LogPath) { Get-Content $LogPath -Raw -EA SilentlyContinue } else { "" }
             $inTok = if ($txt -match 'input[^\d]*([\d,]+)') {
                 [double]($Matches[1] -replace ',','')
@@ -297,6 +297,7 @@ $storiesProcessed = 0; while ($storiesProcessed -lt 10) { if ((Get-QuotaState).a
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

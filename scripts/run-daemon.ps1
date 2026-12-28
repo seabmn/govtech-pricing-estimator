@@ -187,7 +187,7 @@ function Test-WorktreeGates {
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Worker Started ===" -ForegroundColor Green
-$storiesProcessed = 0; while ($storiesProcessed -lt 3) { if ((Get-QuotaState).azureSpendGbp -ge 10.0) { Write-Host "[STOP] Azure spend cap GBP 5.00 reached" -ForegroundColor Yellow; break }; $storiesProcessed++;
+$storiesProcessed = 0; while ($storiesProcessed -lt 3) { if ((Get-QuotaState).azureSpendGbp -ge 10.0) { Write-Host "[STOP] Azure spend cap GBP 5.00 reached" -ForegroundColor Yellow; break };
     if ((Get-Item $ScriptPath).LastWriteTimeUtc -ne $InitialScriptWriteTime) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] run-daemon.ps1 updated ? reloading..." -ForegroundColor Yellow
         & $ScriptPath
@@ -211,6 +211,7 @@ $storiesProcessed = 0; while ($storiesProcessed -lt 3) { if ((Get-QuotaState).az
         continue
     }
 
+    $storiesProcessed++;
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
     $runModel = if ($attempt -ge 2 -and $config.escalationModel) { $config.escalationModel } else { $model }
@@ -297,6 +298,7 @@ $storiesProcessed = 0; while ($storiesProcessed -lt 3) { if ((Get-QuotaState).az
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

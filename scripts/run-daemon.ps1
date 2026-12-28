@@ -234,7 +234,7 @@ while ($true) {
         git -C $wt checkout -- specs/reviews/assets/ 2>$null
         $oldPngs = Get-ChildItem "$wt\specs\reviews\assets\*.png" -ErrorAction SilentlyContinue
         $oldPngs | Where-Object { $_.Name -notlike "$($nextItem.id)-*" } | Remove-Item -Force -EA SilentlyContinue
-        Remove-Item "$wt\specs\reviews\videos\*" -Force -ErrorAction SilentlyContinue
+        Remove-Item "$wt\specs\reviews\videos\*" -Recurse -Force -ErrorAction SilentlyContinue
         if (git -C $wt status --porcelain specs/reviews/) {
             git -C $wt add specs/reviews/
             git -C $wt commit -m "chore(hygiene): clean stale review assets" -q 2>$null
@@ -248,7 +248,7 @@ while ($true) {
         }
     }
 
-    Remove-Item "$wt\specs\reviews\videos\*" -Force -ErrorAction SilentlyContinue
+    Remove-Item "$wt\specs\reviews\videos\*" -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force -Path "$wt\specs\reviews\assets", "$wt\specs\reviews\videos" | Out-Null
 
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
@@ -299,6 +299,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

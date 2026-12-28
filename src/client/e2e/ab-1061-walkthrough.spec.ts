@@ -20,7 +20,7 @@ test('AB-1061 Live Full-Stack Audit Trail Walkthrough', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 
   await page.goto('/builder');
-  const titleInput = page.locator('#estimateTitle, input[name="title"]').first();
+  const titleInput = page.locator('#estimate-title');
   await titleInput.fill('Live SQL Audit Trail Verification');
   await page.locator('button', { hasText: 'Save Estimate' }).first().click();
   await expect(page.locator('.govuk-notification-banner--success')).toBeVisible();
@@ -47,3 +47,4 @@ test('AB-1061 Live Full-Stack Audit Trail Walkthrough', async ({ page }) => {
   await expect(errBanner).toBeVisible();
   await showCaption(page, 'Outcome 3 (Error): GOV.UK error banner shown on audit API failure', 2500);
 });
+

@@ -14,3 +14,9 @@
    - Switch to `FixedPrice` (default 10% contingency) -> assert `Gross Total` remains visible and updates to `£8,580.00`.
    - Tick **SC/DV Clearance (+5%)** -> assert `Contingency %` updates to `15` and `Gross Total` updates to `£8,970.00`.
    - Tick **Legacy Integration (+10%)** -> assert `Contingency %` updates to `25` and `Gross Total` updates to `£9,750.00`.
+
+## First-Pass Verification Artifacts (AB-1053)
+- **E2E Spec**: `src/client/e2e/ab-1053-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1053-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 800ms holds).
+- **Screenshots**: `specs/reviews/assets/AB-1053-before.png` and `specs/reviews/assets/AB-1053-after.png`.
+- **Video**: `specs/reviews/videos/ab-1053.webm` (single self-contained walkthrough video for AB-1053 only).
+- **Review Pack**: `specs/reviews/AB-1053-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.

@@ -52,3 +52,11 @@ When any unit or E2E test fails, NEVER make speculative edits in a loop. You MUS
 
 - **No External Window Spawning**: Never call Start-Process or Invoke-Item (which spawn external terminal windows or Windows .ps1 file-association dialogs); run E2E tests directly inside src/client (
 pm run test:e2e) so Playwright's built-in webServer manages the server lifecycle cleanly.
+
+## First-Pass Definition of Done (Zero-Rework Standard)
+Every story or defect branch MUST satisfy ALL of the following before writing `specs/reviews/<ID>-review-pack.md`:
+1. **Real Execution Only**: Never write `"Assumed pass"`, `"(Pending run)"`, or placeholder text. Every build, test, lint, and Playwright command in the review pack must reflect an actual exit-code-0 run in this worktree.
+2. **Story-Scoped Captioned E2E Video (`UI-18`)**: Write ONLY `src/client/e2e/<id-lower>-walkthrough.spec.ts` (do NOT run the full E2E suite) using a burned-in step caption banner (`data-testid="e2e-caption"`, `800ms` holds per step) demonstrating all 3 behavioral outcomes (Valid success, Empty/Warning state, and Invalid/Forbidden error banner). Copy ONLY this story's `.webm` to `specs/reviews/videos/<id-lower>.webm`.
+3. **Clean Before & After Screenshots**: Capture `specs/reviews/assets/<ID>-before.png` and `specs/reviews/assets/<ID>-after.png` on the target UI view. Do NOT modify or add unrelated PNGs or videos from other stories.
+4. **Strict UTF-8 (No Mojibake)**: All `.ts`, `.html`, `.cs`, and `.md` files must be saved as clean UTF-8 without BOM; never introduce mojibake (`â€”`, `Â©`, `Ã `).
+5. **Self-Contained Review Pack**: `specs/reviews/<ID>-review-pack.md` must include `git diff --stat master`, exact API/DB verification output, and relative markdown links to `<ID>-before.png`, `<ID>-after.png`, and `videos/<id-lower>.webm` so the Product Owner can sign off without booting the branch.

@@ -20,17 +20,16 @@ test('AB-1061 Live Full-Stack Audit Trail Walkthrough', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 
   await page.goto('/builder');
-  const titleInput = page.locator('#estimate-title');
-  await titleInput.fill('Live SQL Audit Trail Verification');
-  await page.locator('button', { hasText: 'Save Estimate' }).first().click();
+  await page.locator('#estimate-title').fill('Live SQL Audit Trail Verification');
+  await page.locator('button.role-info').first().click();
+  await page.locator('.action-buttons button.btn-primary').click();
   await expect(page.locator('.govuk-notification-banner--success')).toBeVisible();
-  await showCaption(page, 'Step 1 (Live API): Created estimate in SQL Server 2025 (writes Created audit entry)', 2500);
+  await showCaption(page, 'Step 1 (Live SQL Server): Created estimate & saved Created audit entry', 2500);
 
-  const daysInput = page.locator('table tbody input[type="number"]').first();
-  await daysInput.fill('8');
-  await page.locator('button', { hasText: 'Save Estimate' }).first().click();
+  await page.locator('input.days-input').first().fill('8');
+  await page.locator('.action-buttons button.btn-primary').click();
   await expect(page.locator('.govuk-notification-banner--success')).toBeVisible();
-  await showCaption(page, 'Step 2 (Live API): Updated allocation & re-saved (writes Modified audit entry)', 2500);
+  await showCaption(page, 'Step 2 (Live SQL Server): Updated role allocation to 8 days & wrote Modified audit entry', 2500);
 
   await page.goto('/estimates');
   const targetRow = page.locator('tbody tr', { hasText: 'Live SQL Audit Trail Verification' }).first();
@@ -47,4 +46,3 @@ test('AB-1061 Live Full-Stack Audit Trail Walkthrough', async ({ page }) => {
   await expect(errBanner).toBeVisible();
   await showCaption(page, 'Outcome 3 (Error): GOV.UK error banner shown on audit API failure', 2500);
 });
-

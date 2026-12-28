@@ -1,4 +1,4 @@
-﻿Set-Location "$PSScriptRoot\.."
+Set-Location "$PSScriptRoot\.."
 Start-Service MSSQLSERVER -ErrorAction SilentlyContinue
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
     $env:Path += ";C:\Program Files\nodejs;$env:APPDATA\npm"
@@ -121,7 +121,7 @@ function Update-QueueItemStatus {
         $q | ConvertTo-Json -Depth 6 | Set-Content -Path $queuePath -Encoding UTF8
 
         $lines = @(
-            "# Live Daemon Brief — $(Get-Date -Format 'yyyy-MM-dd HH:mm')`n",
+            "# Live Daemon Brief ? $(Get-Date -Format 'yyyy-MM-dd HH:mm')`n",
             "| Priority | Story | Branch | Model | Status |",
             "|---|---|---|---|---|"
         )
@@ -145,9 +145,9 @@ function Test-WorktreeGates {
     if ($pack -match "\[BLOCKER\]|\(Screenshots not captured|\(Pending run\)|Assumed pass") {
         Write-Host "[GATE FAIL] Placeholder or [BLOCKER] in review pack" -ForegroundColor Red
         return $false
-    }
+    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u00a0|\u00c3\u00b9|\u00c3\u00a1" -EA SilentlyContinue
     $srcFiles = Get-ChildItem "$WtPath\src" -Recurse -Include *.ts,*.html,*.cs
-    $badUtf8 = $srcFiles | Select-String -Pattern "â€”|Â©|Ã |Ã¹|Ã¡" -ErrorAction SilentlyContinue
+    $badUtf8 = $srcFiles | Select-String -Pattern "???|??|? |??|??" -ErrorAction SilentlyContinue
     if ($badUtf8) {
         Write-Host "[GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red
         return $false
@@ -191,7 +191,7 @@ function Test-WorktreeGates {
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Worker Started ===" -ForegroundColor Green
 while ($true) {
     if ((Get-Item $ScriptPath).LastWriteTimeUtc -ne $InitialScriptWriteTime) {
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] run-daemon.ps1 updated — reloading..." -ForegroundColor Yellow
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] run-daemon.ps1 updated ? reloading..." -ForegroundColor Yellow
         & $ScriptPath
         exit
     }
@@ -208,7 +208,7 @@ while ($true) {
     $model = Get-AvailableModel -Config $config
     if (-not $model) {
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending"
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Quotas exhausted — sleeping 5m..." -ForegroundColor Yellow
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Quotas exhausted ? sleeping 5m..." -ForegroundColor Yellow
         Start-Sleep -Seconds 300
         continue
     }
@@ -255,10 +255,10 @@ while ($true) {
     $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"
 
     $p1 = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName."
-    $p2 = "Write src/client/e2e/${idLower}-walkthrough.spec.ts with burned-in captions (data-testid='e2e-caption', 800ms holds) covering all 3 outcomes."
-    $p3 = "Capture specs/reviews/assets/$($nextItem.id)-before.png and $($nextItem.id)-after.png on target UI."
-    $p4 = "Copy ONLY this story video to specs/reviews/videos/$idLower.webm and run ONLY npx playwright test e2e/${idLower}-walkthrough.spec.ts."
-    $p5 = "Write specs/reviews/$($nextItem.id)-review-pack.md. Do NOT merge to master."
+    $p2 = "Write src/client/e2e/" + $idLower + "-walkthrough.spec.ts with burned-in captions covering all 3 outcomes."
+    $p3 = "Capture specs/reviews/assets/" + $nextItem.id + "-before.png and " + $nextItem.id + "-after.png on target UI."
+    $p4 = "Copy ONLY this video to specs/reviews/videos/" + $idLower + ".webm and run ONLY npx playwright test e2e/" + $idLower + "-walkthrough.spec.ts."
+    $p5 = "Write specs/reviews/" + $nextItem.id + "-review-pack.md. Do NOT merge to master."
     $agentPrompt = "$p1 $p2 $p3 $p4 $p5"
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) (Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
@@ -266,7 +266,7 @@ while ($true) {
     opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
-    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "→|←|✱" -AllMatches).Matches.Count)
+    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "?|?|?" -AllMatches).Matches.Count)
     Add-QuotaUsage -Model $runModel -EstimatedTurns $stepCount -LogPath $tmp
 
     if (Select-String -Path $tmp -Pattern "RequestsPerDay|generate_content_free_tier_requests|daily.*quota|RESOURCE_EXHAUSTED" -Quiet) {

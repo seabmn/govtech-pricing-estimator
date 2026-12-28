@@ -42,3 +42,15 @@ pm run test:e2e once at final sign-off.
 
 - **UI-14 (Selective Walkthrough & Failure Videos):** Playwright retains video/traces on failure globally (etain-on-failure) and records walkthrough .webm videos (ideo: 'on') for new e2e/ab-XXXX-*.spec.ts feature scenarios (zero token cost). Keep 	est-results/ gitignored, and list the local .webm walkthrough path in Section 5 of specs/reviews/AB-XXXX-review-pack.md.
  Each 	est('Scenario: ...') in e2e/ab-XXXX-*.spec.ts produces its own short .webm video; list each scenario's clip individually in Section 5 as - **Scenario: <Title>**: [Watch Video](../../src/client/test-results/<folder>/video.webm).
+ Copy passing feature walkthrough .webm clips into specs/reviews/videos/ab-XXXX-<scenario>.webm (tracked in Git so they pull cleanly to any workstation) and link to ideos/ab-XXXX-<scenario>.webm in Section 5 of AB-XXXX-review-pack.md, while keeping raw src/client/test-results/ gitignored.
+
+- **UI-15 (GDS Action Feedback, Double-Click Protection & Configurable Timeouts)**:
+  - Every mutating `<button class="govuk-button">` MUST include `data-prevent-double-click="true"`, disable (`[disabled]="isBusy()"`, `[attr.aria-disabled]="isBusy()"`) while an async request is in flight, and switch to a localized active progress label (e.g., `"Saving…"` / `"Exporting…"`).
+  - Clear any prior notification banner when a new mutation starts and include a `HH:mm:ss` timestamp in success confirmations so repeated saves are visually unmistakable.
+  - Enforce a default `10,000 ms` HTTP timeout in a shared `HttpInterceptor` backed by an `HttpContextToken<number>(() => 10_000)` so long-running endpoints (e.g., CSV/Markdown exports) can opt into longer timeouts (`60_000 ms`) while slow/stalled calls fail politely with a localized GOV.UK error banner and re-enable buttons.
+
+- **UI-16 (True Before Screenshots):** Capture specs/reviews/assets/AB-XXXX-before.png BEFORE modifying any Angular template or component file so efore.png shows the actual baseline UI rather than the newly implemented feature.
+
+- **ANG-08 (Numeric Output Assertions on Every UI Control):** Every Playwright E2E test that toggles a commercial model, checkbox, discount, or role allocation MUST explicitly assert that Gross Total (and Save Estimate) remains visible and that its rendered £ text changes to the exact expected arithmetic value.
+
+- **ANG-10 (Valid, Warning & Invalid Button Outcome Coverage):** Every new UI action button in e2e/ab-XXXX-<feature>.spec.ts MUST be clicked against the real API and assert rendered UI output across **valid** (success state), **warning** (validation/audit findings), and **invalid** (error banner/400-403) outcomes, while exhaustive field/role permutations live in fast .NET WebApplicationFactory API specs.

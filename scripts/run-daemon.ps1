@@ -43,9 +43,41 @@ function Get-SecondsUntilPacificMidnight {
 
 function Write-JsonAtomic {
     param([string]$TargetPath, $Object)
-    $tmp = "$TargetPath.$([Guid]::NewGuid().ToString('N')).tmp"
-    $Object | ConvertTo-Json -Depth 6 | Set-Content -Path $tmp -Encoding UTF8
-    Move-Item -Path $tmp -Destination $TargetPath -Force
+    $json = $Object | ConvertTo-Json -Depth 6
+    if ([string]::IsNullOrWhiteSpace($json)) { throw "FAIL-CLOSED: Empty JSON serialization for $TargetPath" }
+    $fullTarget = [System.IO.Path]::GetFullPath($TargetPath)
+    $tmp = "$fullTarget.$([Guid]::NewGuid().ToString('N')).tmp"
+    $bak = "$fullTarget.bak"
+    [System.IO.File]::WriteAllText($tmp, $json, [System.Text.UTF8Encoding]::new($false))
+    try {
+        if (Test-Path $fullTarget) {
+            [System.IO.File]::Replace($tmp, $fullTarget, $bak, $true)
+        } else {
+            [System.IO.File]::Move($tmp, $fullTarget)
+        }
+    } finally {
+        if (Test-Path $tmp) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
+    }
+}
+
+function Get-ProviderErrorClassification {
+    param([string]$LogText)
+    if ($LogText -match "API_KEY_INVALID|PERMISSION_DENIED|UNAUTHENTICATED|401 Unauthorized|403 Forbidden") {
+        return "auth"
+    }
+    if ($LogText -match "RequestsPerDay|generate_content_free_tier_requests|PerDay") {
+        return "daily_rpd"
+    }
+    if ($LogText -match "PerMinute|RequestsPerMinute|TokensPerMinute|rate limit|Too Many Requests") {
+        return "rpm_tpm"
+    }
+    if ($LogText -match "500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded") {
+        return "upstream_5xx"
+    }
+    if ($LogText -match "429|RESOURCE_EXHAUSTED|quota") {
+        return "unknown"
+    }
+    return "none"
 }
 
 function Get-QuotaState {
@@ -117,7 +149,12 @@ function Claim-NextPendingStory {
         $acq = $mtx.WaitOne(10000)
         if (-not $acq) { return $null }
         $cfg = Get-Content $queuePath -Raw | ConvertFrom-Json
-        foreach ($x in $cfg.items) { if ($x.status -eq "in_progress" -and $x.claimedAtUtc -and ([DateTime]::UtcNow - [DateTime]::Parse($x.claimedAtUtc)).TotalMinutes -gt 60) { $x.status = "pending" } }; $item = $cfg.items | Where-Object { $_.status -eq "pending" } | Sort-Object priority | Select-Object -First 1
+        foreach ($x in $cfg.items) {
+            if ($x.status -eq "in_progress" -and $x.claimedAtUtc -and ([DateTime]::UtcNow - [DateTime]::Parse($x.claimedAtUtc)).TotalMinutes -gt 60) {
+                $x.status = "pending"
+            }
+        }
+        $item = $cfg.items | Where-Object { $_.status -eq "pending" } | Sort-Object priority | Select-Object -First 1
         if (-not $item) { return $null }
         foreach ($i in $cfg.items) {
             if ($i.id -eq $item.id) {
@@ -157,7 +194,7 @@ function Update-QueueItemStatus {
 }
 
 function Test-WorktreeGates {
-    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort, [datetime]$RunStartedUtc)
+    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort, [datetime]$RunStartedUtc, [string]$RunId)
     if (-not (Test-Path $ReviewPackPath)) { Write-Host "[GATE FAIL] Missing review pack" -ForegroundColor Red; return $false }
     $packItem = Get-Item $ReviewPackPath
     if ($packItem.LastWriteTimeUtc -lt $RunStartedUtc) { Write-Host "[GATE FAIL] Stale review pack from earlier run" -ForegroundColor Red; return $false }
@@ -191,7 +228,8 @@ function Test-WorktreeGates {
         $apiProc = Start-Process -FilePath "dotnet" -ArgumentList "run --no-build --project `"$WtPath\src\Pricing.Api\Pricing.Api.csproj`" --urls http://127.0.0.1:$ApiPort" -PassThru -WindowStyle Hidden
         Start-Sleep -Seconds 5
         npm --prefix "$WtPath\src\client" run test:e2e -- "e2e/$idLower-walkthrough.spec.ts" --project=feature-walkthrough --output=../../specs/reviews/videos
-        if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] Playwright spec failed" -ForegroundColor Red; return $false }
+        $e2eExit = $LASTEXITCODE
+        if ($e2eExit -ne 0) { Write-Host "[GATE FAIL] Playwright assertions failed (exit $e2eExit)" -ForegroundColor Red; return $false }
 
         $runVids = Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 1024 }
         if (-not $runVids -or $runVids.Count -ne 1) {
@@ -205,12 +243,17 @@ function Test-WorktreeGates {
             Write-Host "[GATE FAIL] Invalid WebM header on $targetVid" -ForegroundColor Red; return $false
         }
         $sha = (git rev-parse HEAD).Trim()
+        $vidHash = (Get-FileHash -Path $targetVid -Algorithm SHA256).Hash.ToLower()
         $manifest = [PSCustomObject]@{
             storyId = $Id
+            runId = $RunId
             commitSha = $sha
-            recordedAtUtc = [DateTime]::UtcNow.ToString("o")
+            originalVideoPath = $runVids[0].FullName
             videoFile = "specs/reviews/videos/$idLower.webm"
+            sha256 = $vidHash
             sizeBytes = (Get-Item $targetVid).Length
+            e2eExitCode = $e2eExit
+            verifiedAtUtc = [DateTime]::UtcNow.ToString("o")
         }
         Write-JsonAtomic -TargetPath "$WtPath\specs\reviews\videos\$idLower-manifest.json" -Object $manifest
         return $true
@@ -227,7 +270,6 @@ Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Start
 $storiesProcessed = 0
 while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     $cfgSnapshot = Get-Content $queuePath -Raw | ConvertFrom-Json
-    # P0-02: Check quota availability BEFORE claiming a story
     $model = Get-AvailableModel -Config $cfgSnapshot -Policy $policy
     if (-not $model) {
         $waitSec = Get-SecondsUntilPacificMidnight
@@ -246,6 +288,7 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     $storiesProcessed++
     $config = $claim.Config
     $nextItem = $claim.Item
+    $runId = [Guid]::NewGuid().ToString("N")
     $runStartedUtc = [DateTime]::UtcNow
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
@@ -260,7 +303,6 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
         git worktree add -b $nextItem.branch $wt master | Out-Null
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
     } else {
-        # P0-06: Fail closed on dirty worktree ? never discard uncommitted work
         $dirty = git -C $wt status --porcelain
         if ($dirty) {
             Write-Host "[PREFLIGHT FAIL] Dirty worktree in $wt ? halting story without destructive reset" -ForegroundColor Red
@@ -284,7 +326,7 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
 
     $agentPrompt = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName. Write src/client/e2e/$idLower-walkthrough.spec.ts with burned-in captions at top: 12px and 2500ms holds covering all 3 outcomes against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/$idLower-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/$($nextItem.id)-review-pack.md. Do NOT merge to master."
 
-    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) (Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
+    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
     opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
@@ -292,23 +334,40 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
     Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount
 
-    # P0-02: Separate daily RPD exhaustion from short-lived RPM/TPM 429s
-    if (Select-String -Path $tmp -Pattern "RequestsPerDay|generate_content_free_tier_requests|daily.*quota" -Quiet) {
+    $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
+    $errClass = Get-ProviderErrorClassification -LogText $logRaw
+    if ($errClass -eq "auth") {
+        Write-Host "[FAIL-CLOSED] Authentication error on $runModel ? stopping worker immediately" -ForegroundColor Red
+        Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "auth_failed"
+        exit 1
+    }
+    if ($errClass -eq "daily_rpd") {
         Mark-ModelExhaustedToday -Model $runModel -Cap ([int]$policy.dailyCapPerModel)
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "rpd_exhausted"
         $storiesProcessed--
         continue
     }
-    if (Select-String -Path $tmp -Pattern "429|RESOURCE_EXHAUSTED|Too Many Requests" -Quiet) {
-        Write-Host "[RPM BACKOFF] Transient 429 on $runModel ? backing off $($policy.rpmBackoffSeconds)s without exhausting day" -ForegroundColor Yellow
+    if ($errClass -eq "rpm_tpm") {
+        Write-Host "[RPM BACKOFF] Temporary rate limit on $runModel ? backing off $($policy.rpmBackoffSeconds)s without exhausting day" -ForegroundColor Yellow
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "rpm_backoff"
         $storiesProcessed--
         Start-Sleep -Seconds ([int]$policy.rpmBackoffSeconds)
         continue
     }
+    if ($errClass -eq "upstream_5xx") {
+        Write-Host "[UPSTREAM 5XX] Transient provider outage ? backing off 30s" -ForegroundColor Yellow
+        Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "upstream_5xx"
+        $storiesProcessed--
+        Start-Sleep -Seconds 30
+        continue
+    }
+    if ($errClass -eq "unknown") {
+        Write-Host "[FAIL-CLOSED] Unknown quota/provider error on $runModel ? pausing story and halting safely" -ForegroundColor Red
+        Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "unknown_provider_error"
+        exit 1
+    }
 
-    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc) {
-        # P0-04: Verify git add & git commit exit codes before setting READY FOR REVIEW
+    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc -RunId $runId) {
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_add_failed"; continue }
@@ -326,4 +385,3 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     }
     Start-Sleep -Seconds 10
 }
-

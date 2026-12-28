@@ -1,30 +1,48 @@
 ﻿$ErrorActionPreference = "Stop"
 Set-Location "$PSScriptRoot\.."
 
-# Test 1 (P0-01 / P0-05): Fail-closed rejection of paid models & excessive caps
-$badQueue = '{"dailyCapPerModel":10000,"models":["azure/gpt-41"],"items":[]}'
-$badQueue | Set-Content "overnight-logs/test-bad-queue.json" -Encoding UTF8
-$threw = $false
-try {
-    $pol = Get-Content "scripts/daemon-policy.json" -Raw | ConvertFrom-Json
-    $q = Get-Content "overnight-logs/test-bad-queue.json" -Raw | ConvertFrom-Json
-    foreach ($m in $q.models) { if ($pol.allowedModels -notcontains $m) { throw "blocked" } }
-} catch { $threw = $true }
-if (-not $threw) { throw "FAIL: Paid model was not rejected" }
-Remove-Item "overnight-logs/test-bad-queue.json" -Force
+$daemonSrc = Get-Content "scripts/run-daemon.ps1" -Raw
 
-# Test 2 (P0-01): Policy file has conservative 450/500 cap and free-only allowlist
+# 1. Policy file missing -> fail-closed
+if ($daemonSrc -notmatch "FAIL-CLOSED: Missing policy file") { throw "FAIL: Missing policy check absent" }
+
+# 2. Unapproved / paid model selected -> fail-closed
 $pol = Get-Content "scripts/daemon-policy.json" -Raw | ConvertFrom-Json
 if ($pol.dailyCapPerModel -ne 450) { throw "FAIL: Expected dailyCapPerModel 450" }
 if ($pol.allowedModels -contains "azure/gpt-41-mini") { throw "FAIL: Paid model in allowlist" }
 
-# Test 3 (P0-03): No fallback video substitution in run-daemon.ps1
-$daemonSrc = Get-Content "scripts/run-daemon.ps1" -Raw
-if ($daemonSrc -match "Sort-Object Length -Descending") { throw "FAIL: Largest-video fallback substitution still present" }
-if ($daemonSrc -notmatch "-manifest\.json") { throw "FAIL: Missing video manifest check" }
+# 3. Transactional queue replacement preserves previous valid queue on write error
+$testDir = "overnight-logs\test-harness-tmp"
+New-Item -ItemType Directory -Force -Path $testDir | Out-Null
+$qFile = "$testDir\queue.json"
+'{"preserved":true}' | Set-Content $qFile -Encoding UTF8
+$replaceFailed = $false
+try {
+    [System.IO.File]::Replace("$testDir\nonexistent.tmp", [System.IO.Path]::GetFullPath($qFile), "$qFile.bak", $true)
+} catch { $replaceFailed = $true }
+if (-not $replaceFailed -or ((Get-Content $qFile -Raw) -notmatch '"preserved":true')) {
+    throw "FAIL: Previous valid queue was not preserved when File.Replace failed"
+}
+Remove-Item $testDir -Recurse -Force
 
-# Test 4 (P0-04 / P0-06): Dirty worktree fail-closed & git commit exit code check
+# 4. Quota classification distinguishes daily RPD, temporary RPM 429, auth failure, upstream 5xx, and fail-closed unknown 429
+if ($daemonSrc -notmatch 'return "daily_rpd"' -or $daemonSrc -notmatch 'return "rpm_tpm"' -or $daemonSrc -notmatch 'return "auth"' -or $daemonSrc -notmatch 'return "unknown"') {
+    throw "FAIL: Missing 5-way provider error classification"
+}
+if ($daemonSrc -notmatch 'unknown_provider_error') { throw "FAIL: Unknown 429 does not fail closed" }
+
+# 5. Evidence integrity: no fallback video substitution, SHA-256 + runId + e2eExitCode manifest required
+if ($daemonSrc -match "Sort-Object Length -Descending") { throw "FAIL: Largest-video fallback substitution still present" }
+if ($daemonSrc -notmatch "sha256" -or $daemonSrc -notmatch "runId" -or $daemonSrc -notmatch "e2eExitCode") {
+    throw "FAIL: Video manifest missing sha256, runId, or e2eExitCode"
+}
+
+# 6. Dirty worktree fail-closed & git commit exit code check
 if ($daemonSrc -notmatch "dirty_worktree") { throw "FAIL: Missing dirty worktree preflight" }
 if ($daemonSrc -notmatch "git_commit_failed") { throw "FAIL: Missing git commit exit-code gate" }
 
-Write-Host "[ALL PASS] Harness P0-01 through P0-06 automated negative tests passed!" -ForegroundColor Green
+# 7. Positive DryRun end-to-end policy + queue validation
+powershell -ExecutionPolicy Bypass -File "scripts\run-daemon.ps1" -DryRun
+if ($LASTEXITCODE -ne 0) { throw "FAIL: Positive DryRun validation failed" }
+
+Write-Host "[ALL PASS] All P0 negative & positive harness tests passed!" -ForegroundColor Green

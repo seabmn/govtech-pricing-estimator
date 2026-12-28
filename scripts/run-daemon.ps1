@@ -273,7 +273,7 @@ while ($true) {
         continue
     }
 
-    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -ApiPort ([int]$nextItem.port)) {
+    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port)) {
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -297,6 +297,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

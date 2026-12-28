@@ -76,7 +76,7 @@ function Get-AvailableModel {
     foreach ($m in $Config.models) {
         $hasProp = $state.counts.PSObject.Properties[$m]
         $used = if ($hasProp) { [int]$state.counts.$m } else { 0 }
-        $cap = if ($m -like "azure/*") { 2000 } else { [int]$Config.dailyCapPerModel }
+        $cap = if ($m -like "azure*") { 2000 } else { [int]$Config.dailyCapPerModel }
         if ($used -lt $cap) { return $m }
     }
     return $null
@@ -187,7 +187,7 @@ function Test-WorktreeGates {
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Worker Started ===" -ForegroundColor Green
-$storiesProcessed = 0; while ($storiesProcessed -lt 10) { if ((Get-QuotaState).azureSpendGbp -ge 25.0) { Write-Host "[STOP] Azure spend cap GBP 5.00 reached" -ForegroundColor Yellow; break }; $storiesProcessed++;
+$storiesProcessed = 0; while ($storiesProcessed -lt 3) { if ((Get-QuotaState).azureSpendGbp -ge 10.0) { Write-Host "[STOP] Azure spend cap GBP 5.00 reached" -ForegroundColor Yellow; break }; $storiesProcessed++;
     if ((Get-Item $ScriptPath).LastWriteTimeUtc -ne $InitialScriptWriteTime) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] run-daemon.ps1 updated ? reloading..." -ForegroundColor Yellow
         & $ScriptPath
@@ -297,6 +297,7 @@ $storiesProcessed = 0; while ($storiesProcessed -lt 10) { if ((Get-QuotaState).a
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

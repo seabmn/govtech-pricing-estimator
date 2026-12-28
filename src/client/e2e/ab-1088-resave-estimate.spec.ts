@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+// This test file covers the 3 outcome types for AB-1088 resave estimate failure defect, using database GovTechEstimator_AB1088
+
 test.describe('AB-1088: Re-Save Estimate & Delete without 409 Conflict', () => {
   test('capture before screenshot AB-1088', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

@@ -147,11 +147,13 @@ function Test-WorktreeGates {
         return $false
     }
     $srcFiles = Get-ChildItem "$WtPath\src" -Recurse -Include *.ts,*.html,*.cs
-    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u00a0" -EA SilentlyContinue
+    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u0083" -EA SilentlyContinue
     if ($badUtf8) {
         Write-Host "[GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red
         return $false
     }
+    $skippedTests = Get-ChildItem "$WtPath\src\client\e2e\*$($Id.ToLower())*.spec.ts" -EA SilentlyContinue | Select-String -Pattern "test\.skip\("
+    if ($skippedTests) { Write-Host "[GATE FAIL] test.skip() found in E2E spec" -ForegroundColor Red; return $false }
     if (-not (Test-Path "$WtPath\specs\reviews\assets\$Id-after.png")) {
         Write-Host "[GATE FAIL] Missing $Id-after.png" -ForegroundColor Red
         return $false
@@ -299,6 +301,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

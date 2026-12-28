@@ -45,7 +45,7 @@ function Write-JsonAtomic {
     param([string]$TargetPath, $Object)
     $json = $Object | ConvertTo-Json -Depth 6
     if ([string]::IsNullOrWhiteSpace($json)) { throw "FAIL-CLOSED: Empty JSON serialization for $TargetPath" }
-    $fullTarget = [System.IO.Path]::GetFullPath($TargetPath)
+    $fullTarget = Join-Path $PWD.Path $TargetPath
     $tmp = "$fullTarget.$([Guid]::NewGuid().ToString('N')).tmp"
     $bak = "$fullTarget.bak"
     [System.IO.File]::WriteAllText($tmp, $json, [System.Text.UTF8Encoding]::new($false))
@@ -385,3 +385,4 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     }
     Start-Sleep -Seconds 10
 }
+

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Pricing.Api;
 using Pricing.Application;
 using Pricing.Domain;
@@ -116,30 +116,8 @@ public class EstimateServiceTests
         using var dbContext = GetInMemoryDbContext();
         await DbInitializer.SeedAsync(dbContext);
 
-<<<<<<< HEAD
         var v1 = await dbContext.RateCardVersions.FirstAsync(v => v.VersionLabel == "v1.0");
         v1.IsLocked = true;
-=======
-        var rateCardVersion = new RateCardVersionEntity
-        {
-            Id = Guid.NewGuid(),
-            VersionLabel = "v2.0-locked",
-            IsLocked = true
-        };
-        dbContext.RateCardVersions.Add(rateCardVersion);
-
-        var estimate = new Estimate
-        {
-            Id = Guid.NewGuid(),
-            RowVersion = new byte[] { 1, 2, 3, 4 },
-            Title = "Locked Estimate",
-            RateCardVersionId = rateCardVersion.Id,
-            Subtotal = 1000m,
-            NetTotal = 1000m,
-            GrossTotal = 1000m
-        };
-        dbContext.Estimates.Add(estimate);
->>>>>>> master
         await dbContext.SaveChangesAsync();
 
         var repo = new SqlEstimateRepository(dbContext);

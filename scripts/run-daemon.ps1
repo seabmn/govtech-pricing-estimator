@@ -1,4 +1,6 @@
-﻿Set-Location "$PSScriptRoot\.."
+﻿$ScriptPath = $PSCommandPath
+$InitialScriptWriteTime = (Get-Item $ScriptPath).LastWriteTimeUtc
+Set-Location "$PSScriptRoot\.."
 Start-Service MSSQLSERVER -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path "overnight-logs", "specs/reviews" | Out-Null
 
@@ -141,6 +143,11 @@ function Update-QueueItemStatus {
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
 while ($true) {
+    if ((Get-Item $ScriptPath).LastWriteTimeUtc -ne $InitialScriptWriteTime) {
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] scripts/run-daemon.ps1 updated on disk — auto-reloading fresh script..." -ForegroundColor Yellow
+        & $ScriptPath
+        exit
+    }
     $config = Get-Content $queuePath -Raw | ConvertFrom-Json
     $nextItem = $config.items | Where-Object { $_.status -eq "pending" } | Sort-Object priority | Select-Object -First 1
 
@@ -224,6 +231,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 20
 }
+
 
 
 

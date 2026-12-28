@@ -9,7 +9,7 @@
                   {
                       "id":  "AB-1088",
                       "priority":  1,
-                      "status":  "in_progress",
+                      "status":  "pending",
                       "branch":  "fix/AB-1088-resave-and-delete-v1",
                       "spec":  "backlog/defects/AB-1088-resave-estimate-failure.md",
                       "port":  5088,
@@ -30,13 +30,13 @@
                   {
                       "id":  "AB-1089",
                       "priority":  1,
-                      "status":  "in_progress",
+                      "status":  "pending",
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "retries":  1,
-                      "lastModel":  "azure/gpt-41-mini"
+                      "lastModel":  "azure/gpt-41-mini",
+                      "retries":  0
                   },
                   {
                       "id":  "AB-1090",
@@ -80,7 +80,7 @@
                   {
                       "id":  "AB-1061",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "in_progress",
                       "branch":  "feat/AB-1061-production-observability",
                       "spec":  "backlog/ready/AB-1061-production-observability-auditing.md",
                       "port":  5061,
@@ -91,7 +91,7 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "in_progress",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,

@@ -136,7 +136,7 @@ function Update-QueueItemStatus {
 }
 
 function Test-WorktreeGates {
-    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath)
+    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort = 5194)
     if (-not (Test-Path $ReviewPackPath)) {
         Write-Host "[GATE FAIL] Missing review pack" -ForegroundColor Red
         return $false
@@ -176,7 +176,7 @@ function Test-WorktreeGates {
             Write-Host "[GATE FAIL] Missing *$idLower*.spec.ts" -ForegroundColor Red
             return $false
         }
-        $apiProc = Start-Process -FilePath "dotnet" -ArgumentList "run --no-build --project `"$WtPath\src\Pricing.Api\Pricing.Api.csproj`" --urls http://127.0.0.1:5194" -PassThru -WindowStyle Hidden; Start-Sleep -Seconds 5; $relSpecs = $specFiles | ForEach-Object { "e2e/$($_.Name)" }
+        $apiProc = Start-Process -FilePath "dotnet" -ArgumentList "run --no-build --project `"$WtPath\src\Pricing.Api\Pricing.Api.csproj`" --urls http://127.0.0.1:$ApiPort" -PassThru -WindowStyle Hidden; Start-Sleep -Seconds 5; $relSpecs = $specFiles | ForEach-Object { "e2e/$($_.Name)" }
         npm --prefix "$WtPath\src\client" run test:e2e -- @relSpecs --project=feature-walkthrough --output=../../specs/reviews/videos
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[GATE FAIL] Playwright spec failed" -ForegroundColor Red
@@ -250,7 +250,7 @@ while ($true) {
     New-Item -ItemType Directory -Force -Path "$wt\specs\reviews\assets", "$wt\specs\reviews\videos" | Out-Null
 
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
-    $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"; $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
+    $env:ASPNETCORE_URLS = "http://127.0.0.1:$($nextItem.port)"; $env:API_PORT = [string]$nextItem.port; $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
     $p1 = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName."
     $p2 = "Write src/client/e2e/" + $idLower + "-walkthrough.spec.ts with burned-in captions covering all 3 outcomes."
@@ -273,7 +273,7 @@ while ($true) {
         continue
     }
 
-    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack) {
+    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port)) {
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -297,6 +297,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

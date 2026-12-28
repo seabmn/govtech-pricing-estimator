@@ -257,7 +257,7 @@ while ($true) {
     $p1 = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName."
     $p2 = "Write src/client/e2e/" + $idLower + "-walkthrough.spec.ts with burned-in captions covering all 3 outcomes."
     $p3 = "Capture specs/reviews/assets/" + $nextItem.id + "-before.png and " + $nextItem.id + "-after.png on target UI."
-    $p4 = "Copy ONLY this video to specs/reviews/videos/" + $idLower + ".webm and run ONLY npx playwright test e2e/" + $idLower + "-walkthrough.spec.ts."
+    $p4 = "Run ONLY npm --prefix src/client exec -- playwright test e2e/" + $idLower + "-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos and copy video.webm to specs/reviews/videos/" + $idLower + ".webm."
     $p5 = "Write specs/reviews/" + $nextItem.id + "-review-pack.md. Do NOT merge to master."
     $agentPrompt = "$p1 $p2 $p3 $p4 $p5"
 
@@ -299,6 +299,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

@@ -148,6 +148,7 @@ function Test-WorktreeGates {
     }
     $srcFiles = Get-ChildItem "$WtPath\src" -Recurse -Include *.ts,*.html,*.cs
     $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u0083" -EA SilentlyContinue
+    if (-not (Select-String -Path "$WtPath\src\client\src\app\i18n.ts" -Pattern "appTitle:" -Quiet)) { Write-Host "[GATE FAIL] i18n.ts missing core keys (appTitle)" -ForegroundColor Red; return $false }
     if ($badUtf8) {
         Write-Host "[GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red
         return $false
@@ -296,6 +297,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

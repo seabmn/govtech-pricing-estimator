@@ -1,4 +1,9 @@
-param([switch]$DryRun, [string]$PolicyPath = "scripts/daemon-policy.json")
+param(
+    [switch]$DryRun,
+    [int]$MaxStories = 0,
+    [string]$StartAfterLocal = "",
+    [string]$PolicyPath = "scripts/daemon-policy.json"
+)
 
 Set-Location "$PSScriptRoot\.."
 Start-Service MSSQLSERVER -ErrorAction SilentlyContinue
@@ -71,7 +76,7 @@ function Get-ProviderErrorClassification {
     if ($LogText -match "PerMinute|RequestsPerMinute|TokensPerMinute|rate limit|Too Many Requests") {
         return "rpm_tpm"
     }
-    if ($LogText -match "500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded") {
+    if ($LogText -match "500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded|UnknownError|Unexpected server error") {
         return "upstream_5xx"
     }
     if ($LogText -match "429|RESOURCE_EXHAUSTED|quota") {
@@ -194,7 +199,7 @@ function Update-QueueItemStatus {
 }
 
 function Test-WorktreeGates {
-    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort, [datetime]$RunStartedUtc, [string]$RunId)
+    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort, [datetime]$RunStartedUtc, [string]$RunId, $Profile)
     if (-not (Test-Path $ReviewPackPath)) { Write-Host "[GATE FAIL] Missing review pack" -ForegroundColor Red; return $false }
     $packItem = Get-Item $ReviewPackPath
     if ($packItem.LastWriteTimeUtc -lt $RunStartedUtc) { Write-Host "[GATE FAIL] Stale review pack from earlier run" -ForegroundColor Red; return $false }
@@ -202,60 +207,64 @@ function Test-WorktreeGates {
     if ($pack -match "\[BLOCKER\]|\(Screenshots not captured|\(Pending run\)|Assumed pass") {
         Write-Host "[GATE FAIL] Placeholder or [BLOCKER] in review pack" -ForegroundColor Red; return $false
     }
-    if (-not (Select-String -Path "$WtPath\src\client\src\app\i18n.ts" -Pattern "appTitle:" -Quiet)) {
-        Write-Host "[GATE FAIL] i18n.ts missing core keys (appTitle)" -ForegroundColor Red; return $false
-    }
-    $idLower = $Id.ToLower()
-    $skippedTests = Get-ChildItem "$WtPath\src\client\e2e\*$idLower*.spec.ts" -EA SilentlyContinue | Select-String -Pattern "test\.skip\("
-    if ($skippedTests) { Write-Host "[GATE FAIL] test.skip() found in E2E spec" -ForegroundColor Red; return $false }
 
     Push-Location $WtPath
     $apiProc = $null
     try {
-        dotnet build GovTechEstimator.slnx --warnaserror -v quiet
-        if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] dotnet build" -ForegroundColor Red; return $false }
-        dotnet test tests/Pricing.Tests/Pricing.Tests.csproj --no-build -v quiet
-        if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] dotnet test" -ForegroundColor Red; return $false }
-        npm --prefix "$WtPath\src\client" run lint --silent
-        if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] lint" -ForegroundColor Red; return $false }
-        npm --prefix "$WtPath\src\client" run build --silent
-        if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] ng build" -ForegroundColor Red; return $false }
-
-        $wtSpec = "$WtPath\src\client\e2e\$idLower-walkthrough.spec.ts"
-        if (-not (Test-Path $wtSpec)) { Write-Host "[GATE FAIL] Missing $idLower-walkthrough.spec.ts" -ForegroundColor Red; return $false }
-
-        Remove-Item "$WtPath\specs\reviews\videos\*" -Recurse -Force -ErrorAction SilentlyContinue
-        $apiProc = Start-Process -FilePath "dotnet" -ArgumentList "run --no-build --project `"$WtPath\src\Pricing.Api\Pricing.Api.csproj`" --urls http://127.0.0.1:$ApiPort" -PassThru -WindowStyle Hidden
-        Start-Sleep -Seconds 5
-        npm --prefix "$WtPath\src\client" run test:e2e -- "e2e/$idLower-walkthrough.spec.ts" --project=feature-walkthrough --output=../../specs/reviews/videos
-        $e2eExit = $LASTEXITCODE
-        if ($e2eExit -ne 0) { Write-Host "[GATE FAIL] Playwright assertions failed (exit $e2eExit)" -ForegroundColor Red; return $false }
-
-        $runVids = Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 1024 }
-        if (-not $runVids -or $runVids.Count -ne 1) {
-            Write-Host "[GATE FAIL] Expected exactly 1 current-run video.webm (no fallback substitution)" -ForegroundColor Red
-            return $false
+        if ($Profile.requireDotnet) {
+            dotnet build GovTechEstimator.slnx --warnaserror -v quiet
+            if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] dotnet build" -ForegroundColor Red; return $false }
+            dotnet test tests/Pricing.Tests/Pricing.Tests.csproj --no-build -v quiet
+            if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] dotnet test" -ForegroundColor Red; return $false }
         }
-        $targetVid = "$WtPath\specs\reviews\videos\$idLower.webm"
-        Copy-Item $runVids[0].FullName $targetVid -Force
-        $hdr = [System.IO.File]::ReadAllBytes($targetVid)[0..3]
-        if ($hdr[0] -ne 0x1A -or $hdr[1] -ne 0x45 -or $hdr[2] -ne 0xDF -or $hdr[3] -ne 0xA3) {
-            Write-Host "[GATE FAIL] Invalid WebM header on $targetVid" -ForegroundColor Red; return $false
+        if ($Profile.requireClient) {
+            if (-not (Select-String -Path "$WtPath\src\client\src\app\i18n.ts" -Pattern "appTitle:" -Quiet)) {
+                Write-Host "[GATE FAIL] i18n.ts missing core keys (appTitle)" -ForegroundColor Red; return $false
+            }
+            npm --prefix "$WtPath\src\client" run lint --silent
+            if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] lint" -ForegroundColor Red; return $false }
+            npm --prefix "$WtPath\src\client" run build --silent
+            if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] ng build" -ForegroundColor Red; return $false }
         }
-        $sha = (git rev-parse HEAD).Trim()
-        $vidHash = (Get-FileHash -Path $targetVid -Algorithm SHA256).Hash.ToLower()
-        $manifest = [PSCustomObject]@{
-            storyId = $Id
-            runId = $RunId
-            commitSha = $sha
-            originalVideoPath = $runVids[0].FullName
-            videoFile = "specs/reviews/videos/$idLower.webm"
-            sha256 = $vidHash
-            sizeBytes = (Get-Item $targetVid).Length
-            e2eExitCode = $e2eExit
-            verifiedAtUtc = [DateTime]::UtcNow.ToString("o")
+        if ($Profile.requireVideo) {
+            $idLower = $Id.ToLower()
+            $wtSpec = "$WtPath\src\client\e2e\$idLower-walkthrough.spec.ts"
+            if (-not (Test-Path $wtSpec)) { Write-Host "[GATE FAIL] Missing $idLower-walkthrough.spec.ts" -ForegroundColor Red; return $false }
+            if (Select-String -Path $wtSpec -Pattern "test\.skip\(" -Quiet) { Write-Host "[GATE FAIL] test.skip() found in E2E spec" -ForegroundColor Red; return $false }
+
+            Remove-Item "$WtPath\specs\reviews\videos\*" -Recurse -Force -ErrorAction SilentlyContinue
+            $apiProc = Start-Process -FilePath "dotnet" -ArgumentList "run --no-build --project `"$WtPath\src\Pricing.Api\Pricing.Api.csproj`" --urls http://127.0.0.1:$ApiPort" -PassThru -WindowStyle Hidden
+            Start-Sleep -Seconds 5
+            npm --prefix "$WtPath\src\client" run test:e2e -- "e2e/$idLower-walkthrough.spec.ts" --project=feature-walkthrough --output=../../specs/reviews/videos
+            $e2eExit = $LASTEXITCODE
+            if ($e2eExit -ne 0) { Write-Host "[GATE FAIL] Playwright assertions failed (exit $e2eExit)" -ForegroundColor Red; return $false }
+
+            $runVids = Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 1024 }
+            if (-not $runVids -or $runVids.Count -ne 1) {
+                Write-Host "[GATE FAIL] Expected exactly 1 current-run video.webm" -ForegroundColor Red
+                return $false
+            }
+            $targetVid = "$WtPath\specs\reviews\videos\$idLower.webm"
+            Copy-Item $runVids[0].FullName $targetVid -Force
+            $hdr = [System.IO.File]::ReadAllBytes($targetVid)[0..3]
+            if ($hdr[0] -ne 0x1A -or $hdr[1] -ne 0x45 -or $hdr[2] -ne 0xDF -or $hdr[3] -ne 0xA3) {
+                Write-Host "[GATE FAIL] Invalid WebM header on $targetVid" -ForegroundColor Red; return $false
+            }
+            $sha = (git rev-parse HEAD).Trim()
+            $vidHash = (Get-FileHash -Path $targetVid -Algorithm SHA256).Hash.ToLower()
+            $manifest = [PSCustomObject]@{
+                storyId = $Id
+                runId = $RunId
+                commitSha = $sha
+                originalVideoPath = $runVids[0].FullName
+                videoFile = "specs/reviews/videos/$idLower.webm"
+                sha256 = $vidHash
+                sizeBytes = (Get-Item $targetVid).Length
+                e2eExitCode = $e2eExit
+                verifiedAtUtc = [DateTime]::UtcNow.ToString("o")
+            }
+            Write-JsonAtomic -TargetPath "$WtPath\specs\reviews\videos\$idLower-manifest.json" -Object $manifest
         }
-        Write-JsonAtomic -TargetPath "$WtPath\specs\reviews\videos\$idLower-manifest.json" -Object $manifest
         return $true
     } finally {
         if ($apiProc -and -not $apiProc.HasExited) { taskkill /PID $apiProc.Id /T /F 2>$null | Out-Null }
@@ -264,11 +273,20 @@ function Test-WorktreeGates {
 }
 
 $policy = Test-DaemonPolicy -Path $PolicyPath -QueueFile $queuePath
-if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun)." -ForegroundColor Green; exit 0 }
+$storyLimit = if ($MaxStories -gt 0) { $MaxStories } else { [int]$policy.maxStoriesPerRun }
+if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun, MaxStories=$storyLimit)." -ForegroundColor Green; exit 0 }
 
-Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Started (Cap: $($policy.dailyCapPerModel) est. req/model, Max Stories: $($policy.maxStoriesPerRun)) ===" -ForegroundColor Green
+if ($StartAfterLocal) {
+    $targetLocal = [DateTime]::Parse($StartAfterLocal)
+    if ($targetLocal -lt (Get-Date)) { $targetLocal = $targetLocal.AddDays(1) }
+    $delaySec = [int][Math]::Ceiling(($targetLocal - (Get-Date)).TotalSeconds)
+    Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Scheduled start at $($targetLocal.ToString('yyyy-MM-dd HH:mm')) ? sleeping ${delaySec}s ===" -ForegroundColor Yellow
+    Start-Sleep -Seconds $delaySec
+}
+
+Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Started (Cap: $($policy.dailyCapPerModel) est. req/model, Max Stories: $storyLimit) ===" -ForegroundColor Green
 $storiesProcessed = 0
-while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
+while ($storiesProcessed -lt $storyLimit) {
     $cfgSnapshot = Get-Content $queuePath -Raw | ConvertFrom-Json
     $model = Get-AvailableModel -Config $cfgSnapshot -Policy $policy
     if (-not $model) {
@@ -288,6 +306,10 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     $storiesProcessed++
     $config = $claim.Config
     $nextItem = $claim.Item
+    $storyType = if ($nextItem.PSObject.Properties["type"] -and $nextItem.type) { $nextItem.type } else { "fullstack" }
+    $profile = $policy.profiles.$storyType
+    if (-not $profile) { $profile = $policy.profiles.fullstack }
+
     $runId = [Guid]::NewGuid().ToString("N")
     $runStartedUtc = [DateTime]::UtcNow
     $hasRetries = $nextItem.PSObject.Properties["retries"]
@@ -324,9 +346,9 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     $env:API_PORT = [string]$nextItem.port
     $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
-    $agentPrompt = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName. Write src/client/e2e/$idLower-walkthrough.spec.ts with burned-in captions at top: 12px and 2500ms holds covering all 3 outcomes against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/$idLower-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/$($nextItem.id)-review-pack.md. Do NOT merge to master."
+    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName)
 
-    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
+    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
     opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
@@ -367,7 +389,7 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
         exit 1
     }
 
-    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc -RunId $runId) {
+    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc -RunId $runId -Profile $profile) {
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_add_failed"; continue }
@@ -385,5 +407,3 @@ while ($storiesProcessed -lt [int]$policy.maxStoriesPerRun) {
     }
     Start-Sleep -Seconds 10
 }
-
-

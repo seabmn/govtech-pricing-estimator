@@ -8,9 +8,25 @@
   "maxTurnsPerStory": 65,
   "maxStoriesPerRun": 3,
   "rpmBackoffSeconds": 65,
-  "requireReviewPack": true,
-  "requirePlaywrightVideo": true,
-  "requireBeforeAfterScreenshots": false,
-  "requireGreenBuildAndTests": true,
-  "autoMergeToMaster": false
+  "autoMergeToMaster": false,
+  "profiles": {
+    "fullstack": {
+      "requireDotnet": true,
+      "requireClient": true,
+      "requireVideo": true,
+      "promptTemplate": "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts with burned-in captions at top: 12px and 2500ms holds covering all 3 outcomes against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
+    },
+    "infra": {
+      "requireDotnet": false,
+      "requireClient": false,
+      "requireVideo": false,
+      "promptTemplate": "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Implement and validate all infrastructure/IaC templates cleanly. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
+    },
+    "backend": {
+      "requireDotnet": true,
+      "requireClient": false,
+      "requireVideo": false,
+      "promptTemplate": "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Use DB {dbName}. Ensure dotnet build --warnaserror and dotnet test pass with zero warnings. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
+    }
+  }
 }

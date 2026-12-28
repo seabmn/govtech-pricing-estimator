@@ -8,12 +8,12 @@
                   {
                       "id":  "AB-1088",
                       "priority":  1,
-                      "status":  "ESCALATED",
+                      "status":  "pending",
                       "branch":  "fix/AB-1088-resave-and-delete-v1",
                       "spec":  "backlog/defects/AB-1088-resave-estimate-failure.md",
                       "port":  5088,
                       "needsAiReview":  false,
-                      "retries":  2,
+                      "retries":  0,
                       "lastModel":  "google/gemini-3.5-flash-lite"
                   },
                   {

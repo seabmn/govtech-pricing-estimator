@@ -147,11 +147,13 @@ function Test-WorktreeGates {
         return $false
     }
     $srcFiles = Get-ChildItem "$WtPath\src" -Recurse -Include *.ts,*.html,*.cs
-    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u00a0" -EA SilentlyContinue
+    $badUtf8 = $srcFiles | Select-String -Pattern "\u00e2\u20ac\u201d|\u00c2\u00a9|\u00c3\u0083" -EA SilentlyContinue
     if ($badUtf8) {
         Write-Host "[GATE FAIL] UTF-8 mojibake in $($badUtf8[0].Path)" -ForegroundColor Red
         return $false
     }
+    $skippedTests = Get-ChildItem "$WtPath\src\client\e2e\*$($Id.ToLower())*.spec.ts" -EA SilentlyContinue | Select-String -Pattern "test\.skip\("
+    if ($skippedTests) { Write-Host "[GATE FAIL] test.skip() found in E2E spec" -ForegroundColor Red; return $false }
     if (-not (Test-Path "$WtPath\specs\reviews\assets\$Id-after.png")) {
         Write-Host "[GATE FAIL] Missing $Id-after.png" -ForegroundColor Red
         return $false
@@ -179,7 +181,7 @@ function Test-WorktreeGates {
             return $false
         }
         $relSpecs = $specFiles | ForEach-Object { "e2e/$($_.Name)" }
-        npm --prefix "$WtPath\src\client" exec -- playwright test @relSpecs
+        npm --prefix "$WtPath\src\client" run test:e2e -- @relSpecs --project=feature-walkthrough --output=../../specs/reviews/videos
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[GATE FAIL] Playwright spec failed" -ForegroundColor Red
             return $false
@@ -234,7 +236,7 @@ while ($true) {
         git -C $wt checkout -- specs/reviews/assets/ 2>$null
         $oldPngs = Get-ChildItem "$wt\specs\reviews\assets\*.png" -ErrorAction SilentlyContinue
         $oldPngs | Where-Object { $_.Name -notlike "$($nextItem.id)-*" } | Remove-Item -Force -EA SilentlyContinue
-        Remove-Item "$wt\specs\reviews\videos\*" -Force -ErrorAction SilentlyContinue
+        Remove-Item "$wt\specs\reviews\videos\*" -Recurse -Force -ErrorAction SilentlyContinue
         if (git -C $wt status --porcelain specs/reviews/) {
             git -C $wt add specs/reviews/
             git -C $wt commit -m "chore(hygiene): clean stale review assets" -q 2>$null
@@ -248,7 +250,7 @@ while ($true) {
         }
     }
 
-    Remove-Item "$wt\specs\reviews\videos\*" -Force -ErrorAction SilentlyContinue
+    Remove-Item "$wt\specs\reviews\videos\*" -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force -Path "$wt\specs\reviews\assets", "$wt\specs\reviews\videos" | Out-Null
 
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
@@ -257,7 +259,7 @@ while ($true) {
     $p1 = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName."
     $p2 = "Write src/client/e2e/" + $idLower + "-walkthrough.spec.ts with burned-in captions covering all 3 outcomes."
     $p3 = "Capture specs/reviews/assets/" + $nextItem.id + "-before.png and " + $nextItem.id + "-after.png on target UI."
-    $p4 = "Copy ONLY this video to specs/reviews/videos/" + $idLower + ".webm and run ONLY npx playwright test e2e/" + $idLower + "-walkthrough.spec.ts."
+    $p4 = "Run ONLY npm --prefix src/client run test:e2e -- e2e/" + $idLower + "-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos and copy video.webm to specs/reviews/videos/" + $idLower + ".webm."
     $p5 = "Write specs/reviews/" + $nextItem.id + "-review-pack.md. Do NOT merge to master."
     $agentPrompt = "$p1 $p2 $p3 $p4 $p5"
 
@@ -299,6 +301,10 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
+
+
+
 
 
 

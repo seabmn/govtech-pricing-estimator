@@ -156,7 +156,7 @@ function Test-WorktreeGates {
     if ($skippedTests) { Write-Host "[GATE FAIL] test.skip() found in E2E spec" -ForegroundColor Red; return $false }
     $allVids = Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter *.webm -EA SilentlyContinue; if (-not $allVids) { Write-Host "[GATE FAIL] Missing .webm video" -ForegroundColor Red; return $false }
     $idLowerVid = "$WtPath\specs\reviews\videos\$($Id.ToLower()).webm"
-    if (-not (Test-Path $idLowerVid)) { $best = $allVids | Sort-Object Length -Descending | Select-Object -First 1; Copy-Item $best.FullName $idLowerVid -Force }
+    if (-not (Test-Path $idLowerVid)) { $best = $allVids | Sort-Object Length -Descending | Select-Object -First 1; Copy-Item $best.FullName $idLowerVid -Force }; $hdr = [System.IO.File]::ReadAllBytes($idLowerVid)[0..3]; if ($hdr[0] -ne 0x1A -or $hdr[1] -ne 0x45 -or $hdr[2] -ne 0xDF -or $hdr[3] -ne 0xA3) { Write-Host "[GATE FAIL] Invalid WebM header on $idLowerVid" -ForegroundColor Red; return $false }
 
     Push-Location $WtPath
     try {
@@ -296,6 +296,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

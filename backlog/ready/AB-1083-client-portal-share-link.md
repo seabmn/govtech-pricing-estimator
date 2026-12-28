@@ -12,3 +12,4 @@
         And an external reviewer opens "/portal/{shareToken}"
         Then the portal renders a read-only GDS summary with zero internal cost/margin data
         And an expired token returns HTTP 410 Gone
+

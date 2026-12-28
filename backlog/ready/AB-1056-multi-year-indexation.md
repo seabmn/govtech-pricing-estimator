@@ -20,3 +20,4 @@
       Scenario: Invalid contract year outside 1..5 is rejected by domain invariants
         When an estimator submits an allocation with ContractYear 0 or 6
         Then the API rejects the request with HTTP 400 Bad Request ProblemDetails
+

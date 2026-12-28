@@ -8,3 +8,4 @@
 1. Keep a single `<app-notification-banner>` in `app.html` and remove any duplicate from `builder.html`.
 2. Add a localized (`en-GB`, `cy-GB`, `gd-GB`) visible `<label class="govuk-label" for="estimate-title">` above the Estimate Title input on `/builder`.
 3. Verify via Playwright E2E that `locator('.govuk-notification-banner')` has count `1` when triggered and zero `@axe-core/playwright` violations, and generate `specs/reviews/AB-1067-review-pack.md`.
+

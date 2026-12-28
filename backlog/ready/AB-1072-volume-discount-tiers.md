@@ -15,3 +15,4 @@
         Given the active persona is "DeliveryManager" with a 10% maximum discretionary discount
         When the estimate qualifies for a 2% volume rebate and the user applies an 8% discretionary discount
         Then both discounts are itemized separately in EstimateBreakdown
+

@@ -6,3 +6,4 @@
 2. Add an xUnit test verifying `EnsureDeleted(` does NOT appear anywhere in `src/Pricing.Infrastructure` or `src/Pricing.Api`.
 3. Gate `db.Database.MigrateAsync()` in `Program.cs` behind `Database:AutoMigrateOnStartup` (`true` in `appsettings.Development.json`, `false` in `appsettings.json` for Azure App Service CI/CD idempotent SQL releases).
 4. Verify `dotnet build GovTechEstimator.slnx --warnaserror` and `dotnet test` pass 100%, and write `specs/reviews/AB-1069-review-pack.md`.
+

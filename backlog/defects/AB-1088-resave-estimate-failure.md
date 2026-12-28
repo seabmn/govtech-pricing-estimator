@@ -13,10 +13,11 @@
    - Verify in `EstimateServiceTests.cs` that `DeleteEstimateAsync` succeeds (`true`) for a Draft estimate linked to the seeded `"v1.0"` (`IsLocked = true`) rate card.
    - Extend `src/client/e2e/ab-1088-resave-estimate.spec.ts` so it tests the complete lifecycle: **Create & Save estimate -> add resource & Re-Save (`200 OK`) -> navigate to `/estimates` -> click Delete (`200 OK`) -> verify row is removed and zero `409 Conflict` errors occur**.
 
-5. **Dedicated Captioned E2E Video (UI-18)**: Add src/client/e2e/ab-1088-resave-and-delete.spec.ts with burned-in step captions (data-testid="e2e-caption", 800ms holds) demonstrating: (1) Save new Draft estimate (1.0), (2) Add second role and click Save Estimate again (200 OK, no 409 Conflict), (3) Navigate to /estimates and Delete (204 No Content), and (4) BidViewer 403 RBAC check. Link ONLY b-1088-*.webm in AB-1088-review-pack.md.
+5. **Dedicated Captioned E2E Video (UI-18)**: Add src/client/e2e/ab-1088-resave-and-delete.spec.ts with burned-in step captions (data-testid="e2e-caption", 2500ms holds) demonstrating: (1) Save new Draft estimate (1.0), (2) Add second role and click Save Estimate again (200 OK, no 409 Conflict), (3) Navigate to /estimates and Delete (204 No Content), and (4) BidViewer 403 RBAC check. Link ONLY b-1088-*.webm in AB-1088-review-pack.md.
 
 ## First-Pass Verification Artifacts (AB-1088)
-- **E2E Spec**: `src/client/e2e/ab-1088-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1088-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 800ms holds).
-- **Screenshots**: `specs/reviews/assets/AB-1088-before.png` and `specs/reviews/assets/AB-1088-after.png`.
+- **E2E Spec**: `src/client/e2e/ab-1088-walkthrough.spec.ts` (run via `npx playwright test e2e/ab-1088-walkthrough.spec.ts` only; include `data-testid="e2e-caption"` step overlays with 2500ms holds).
+- **Screenshots**: `specs/reviews/assets/AB-1088.webm` and `specs/reviews/assets/AB-1088.webm`.
 - **Video**: `specs/reviews/videos/ab-1088.webm` (single self-contained walkthrough video for AB-1088 only).
 - **Review Pack**: `specs/reviews/AB-1088-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
+

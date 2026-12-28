@@ -15,3 +15,4 @@
         Given ASPNETCORE_ENVIRONMENT is "Production"
         When an unauthenticated request sends "X-Active-Persona: CommercialDirector" without a valid bearer token
         Then the API rejects the request with HTTP 401 Unauthorized
+

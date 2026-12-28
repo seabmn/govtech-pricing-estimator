@@ -10,3 +10,4 @@
    - All classes in `Pricing.Domain` ending in `Exception` must inherit from `DomainException`.
 3. Add an automated EF Core model-drift test verifying `EstimatorDbContext` has zero pending unmigrated model changes (`!db.Database.HasPendingModelChanges()`).
 4. Verify `dotnet build GovTechEstimator.slnx --warnaserror` and `dotnet test tests/Pricing.Tests/Pricing.Tests.csproj` pass 100%, and write `specs/reviews/AB-1068-review-pack.md`.
+

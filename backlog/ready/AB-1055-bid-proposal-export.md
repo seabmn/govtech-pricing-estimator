@@ -28,3 +28,4 @@
         Given the active persona is "BidViewer"
         When they request GET "/api/estimates/{id}/export?format=csv&audience=internal"
         Then the API rejects the request with HTTP 403 Forbidden ProblemDetails
+

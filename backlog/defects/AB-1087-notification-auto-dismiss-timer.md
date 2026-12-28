@@ -11,3 +11,4 @@
 2. Subscribe to Angular `Router.events` (`filter(e => e instanceof NavigationEnd)`) to clear any active banner when navigating between `/builder`, `/estimates`, and `/rate-card`.
 3. Clear any prior `success` banner automatically when the user clicks **New Estimate** or mutates allocations/discounts so stale save confirmations never persist over unsaved edits.
 4. Verify via Playwright E2E (`src/client/e2e/ab-1087-notification-dismiss.spec.ts`) across all 3 outcomes (valid dismissal, route-navigation clear, and error banner persistence until dismissed) with zero `@axe-core/playwright` violations, and copy the passing `.webm` clip to `specs/reviews/videos/`.
+

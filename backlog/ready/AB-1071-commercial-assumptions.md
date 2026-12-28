@@ -21,3 +21,4 @@
         Given the active persona is "BidViewer"
         When they attempt to add or remove an assumption on an estimate
         Then the API rejects the request with HTTP 403 Forbidden ProblemDetails
+

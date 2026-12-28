@@ -11,3 +11,4 @@
         When the user views the "Cashflow & Utilization" tab on "/builder"
         Then monthly GBP revenue, internal cost, and peak FTE headcount are displayed per calendar month
         And an accessible HTML data table accompanies any visual chart for screen-reader parity
+

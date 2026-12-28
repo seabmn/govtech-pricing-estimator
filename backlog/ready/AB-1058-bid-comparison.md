@@ -17,3 +17,4 @@
         Then the GOV.UK comparison table displays both options side-by-side
         And the variance row highlights Option B as "+£7,200.00 (+15.0%)" vs Option A
         And the page passes @axe-core/playwright with zero WCAG 2.2 AA violations
+

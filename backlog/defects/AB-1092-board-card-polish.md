@@ -8,3 +8,4 @@ In live review (`image_8toLQr.png`), two minor visual defects appear on the Esti
 ## Acceptance Criteria
 1. Remove the stray `11` artifact from the Role Palette card template.
 2. Clean up the allocated role card layout inside Workstream Board columns (stacking or aligning the role title, workstream move dropdown, Days input, and line total cleanly without horizontal crowding) and verify with Playwright visual comparison + zero axe-core violations.
+

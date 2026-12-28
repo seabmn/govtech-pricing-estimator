@@ -11,3 +11,4 @@
         When a "CommercialDirector" opens "/dashboard"
         Then KPI summary cards display Total Pipeline Net Value, Average Gross Margin %, and Count by Status
         And when a "BidViewer" opens "/dashboard", internal margin KPIs are hidden
+

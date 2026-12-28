@@ -30,7 +30,7 @@
                   {
                       "id":  "AB-1089",
                       "priority":  1,
-                      "status":  "ESCALATED",
+                      "status":  "pending",
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
@@ -132,3 +132,4 @@
     "utilityModel":  "google/gemini-3.1-flash-lite",
     "escalationModel":  "azure/gpt-41-mini"
 }
+

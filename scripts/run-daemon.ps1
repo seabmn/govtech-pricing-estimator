@@ -187,7 +187,7 @@ function Test-WorktreeGates {
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Worker Started ===" -ForegroundColor Green
-while ($true) {
+$storiesProcessed = 0; while ($storiesProcessed -lt 3) { if ((Get-QuotaState).azureSpendGbp -ge 5.0) { Write-Host "[STOP] Azure spend cap GBP 5.00 reached" -ForegroundColor Yellow; break }; $storiesProcessed++;
     if ((Get-Item $ScriptPath).LastWriteTimeUtc -ne $InitialScriptWriteTime) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] run-daemon.ps1 updated ? reloading..." -ForegroundColor Yellow
         & $ScriptPath
@@ -297,6 +297,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

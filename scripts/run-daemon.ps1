@@ -254,7 +254,7 @@ while ($true) {
     New-Item -ItemType Directory -Force -Path "$wt\specs\reviews\assets", "$wt\specs\reviews\videos" | Out-Null
 
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
-    $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"
+    $env:ASPNETCORE_URLS = "http://localhost:$($nextItem.port)"; $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
     $p1 = "Complete $($nextItem.spec) ($($nextItem.id)) per AGENTS.md and .opencode/standards/*.md. Use DB $dbName."
     $p2 = "Write src/client/e2e/" + $idLower + "-walkthrough.spec.ts with burned-in captions covering all 3 outcomes."
@@ -301,6 +301,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

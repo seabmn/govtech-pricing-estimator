@@ -66,3 +66,9 @@ Every story or defect branch MUST satisfy ALL of the following before writing `s
 - **Always execute Playwright from `src/client`** so `src/client/playwright.config.ts` boots its own `webServer` automatically:
   `npm --prefix src/client exec -- playwright test e2e/<id-lower>-walkthrough.spec.ts`
 - Never pass `--project=chromium` or run `npx playwright test` from the repository root.
+
+## Exact Walkthrough Video Command (Use `--project=feature-walkthrough`)
+- Never run `npx playwright` from the repo root (it loads a global binary and throws `test.describe() was called where it shouldn't be`).
+- Always run from `src/client` using the pre-configured `feature-walkthrough` project (`video: 'on'`):
+  `npm --prefix src/client exec -- playwright test e2e/<id-lower>-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos`
+- Copy the resulting `video.webm` to `specs/reviews/videos/<id-lower>.webm` and remove the temporary subfolder.

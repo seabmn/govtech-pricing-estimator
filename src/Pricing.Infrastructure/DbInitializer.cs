@@ -54,7 +54,6 @@ public static class DbInitializer
                 {
                     RateCardVersion = defaultVersion,
                     RateCardVersionId = defaultVersion.Id,
-                    RateCardVersion = defaultVersion,
                     Name = kvp.Key,
                     DayRate = kvp.Value.rate,
                     SfiaLevel = kvp.Value.sfia,

@@ -182,7 +182,7 @@ function Test-WorktreeGates {
             return $false
         }
         return $true
-    } finally { Pop-Location }
+    } finally { if ($apiProc -and -not $apiProc.HasExited) { Stop-Process -Id $apiProc.Id -Force -EA SilentlyContinue }; Pop-Location }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Worker Started ===" -ForegroundColor Green
@@ -296,6 +296,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

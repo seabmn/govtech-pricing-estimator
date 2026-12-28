@@ -96,8 +96,8 @@
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
-                      "retries":  1,
-                      "lastModel":  "azure-oss/gpt-oss-120b"
+                      "lastModel":  "azure-oss/gpt-oss-120b",
+                      "retries":  0
                   },
                   {
                       "id":  "AB-1085",

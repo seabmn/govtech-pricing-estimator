@@ -75,7 +75,7 @@ test.describe('AB-1087 Notification Banner Dismissal & Auto-Clearing', () => {
 
     const banner = page.locator('app-notification-banner .govuk-notification-banner');
     await expect(banner).toBeVisible();
-    await expect(banner.locator('.govuk-notification-banner__heading')).toHaveText('Estimate saved successfully!');
+    await expect(banner.locator('.govuk-notification-banner__heading')).toHaveText(/Estimate saved at \d{2}:\d{2}:\d{2}/);
 
     const dismissButton = banner.locator('button', { hasText: 'Dismiss' });
     await expect(dismissButton).toBeVisible();
@@ -128,3 +128,4 @@ test.describe('AB-1087 Notification Banner Dismissal & Auto-Clearing', () => {
     await page.screenshot({ path: '../../specs/reviews/assets/AB-1087-after.png', fullPage: true });
   });
 });
+

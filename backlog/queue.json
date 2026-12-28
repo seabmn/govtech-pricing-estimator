@@ -19,7 +19,7 @@
                   {
                       "id":  "AB-1087",
                       "priority":  1,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "merged",
                       "branch":  "fix/AB-1087-accessible-banner-dismiss",
                       "spec":  "backlog/defects/AB-1087-notification-auto-dismiss-timer.md",
                       "port":  5087,
@@ -77,12 +77,13 @@
                   {
                       "id":  "AB-1061",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1061-production-observability",
                       "spec":  "backlog/ready/AB-1061-production-observability-auditing.md",
                       "port":  5061,
                       "needsAiReview":  true,
-                      "retries":  1
+                      "retries":  1,
+                      "lastModel":  "google/gemini-3.1-flash-lite"
                   },
                   {
                       "id":  "AB-1063",

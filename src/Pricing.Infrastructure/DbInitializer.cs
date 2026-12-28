@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Pricing.Domain;
 
 namespace Pricing.Infrastructure;
@@ -52,6 +52,7 @@ public static class DbInitializer
             {
                 context.RoleRates.Add(new RoleRateEntity
                 {
+                    RateCardVersion = defaultVersion,
                     RateCardVersionId = defaultVersion.Id,
                     RateCardVersion = defaultVersion,
                     Name = kvp.Key,

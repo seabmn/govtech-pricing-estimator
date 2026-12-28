@@ -29,18 +29,18 @@
                   {
                       "id":  "AB-1089",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
                       "retries":  1,
-                      "lastModel":  "google/gemini-3.5-flash-lite"
+                      "lastModel":  "google/gemini-3.1-flash-lite"
                   },
                   {
                       "id":  "AB-1090",
                       "priority":  1,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "merged",
                       "branch":  "feat/AB-1090-button-cues-and-timeout",
                       "spec":  "backlog/ready/AB-1090-button-cues-and-timeout.md",
                       "port":  5090,

@@ -238,6 +238,7 @@ export class PricingStateService {
 
   readonly savedEstimates = signal<EstimateDto[]>([]);
   readonly currentEstimateId = signal<string | null>(null);
+  readonly isSaving = signal<boolean>(false);
 
   // Computed summary
   readonly subtotal = computed(() => {
@@ -358,12 +359,16 @@ export class PricingStateService {
   }
 
   saveEstimate() {
+    if (this.isSaving()) {
+      return;
+    }
     if (!this.currentPersonaObj().canSave) {
       const msg = this.t('bidViewerRestriction');
       this.restrictionMessage.set(msg);
       this.notificationService.show('error', msg);
       return;
     }
+    this.isSaving.set(true);
     const payload = {
       title: this.estimateTitle(),
       discountPercent: Number(this.discountPercent()) || 0,
@@ -378,26 +383,39 @@ export class PricingStateService {
       }))
     };
 
+    const timeStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const successMsg = `Estimate saved at ${timeStr}`;
+
     const id = this.currentEstimateId();
     if (id) {
       this.http.put<unknown>(`/api/estimates/${id}`, payload).subscribe({
         next: () => {
+          this.isSaving.set(false);
           this.loadEstimates();
-          this.notificationService.show('success', this.t('estimateUpdated'));
+          this.notificationService.show('success', successMsg);
         },
-        error: (err: { error?: { message?: string }; message?: string }) => {
-          this.notificationService.show('error', this.t('errorUpdating') + (err.error?.message || err.message));
+        error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
+          this.isSaving.set(false);
+          const errMsg = err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0
+            ? (this.t('errorTimeout') || 'Request timed out. Please try again.')
+            : (this.t('errorUpdating') + (err.error?.message || err.message));
+          this.notificationService.show('error', errMsg);
         }
       });
     } else {
       this.http.post<EstimateDto>('/api/estimates', payload).subscribe({
         next: (created) => {
+          this.isSaving.set(false);
           this.currentEstimateId.set(created.id);
           this.loadEstimates();
-          this.notificationService.show('success', this.t('estimateSaved'));
+          this.notificationService.show('success', successMsg);
         },
-        error: (err: { error?: { message?: string }; message?: string }) => {
-          this.notificationService.show('error', this.t('errorSaving') + (err.error?.message || err.message));
+        error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
+          this.isSaving.set(false);
+          const errMsg = err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0
+            ? (this.t('errorTimeout') || 'Request timed out. Please try again.')
+            : (this.t('errorSaving') + (err.error?.message || err.message));
+          this.notificationService.show('error', errMsg);
         }
       });
     }

@@ -170,7 +170,7 @@ function Test-WorktreeGates {
         if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] ng build" -ForegroundColor Red; return $false }
 
         $idLower = $Id.ToLower()
-        $specFiles = Get-ChildItem "$WtPath\src\client\e2e\*$idLower*.spec.ts" -ErrorAction SilentlyContinue
+        $wtSpec = "$WtPath\src\client\e2e\$idLower-walkthrough.spec.ts"; $specFiles = if (Test-Path $wtSpec) { @(Get-Item $wtSpec) } else { Get-ChildItem "$WtPath\src\client\e2e\*$idLower*.spec.ts" -EA SilentlyContinue }
         if (-not $specFiles) {
             Write-Host "[GATE FAIL] Missing *$idLower*.spec.ts" -ForegroundColor Red
             return $false
@@ -296,6 +296,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

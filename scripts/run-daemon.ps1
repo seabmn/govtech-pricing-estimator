@@ -23,6 +23,20 @@ function Get-QuotaState {
     return $fresh
 }
 
+function Add-AzureSpendEstimate {
+    param([string]$LogPath, [int]$Turns)
+    $txt = Get-Content $LogPath -Raw -ErrorAction SilentlyContinue
+    $inTok = if ($txt -match 'input[^\d]*([\d,]+)') { [double]($Matches[1] -replace ',','') } else { $Turns * 8500 }
+    $outTok = if ($txt -match 'output[^\d]*([\d,]+)') { [double]($Matches[1] -replace ',','') } else { $Turns * 600 }
+    # gpt-4.1-mini UK South: ~function Add-QuotaUsage {.40/1M in (~£0.32), ~function Add-QuotaUsage {.60/1M out (~£1.28)
+    $costGbp = [Math]::Round((($inTok / 1000000.0) * 0.32) + (($outTok / 1000000.0) * 1.28), 4)
+    $state = Get-QuotaState
+    $prevGbp = if ($state.PSObject.Properties["azureSpendGbp"]) { [double]$state.azureSpendGbp } else { 0.0 }
+    $newGbp = [Math]::Round($prevGbp + $costGbp, 4)
+    $state | Add-Member -NotePropertyName "azureSpendGbp" -NotePropertyValue $newGbp -Force
+    $state | ConvertTo-Json -Depth 5 | Set-Content -Path $quotaPath -Encoding UTF8
+    Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Azure gpt-4.1-mini est. run cost: £$costGbp | Today's cumulative est. spend: £$newGbp" -ForegroundColor Cyan
+}
 function Add-QuotaUsage {
     param([string]$Model, [int]$EstimatedTurns = 15)
     $state = Get-QuotaState
@@ -231,6 +245,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 20
 }
+
 
 
 

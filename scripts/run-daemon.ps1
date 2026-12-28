@@ -285,6 +285,10 @@ function Test-WorktreeGates {
 
 function Update-QueueItemStatus {
     param([string]$Id, [string]$NewStatus, [string]$ModelUsed = "")
+    $mtx = New-Object System.Threading.Mutex($false, "Global\GovTechQueueMutex")
+    $acq = $false
+    try {
+        $acq = $mtx.WaitOne(10000)
     $q = Get-Content $queuePath -Raw | ConvertFrom-Json
     foreach ($i in $q.items) {
         if ($i.id -eq $Id) {
@@ -299,6 +303,10 @@ function Update-QueueItemStatus {
         $lines += "| P$($i.priority) | $($i.id) | ``$($i.branch)`` | ``$($i.lastModel)`` | **$($i.status)** |"
     }
     $lines | Set-Content -Path "specs/reviews/BATCH-BRIEF.md" -Encoding UTF8
+    } finally {
+        if ($acq) { $mtx.ReleaseMutex() }
+        $mtx.Dispose()
+    }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
@@ -329,8 +337,6 @@ while ($true) {
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
     $reviewPack = "$wt\specs\reviews\$($nextItem.id)-review-pack.md"
-
-    git checkout master -q
     if (-not (Test-Path $wt)) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
@@ -483,6 +489,10 @@ function Test-WorktreeGates {
 
 function Update-QueueItemStatus {
     param([string]$Id, [string]$NewStatus, [string]$ModelUsed = "")
+    $mtx = New-Object System.Threading.Mutex($false, "Global\GovTechQueueMutex")
+    $acq = $false
+    try {
+        $acq = $mtx.WaitOne(10000)
     $q = Get-Content $queuePath -Raw | ConvertFrom-Json
     foreach ($i in $q.items) {
         if ($i.id -eq $Id) {
@@ -497,6 +507,10 @@ function Update-QueueItemStatus {
         $lines += "| P$($i.priority) | $($i.id) | ``$($i.branch)`` | ``$($i.lastModel)`` | **$($i.status)** |"
     }
     $lines | Set-Content -Path "specs/reviews/BATCH-BRIEF.md" -Encoding UTF8
+    } finally {
+        if ($acq) { $mtx.ReleaseMutex() }
+        $mtx.Dispose()
+    }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
@@ -527,8 +541,6 @@ while ($true) {
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
     $reviewPack = "$wt\specs\reviews\$($nextItem.id)-review-pack.md"
-
-    git checkout master -q
     if (-not (Test-Path $wt)) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
@@ -571,7 +583,6 @@ while ($true) {
 
     # 2. Hard PowerShell Build/Test Gate Verification
     if (Test-WorktreeGates -WtPath $wt -ReviewPackPath $reviewPack) {
-        Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -642,7 +653,6 @@ while ($true) {
 
     # 2. Hard PowerShell Build/Test Gate Verification
     if (Test-WorktreeGates -WtPath $wt -ReviewPackPath $reviewPack) {
-        Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -686,6 +696,10 @@ while ($true) {
 }
 function Update-QueueItemStatus {
     param([string]$Id, [string]$NewStatus, [string]$ModelUsed = "")
+    $mtx = New-Object System.Threading.Mutex($false, "Global\GovTechQueueMutex")
+    $acq = $false
+    try {
+        $acq = $mtx.WaitOne(10000)
     $q = Get-Content $queuePath -Raw | ConvertFrom-Json
     foreach ($i in $q.items) {
         if ($i.id -eq $Id) {
@@ -700,6 +714,10 @@ function Update-QueueItemStatus {
         $lines += "| P$($i.priority) | $($i.id) | ``$($i.branch)`` | ``$($i.lastModel)`` | **$($i.status)** |"
     }
     $lines | Set-Content -Path "specs/reviews/BATCH-BRIEF.md" -Encoding UTF8
+    } finally {
+        if ($acq) { $mtx.ReleaseMutex() }
+        $mtx.Dispose()
+    }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
@@ -730,8 +748,6 @@ while ($true) {
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
     $reviewPack = "$wt\specs\reviews\$($nextItem.id)-review-pack.md"
-
-    git checkout master -q
     if (-not (Test-Path $wt)) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
@@ -1030,6 +1046,10 @@ function Test-WorktreeGates {
 
 function Update-QueueItemStatus {
     param([string]$Id, [string]$NewStatus, [string]$ModelUsed = "")
+    $mtx = New-Object System.Threading.Mutex($false, "Global\GovTechQueueMutex")
+    $acq = $false
+    try {
+        $acq = $mtx.WaitOne(10000)
     $q = Get-Content $queuePath -Raw | ConvertFrom-Json
     foreach ($i in $q.items) {
         if ($i.id -eq $Id) {
@@ -1044,6 +1064,10 @@ function Update-QueueItemStatus {
         $lines += "| P$($i.priority) | $($i.id) | ``$($i.branch)`` | ``$($i.lastModel)`` | **$($i.status)** |"
     }
     $lines | Set-Content -Path "specs/reviews/BATCH-BRIEF.md" -Encoding UTF8
+    } finally {
+        if ($acq) { $mtx.ReleaseMutex() }
+        $mtx.Dispose()
+    }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
@@ -1074,8 +1098,6 @@ while ($true) {
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
     $reviewPack = "$wt\specs\reviews\$($nextItem.id)-review-pack.md"
-
-    git checkout master -q
     if (-not (Test-Path $wt)) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
@@ -1228,6 +1250,10 @@ function Test-WorktreeGates {
 
 function Update-QueueItemStatus {
     param([string]$Id, [string]$NewStatus, [string]$ModelUsed = "")
+    $mtx = New-Object System.Threading.Mutex($false, "Global\GovTechQueueMutex")
+    $acq = $false
+    try {
+        $acq = $mtx.WaitOne(10000)
     $q = Get-Content $queuePath -Raw | ConvertFrom-Json
     foreach ($i in $q.items) {
         if ($i.id -eq $Id) {
@@ -1242,6 +1268,10 @@ function Update-QueueItemStatus {
         $lines += "| P$($i.priority) | $($i.id) | ``$($i.branch)`` | ``$($i.lastModel)`` | **$($i.status)** |"
     }
     $lines | Set-Content -Path "specs/reviews/BATCH-BRIEF.md" -Encoding UTF8
+    } finally {
+        if ($acq) { $mtx.ReleaseMutex() }
+        $mtx.Dispose()
+    }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
@@ -1272,8 +1302,6 @@ while ($true) {
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
     $reviewPack = "$wt\specs\reviews\$($nextItem.id)-review-pack.md"
-
-    git checkout master -q
     if (-not (Test-Path $wt)) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
@@ -1316,7 +1344,6 @@ while ($true) {
 
     # 2. Hard PowerShell Build/Test Gate Verification
     if (Test-WorktreeGates -WtPath $wt -ReviewPackPath $reviewPack) {
-        Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -1387,7 +1414,6 @@ while ($true) {
 
     # 2. Hard PowerShell Build/Test Gate Verification
     if (Test-WorktreeGates -WtPath $wt -ReviewPackPath $reviewPack) {
-        Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -1431,6 +1457,10 @@ while ($true) {
 }
 function Update-QueueItemStatus {
     param([string]$Id, [string]$NewStatus, [string]$ModelUsed = "")
+    $mtx = New-Object System.Threading.Mutex($false, "Global\GovTechQueueMutex")
+    $acq = $false
+    try {
+        $acq = $mtx.WaitOne(10000)
     $q = Get-Content $queuePath -Raw | ConvertFrom-Json
     foreach ($i in $q.items) {
         if ($i.id -eq $Id) {
@@ -1445,6 +1475,10 @@ function Update-QueueItemStatus {
         $lines += "| P$($i.priority) | $($i.id) | ``$($i.branch)`` | ``$($i.lastModel)`` | **$($i.status)** |"
     }
     $lines | Set-Content -Path "specs/reviews/BATCH-BRIEF.md" -Encoding UTF8
+    } finally {
+        if ($acq) { $mtx.ReleaseMutex() }
+        $mtx.Dispose()
+    }
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Continuous Priority Daemon Started (Ctrl+C to stop) ===" -ForegroundColor Green
@@ -1475,8 +1509,6 @@ while ($true) {
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
     $reviewPack = "$wt\specs\reviews\$($nextItem.id)-review-pack.md"
-
-    git checkout master -q
     if (-not (Test-Path $wt)) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Creating isolated worktree $wt on $($nextItem.branch)..." -ForegroundColor DarkCyan
         git worktree add -b $nextItem.branch $wt master | Out-Null
@@ -1519,7 +1551,6 @@ while ($true) {
 
     # 2. Hard PowerShell Build/Test Gate Verification
     if (Test-WorktreeGates -WtPath $wt -ReviewPackPath $reviewPack) {
-        Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -1590,7 +1621,6 @@ while ($true) {
 
     # 2. Hard PowerShell Build/Test Gate Verification
     if (Test-WorktreeGates -WtPath $wt -ReviewPackPath $reviewPack) {
-        Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q 2>$null
@@ -1610,6 +1640,7 @@ while ($true) {
     }
     Start-Sleep -Seconds 20
 }
+
 
 
 

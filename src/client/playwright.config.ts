@@ -5,15 +5,19 @@ const baseUrl = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
+  timeout: 20000,
+  expect: { timeout: 5000 },
   fullyParallel: false,
   forbidOnly: !!process.env['CI'],
-  retries: process.env['CI'] ? 2 : 0,
+  retries: 0,
   workers: 1,
   reporter: 'list',
   use: {
     video: 'retain-on-failure',
     trace: 'retain-on-failure',
     baseURL: baseUrl,
+    actionTimeout: 5000,
+    navigationTimeout: 10000,
   },
   projects: [
     { name: 'feature-walkthrough', testMatch: /ab-\d+-.+\.spec\.ts/, use: { video: 'on' } },
@@ -30,6 +34,6 @@ export default defineConfig({
     command: `npx ng serve --host 127.0.0.1 --port ${port}`,
     url: baseUrl,
     reuseExistingServer: !process.env['CI'] && !process.env['E2E_PORT'],
-    timeout: 120000,
+    timeout: 60000,
   },
 });

@@ -75,15 +75,15 @@
                   {
                       "id":  "AB-1054",
                       "priority":  1,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "pending",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
-                      "retries":  1,
                       "claimedAtUtc":  "2026-12-29T17:10:47.9569245Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "verified"
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1061",

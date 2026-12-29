@@ -1,4 +1,4 @@
-# AB#1054 â€” Structured GovTech RACI Matrix + Rule & AI Sidecar Auditor
+# AB#1054 Ã¢â‚¬â€ Structured GovTech RACI Matrix + Rule & AI Sidecar Auditor
 - **Priority**: P2 | **Sponsor**: Assurance Lead | **Status**: Ready
 - **Scope**: `src/Pricing.Domain`, `src/Pricing.Application`, `src/Pricing.Infrastructure`, `src/Pricing.Api`, `src/client`, `tests/Pricing.Tests`
 ## Requirements
@@ -37,7 +37,8 @@
         Given the active persona is "BidViewer"
         When they attempt to save RACI matrix assignments
         Then the API rejects the mutation with HTTP 403 Forbidden and displays a GOV.UK error banner
-## Visual Review Remediation (From Human Walkthrough Inspection — Do Not Merge Until Fixed)
+## Visual Review Remediation (From Human Walkthrough Inspection â€” Do Not Merge Until Fixed)
 1. **Standalone Estimate Selector on `/raci`**: Render an accessible `<select class="govuk-select" id="raci-estimate-select">` with a visible `<label class="govuk-label" for="raci-estimate-select">` at the top of `/raci` populated from `state.savedEstimates()`, automatically selecting the current or latest saved estimate so opening `/raci` directly never shows a dead-end warning.
 2. **Eliminate Input & Dropdown Text Clipping**: Give the Deliverable input `min-width: 240px` and R/A/C/I `<select>` dropdowns `min-width: 170px` (with horizontal table scroll wrapper if needed at `1280px`) so `Beta GDS Service Assessment`, `DPIA & Security Accreditation`, and `Delivery / Project Manager` display in full without truncation.
-3. **Scroll Banners & Audit Panel Into View in `ab-1054-walkthrough.spec.ts`**: Call `scrollIntoViewIfNeeded()` on `.govuk-notification-banner--success`, the `RACI Audit & AI Sidecar Review Results` panel, and `.govuk-notification-banner--error` before holding captions so every banner and audit finding row is clearly visible inside the `.webm` video frame.
+3. **Scroll Banners & Audit Panel Into View in `ab-1054-walkthrough.spec.ts`**: Call `scrollIntoViewIfNeeded()` on `.govuk-notification-banner--success`, the `RACI Audit & AI Sidecar Review Results` panel, and `.govuk-notification-banner--error` before holding captions so every banner and audit finding row is clearly visible inside the `.webm` video frame.4. **Canonical Role Alias & Default Blank Assignments**: Normalize `"Delivery Lead"` to `"Delivery / Project Manager"` in `EstimateService` RACI audit checks so aliases never trigger false `0 allocated days` warnings, and initialize new RACI rows with blank (`""` / `-- Select Role --`) dropdowns rather than pre-selecting unallocated roles.
+5. **Vertical Scrollbar, Disambiguated Selector & Read-Only UX (`UI-15`)**: Ensure `/raci` scrolls vertically (`overflow-y: auto`), pre-selects the active/newest estimate formatted as `Title — £GrossTotal (dd MMM HH:mm)`, localizes `-- Select Role --` + role names + placeholder across `en-GB`/`cy-GB`/`gd-GB`, hides `Save`/`+ Add`/`Remove` for `BidViewer` with a `govuk-inset-text` read-only notice, and provides a `Discard changes` button.

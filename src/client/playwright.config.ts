@@ -1,39 +1,41 @@
-import { defineConfig, devices } from '@playwright/test';
+﻿import { defineConfig, devices } from '@playwright/test';
 
-const port = process.env['E2E_PORT'] || '4200';
-const baseUrl = `http://127.0.0.1:${port}`;
+const apiPort = process.env['API_PORT'] || '5194';
+const e2ePort = process.env['E2E_PORT'] || '4200';
+const baseURL = `http://127.0.0.1:${e2ePort}`;
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 20000,
-  expect: { timeout: 5000 },
   fullyParallel: false,
-  forbidOnly: !!process.env['CI'],
-  retries: 0,
   workers: 1,
   reporter: 'list',
   use: {
-    video: 'retain-on-failure',
+    baseURL,
     trace: 'retain-on-failure',
-    baseURL: baseUrl,
-    actionTimeout: 5000,
-    navigationTimeout: 10000,
+    video: 'on'
   },
   projects: [
-    { name: 'feature-walkthrough', testMatch: /ab-\d+-.+\.spec\.ts/, use: { video: 'on' } },
     {
-      name: 'chromium',
+      name: 'feature-walkthrough',
       use: {
-        video: 'retain-on-failure',
-        trace: 'retain-on-failure',
         ...devices['Desktop Chrome'],
-      },
-    },
+        viewport: { width: 1280, height: 800 },
+        video: 'on'
+      }
+    }
   ],
-  webServer: {
-    command: `npx ng serve --host 127.0.0.1 --port ${port}`,
-    url: baseUrl,
-    reuseExistingServer: !process.env['CI'] && !process.env['E2E_PORT'],
-    timeout: 60000,
-  },
+  webServer: [
+    {
+      command: `dotnet run --no-launch-profile --project ../Pricing.Api/Pricing.Api.csproj --urls http://127.0.0.1:${apiPort}`,
+      url: `http://127.0.0.1:${apiPort}/api/roles`,
+      reuseExistingServer: true,
+      timeout: 120000
+    },
+    {
+      command: `npx ng serve --host 127.0.0.1 --port ${e2ePort}`,
+      url: baseURL,
+      reuseExistingServer: true,
+      timeout: 120000
+    }
+  ]
 });

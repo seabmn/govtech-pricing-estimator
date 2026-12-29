@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][string]$Id)
+param([Parameter(Mandatory=$true)][string]$Id)
 
 Set-Location "$PSScriptRoot\.."
 Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
@@ -7,6 +7,9 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { $env:Path += ";C:\Pr
 
 $wt = "E:\dev\worktrees\$Id"
 if (-not (Test-Path $wt)) { throw "Worktree not found: $wt" }
+$packFile = "specs/reviews/$Id-review-pack.md"
+if (-not (Test-Path $packFile)) { throw "ABORTED: Missing $packFile. Review and sign off first." }
+if ((Get-Content $packFile -Raw) -match "- \[ \]") { throw "ABORTED: Unchecked human sign-off checkboxes remain in $packFile. Watch the .webm video and tick all boxes (- [x]) before merging." }
 $branch = git -C $wt rev-parse --abbrev-ref HEAD
 
 # 1. Commit any pending work inside worktree & merge master INTO the worktree first
@@ -37,7 +40,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "ABORTED: Unexpected merge conflict on master; reverted cleanly."
 }
 
-Move-Item "specs/reviews/$Id-review-pack.md" "specs/archive/reviews/" -Force -ErrorAction SilentlyContinue
+if (Test-Path "specs/reviews/$Id-review-pack.md") { (Get-Content "specs/reviews/$Id-review-pack.md" -Raw).Replace("(videos/", "(../reviews/videos/") | Set-Content "specs/archive/reviews/$Id-review-pack.md" -Encoding UTF8; Remove-Item "specs/reviews/$Id-review-pack.md" -Force }
 $q = Get-Content "backlog/queue.json" -Raw | ConvertFrom-Json
 foreach ($i in $q.items) { if ($i.id -eq $Id) { $i.status = "merged" } }
 $q | ConvertTo-Json -Depth 6 | Set-Content -Path "backlog/queue.json" -Encoding UTF8
@@ -49,3 +52,4 @@ git worktree remove $wt --force
 .\scripts\cleanup-merged.ps1
 git push
 Write-Host "=== SUCCESS: $Id safely verified in worktree and merged to master ===" -ForegroundColor Green
+

@@ -1,4 +1,4 @@
-# Review Pack: AB-1089 — Localize Notification Banner Title & Messages Across en-GB, cy-GB, and gd-GB
+﻿# Review Pack: AB-1089 â€” Localize Notification Banner Title & Messages Across en-GB, cy-GB, and gd-GB
 
 ## 1. Specification & Defect Delta
 - **Defect ID**: AB-1089
@@ -35,11 +35,12 @@
 - **Security (`.opencode/standards/security.md`)**: No hardcoded secrets or credentials introduced. Robust error handling and mock isolation.
 
 ## 3. Walkthrough Video & Verification
-- **Video Artifact**: [ab-1089.webm](videos/ab-1089.webm)
+- **Video Artifact**: [ab-1089.webm](../reviews/videos/ab-1089.webm)
 - **Playwright Test**: `src/client/e2e/ab-1089-walkthrough.spec.ts` (12px top captions, 2500ms holds, covering Live Valid Save in `en-GB`, reactive language switch to `cy-GB` and `gd-GB` while banner is open, and 403 Error state).
 - **Static i18n Parity Test**: `src/client/src/app/i18n.spec.ts` verifying exact key parity across `en-GB`, `cy-GB`, and `gd-GB`.
 
 ## 4. Human Sign-Off (Pending)
-- [ ] Product Owner sign-off on Gàidhlig and Cymraeg notification banner translations and reactive updates.
+- [ ] Product Owner sign-off on GÃ idhlig and Cymraeg notification banner translations and reactive updates.
 - [ ] QA verification of error state banner across locales.
 - [ ] Final merge authorization (Do NOT merge to master per protocol).
+

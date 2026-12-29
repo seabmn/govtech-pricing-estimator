@@ -285,7 +285,7 @@ if ($StartAfterLocal) {
 }
 
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Started (Cap: $($policy.dailyCapPerModel) est. req/model, Max Stories: $storyLimit) ===" -ForegroundColor Green
-$storiesProcessed = 0
+$storiesProcessed = 0; $consec5xx = 0
 while ($storiesProcessed -lt $storyLimit) {
     $cfgSnapshot = Get-Content $queuePath -Raw | ConvertFrom-Json
     $model = Get-AvailableModel -Config $cfgSnapshot -Policy $policy
@@ -354,7 +354,7 @@ while ($storiesProcessed -lt $storyLimit) {
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
     $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
-    Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount
+    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount }
 
     $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
     $errClass = Get-ProviderErrorClassification -LogText $logRaw
@@ -376,7 +376,7 @@ while ($storiesProcessed -lt $storyLimit) {
         Start-Sleep -Seconds ([int]$policy.rpmBackoffSeconds)
         continue
     }
-    if ($errClass -eq "upstream_5xx") {
+    if ($errClass -eq "upstream_5xx") { $consec5xx++; if ($consec5xx -ge 3) { Write-Host "[FAIL-CLOSED] 3 consecutive upstream/server errors ? halting safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "upstream_5xx_halt"; exit 1 };
         Write-Host "[UPSTREAM 5XX] Transient provider outage ? backing off 30s" -ForegroundColor Yellow
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "upstream_5xx"
         $storiesProcessed--
@@ -389,7 +389,7 @@ while ($storiesProcessed -lt $storyLimit) {
         exit 1
     }
 
-    if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc -RunId $runId -Profile $profile) {
+    $consec5xx = 0; if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc -RunId $runId -Profile $profile) {
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_add_failed"; continue }
@@ -407,3 +407,4 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+

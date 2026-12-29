@@ -3,7 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 
 export interface Notification {
-  type: 'success' | 'error';
+  type: 'success' | 'error' | 'warning';
   messageKey: string;
   detail?: string;
 }
@@ -23,7 +23,7 @@ export class NotificationService {
     });
   }
 
-  show(type: 'success' | 'error', messageKey: string, detail?: string) {
+  show(type: 'success' | 'error' | 'warning', messageKey: string, detail?: string) {
     this.notification.set({ type, messageKey, detail });
   }
 

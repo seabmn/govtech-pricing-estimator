@@ -14,19 +14,21 @@
     </div>
     <div class="action-buttons">
       <button class="govuk-button govuk-button--secondary btn btn-secondary" (click)="state.newEstimate()">{{ state.t('newEstimate') }}</button>
-      <button 
-        class="govuk-button btn btn-primary" 
-        (click)="state.saveEstimate()"
-        [disabled]="state.isSaving()"
-        data-prevent-double-click="true"
-        [attr.aria-disabled]="state.isSaving()"
-      >
-        @if (state.isSaving()) {
-          {{ state.t('saving') }}
-        } @else {
-          {{ state.t('saveEstimate') }}
-        }
-      </button>
+      @if (state.currentPersonaObj().canSave) {
+        <button 
+          class="govuk-button btn btn-primary" 
+          (click)="state.saveEstimate()"
+          [disabled]="state.isSaving()"
+          data-prevent-double-click="true"
+          [attr.aria-disabled]="state.isSaving()"
+        >
+          @if (state.isSaving()) {
+            {{ state.t('saving') }}
+          } @else {
+            {{ state.t('saveEstimate') }}
+          }
+        </button>
+      }
     </div>
   </div>
 

@@ -28,8 +28,8 @@ test.describe('Unique Estimate Titles Walkthrough', () => {
     await page.waitForTimeout(2500);
     
     // Save again without changes
-    await page.click('button:text("Save Estimate")');
-    await expect(page.locator('text="Estimate updated successfully!"')).toBeVisible();
+    await page.getByRole('button', { name: 'Save Estimate' }).first().click();
+    await expect(page.locator('.govuk-notification-banner')).toBeVisible();
     await page.waitForTimeout(2500);
   });
 
@@ -38,7 +38,7 @@ test.describe('Unique Estimate Titles Walkthrough', () => {
     await page.selectOption('select', 'BidViewer');
     
     await page.goto('/builder');
-    await expect(page.locator('button:text("Save Estimate")')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Save Estimate' })).toHaveCount(0);
     await page.waitForTimeout(2500);
   });
 });

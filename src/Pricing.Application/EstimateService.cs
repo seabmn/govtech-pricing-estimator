@@ -107,7 +107,12 @@ public class EstimateService : IEstimateService
         if (!similarTitles.Any()) return title + " v2";
 
         var versions = similarTitles
-            .Select(t => t == title ? 1 : int.TryParse(t.Substring((title + " v").Length), out var v) ? v : 0)
+            .Select(t =>
+            {
+                if (t == title) return 1;
+                var suffix = t.Substring((title + " v").Length);
+                return int.TryParse(suffix, out var v) ? v : 0;
+            })
             .ToList();
 
         return $"{title} v{versions.Max() + 1}";

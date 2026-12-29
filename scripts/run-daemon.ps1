@@ -476,7 +476,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
     $errClass = Get-ProviderErrorClassification -LogText $logRaw
     $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
-    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount }
+    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests ($stepCount * 5) }
     if ($errClass -eq "auth") {
         Write-Host "[FAIL-CLOSED] Authentication error on $runModel ? stopping worker immediately" -ForegroundColor Red
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "auth_failed"
@@ -543,6 +543,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

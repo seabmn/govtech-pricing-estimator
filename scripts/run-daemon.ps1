@@ -391,6 +391,7 @@ while ($storiesProcessed -lt $storyLimit) {
         Start-Sleep -Seconds ([int]$policy.rpmBackoffSeconds)
         continue
     }
+    if ($logRaw -match "Requests ending with a model turn are not supported") { Write-Host "[SESSION RESUME] OpenCode Gemini model-turn quirk ? continuing story in fresh session..." -ForegroundColor Yellow; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "session_resume"; $storiesProcessed--; Start-Sleep -Seconds 3; continue }
     if ($errClass -eq "upstream_5xx") { $consec5xx++; if ($consec5xx -ge 3) { Write-Host "[FAIL-CLOSED] 3 consecutive upstream/server errors ? halting safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "upstream_5xx_halt"; exit 1 };
         Write-Host "[UPSTREAM 5XX] Transient provider outage ? backing off 30s" -ForegroundColor Yellow
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "upstream_5xx"
@@ -422,6 +423,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

@@ -96,7 +96,7 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "merged",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,

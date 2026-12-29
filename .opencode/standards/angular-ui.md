@@ -13,7 +13,7 @@
 - **UI-07 (Zero Hardcoded Lookup Data):** Never hardcode rate cards, workstreams, or seed estimates; fetch all reference data from Pricing.Api REST endpoints.
 - **UI-08 (No Blocking Browser Dialogs):** Never use window.alert(), window.confirm(), or window.prompt(); use inline govuk-notification-banner alerts.
 - **UI-09 (GDS Action Feedback & Timeouts):** Mutating govuk-button elements MUST set data-prevent-double-click="true", disable while in flight, show localized progress text, clear prior banners on new actions, and enforce configurable HTTP timeouts.
-- **UI-10 (Unified Captioned Walkthrough Video):** Record one continuous 1280x800 .webm walkthrough video (specs/reviews/videos/<id-lower>.webm) via --project=feature-walkthrough with burned-in step captions (data-testid="e2e-caption"), scrollIntoViewIfNeeded() on target panels, and 2500ms holds per step and top: 12px placement over the top header bar so neither player controls nor page content are obscured so human reviewers can read every caption clearly.
+- **UI-10 (Unified Captioned Walkthrough Video):** Clear browser state (localStorage.clear() + localStorage.setItem('govtech_locale', 'en-GB') + localStorage.setItem('govtech_active_persona', 'CommercialDirector') before reload) so tests never inherit stale Welsh/Gaelic locale state, and record one continuous 1280x800 .webm walkthrough video (specs/reviews/videos/<id-lower>.webm) via --project=feature-walkthrough with burned-in step captions (data-testid="e2e-caption"), scrollIntoViewIfNeeded() on target panels, and 2500ms holds per step and top: 12px placement over the top header bar so neither player controls nor page content are obscured so human reviewers can read every caption clearly.
 
 
 

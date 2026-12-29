@@ -397,7 +397,7 @@ if ($StartAfterLocal) {
     Start-Sleep -Seconds $delaySec
 }
 
-Test-ProviderPreflight -Model $policy.allowedModels[0]
+$initModel = Get-AvailableModel -Config (Get-Content $queuePath -Raw | ConvertFrom-Json) -Policy $policy; if ($initModel) { Test-ProviderPreflight -Model $initModel }
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Started (Cap: $($policy.dailyCapPerModel) est. req/model, Max Stories: $storyLimit) ===" -ForegroundColor Green
 $storiesProcessed = 0; $consec5xx = 0; $resumeCounts = @{}
 while ($storiesProcessed -lt $storyLimit) {
@@ -406,7 +406,7 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not $model) {
         $waitSec = Get-SecondsUntilPacificMidnight
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Daily free quota reached ($($policy.dailyCapPerModel)/model). Sleeping ${waitSec}s until 00:00 PT (08:00 UK)..." -ForegroundColor Yellow
-        Start-Sleep -Seconds ([Math]::Min($waitSec, 900)); Test-ProviderPreflight -Model $policy.allowedModels[0]
+        Start-Sleep -Seconds ([Math]::Min($waitSec, 900)); $initModel = Get-AvailableModel -Config (Get-Content $queuePath -Raw | ConvertFrom-Json) -Policy $policy; if ($initModel) { Test-ProviderPreflight -Model $initModel }
         continue
     }
 
@@ -543,6 +543,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

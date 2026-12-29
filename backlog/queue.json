@@ -1,4 +1,4 @@
-﻿{
+{
     "dailyCapPerModel":  450,
     "models":  [
                    "google/gemini-3.5-flash-lite",
@@ -75,15 +75,15 @@
                   {
                       "id":  "AB-1054",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "in_progress",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-29T13:47:39.5895759Z",
-                      "retries":  0,
-                      "lastReason":  ""
+                      "retries":  1,
+                      "lastReason":  "upstream_5xx",
+                      "claimedAtUtc":  "2026-12-29T16:02:10.7022808Z"
                   },
                   {
                       "id":  "AB-1061",
@@ -99,15 +99,15 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-29T13:11:05.8413557Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-29T15:27:54.2685513Z",
+                      "lastReason":  "worktree_add_failed"
                   },
                   {
                       "id":  "AB-1085",

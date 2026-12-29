@@ -1,16 +1,16 @@
 ﻿# GovTech Commercial Pricing & Bid Estimator
 
-An enterprise-grade UK Public Sector / GDS commercial pricing and bid assurance platform built with **.NET 10**, **SQL Server 2025**, **Angular**, and the official **GOV.UK Design System (`govuk-frontend`)**—engineered using an autonomous multi-agent workflow governed by human Product Owner sign-off.
+An enterprise-grade UK Public Sector / GDS commercial pricing and bid assurance platform built with **.NET 10**, **SQL Server 2025**, **Angular**, and the official **GOV.UK Design System (`govuk-frontend`)**—engineered using a governed autonomous agentic workflow with mandatory human Product Owner sign-off.
 
-## Executive & Engineering Presentation Suite (January 2027)
+## Executive & Engineering Presentation Suite (Audience-Ordered)
 - **[00 — M365 Copilot Deck & Whitepaper Blueprint](docs/presentation/00-M365-COPILOT-DECK-OUTLINE.md)**: Ready-to-paste prompts and index for generating branded Civica `.pptx`/`.docx` deliverables.
-- **[01 — Executive Brief](docs/presentation/01-EXECUTIVE-BRIEF.md)**: Scaling autonomous delivery within Civica's GitHub Enterprise Copilot, M365 grounding, and client-funded Azure OpenAI governance model.
-- **[02 — The Engineering Learning Journey](docs/presentation/02-LEARNING-JOURNEY.md)**: Empirical lessons from local LLMs, 7-way parallel `TPM` collisions, prompt-to-governance evolution, and Hypothesis-Driven Debugging.
-- **[03 — Architecture & Governance Guardrails](docs/presentation/03-ARCHITECTURE-AND-GOVERNANCE.md)**: Annotated guide to `AGENTS.md`, Clean Architecture (`NetArchTest`), static analyzers (`SonarAnalyzer`), and non-destructive EF Core migration gates.
-- **[04 — Evidence & Visual Walkthrough Showcase](docs/presentation/04-EVIDENCE-SHOWCASE.md)**: Curated Before/After UI progression, archived review packs, and per-scenario Playwright walkthrough videos.
-- **[05 — Engineering Failure Case Studies](docs/presentation/05-FAILURE-CASE-STUDIES.md)**: Deep dive into 11 real failure modes (retry thrashing, quota physics, green-test UI bugs, schema collisions, migration data safety, supervised child-process watchdogs) and how each was solved.
-- **[06 — Agentic Tooling Evaluation](docs/presentation/06-AGENTIC-TOOLING-COMPARISON.md)**: Why OpenCode CLI was chosen, honest CLI vs. GUI trade-offs, and how it pairs with GitHub Enterprise Copilot and M365 Copilot.
-- **[07 — Engineer Enablement Blueprint](docs/presentation/07-ENGINEER-ENABLEMENT-BLUEPRINT.md)**: Self-guided 5-step kata vs. cloning `govtech-agentic-starter`.
+- **[01 — Executive Brief (Leadership & Commercial)](docs/presentation/01-EXECUTIVE-BRIEF.md)**: Control Plane vs. Data Plane thesis, Greenfield vs. Brownfield velocity curve (`Merged Stories/Day`), and Civica estate mapping.
+- **[02 — Architecture & Governance (Architects & Assurance)](docs/presentation/02-ARCHITECTURE-AND-GOVERNANCE.md)**: Clean Architecture (`NetArchTest`), non-destructive EF migration gates, transactional audit ledger, and 31,800-test pyramid alignment.
+- **[03 — Product Owner Workflow (Delivery Leads & POs)](docs/presentation/03-PRODUCT-OWNER-WORKFLOW.md)**: Zero-IDE governance loop, 3-outcome Gherkin specs, `.webm` walkthrough review, and `- [x]` sign-off gates.
+- **[04 — Practitioner Field Guide (Engineers & QA)](docs/presentation/04-PRACTITIONER-FIELD-GUIDE.md)**: Quota physics (`RPM`/`TPM`/`RPD`), supervised process watchdogs (`STOP` sentinel, `<ID>-handoff.md`), and live full-stack E2E testing.
+- **[05 — Tooling & Enablement (Managers & Squads)](docs/presentation/05-TOOLING-AND-ENABLEMENT.md)**: OpenCode CLI vs. GitHub Copilot Enterprise vs. GUI IDEs vs. M365 Copilot, plus the 5-step kata and `govtech-agentic-starter` setup guide.
+- **[04-EVIDENCE-SHOWCASE — Visual & Video Evidence](docs/presentation/04-EVIDENCE-SHOWCASE.md)**: Curated Before/After UI progression, archived review packs, and captioned `.webm` walkthrough videos.
+- **[05-FAILURE-CASE-STUDIES — 11 Engineering Post-Mortems](docs/presentation/05-FAILURE-CASE-STUDIES.md)**: Root causes and deterministic fixes for retry thrashing, parallel TPM crashes, mocked-test blind spots, hollow submissions, and process watchdogs.
 - **[08 — Live Demo & Walkthrough Runbook](docs/presentation/08-LIVE-DEMO-SCRIPT.md)**: 10-minute live demo script with offline `.webm` fallback.
 - **[09 — January 4 Interim R&D Checkpoint](docs/presentation/09-JAN-04-INTERIM-UPDATE.md)**: Mid-point leadership readout and week-two options.
 

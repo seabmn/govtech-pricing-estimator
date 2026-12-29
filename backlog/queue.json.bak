@@ -82,7 +82,7 @@
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  1,
-                      "claimedAtUtc":  "2026-12-29T15:57:38.9197359Z",
+                      "claimedAtUtc":  "2026-12-29T16:02:10.7022808Z",
                       "lastReason":  "upstream_5xx"
                   },
                   {

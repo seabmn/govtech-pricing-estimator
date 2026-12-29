@@ -49,5 +49,7 @@ if ($daemonSrc -notmatch "git_commit_failed") { throw "FAIL: Missing git commit 
 powershell -ExecutionPolicy Bypass -File "scripts\run-daemon.ps1" -DryRun
 if ($LASTEXITCODE -ne 0) { throw "FAIL: Positive DryRun validation failed" }
 
+if ($daemonSrc -notmatch 'Invoke-AiReviewGate' -or $daemonSrc -notmatch 'HUMAN_DECISION') { throw 'FAIL: Missing 3-verdict AI review gate' }
 Write-Host "[ALL PASS] All P0 negative & positive harness tests passed!" -ForegroundColor Green
+
 

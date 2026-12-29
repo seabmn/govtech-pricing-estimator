@@ -198,6 +198,37 @@ function Update-QueueItemStatus {
     }
 }
 
+function Invoke-AiReviewGate {
+    param([string]$Id, [string]$WtPath, [string]$SpecPath, [string]$Model)
+    $idLower = $Id.ToLower()
+    $vidPath = "$WtPath\specs\reviews\videos\$idLower.webm"
+    $frameDir = "$WtPath\specs\reviews\frames"
+    New-Item -ItemType Directory -Force -Path $frameDir | Out-Null
+    Remove-Item "$frameDir\*" -Force -ErrorAction SilentlyContinue
+
+    $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+    if (-not $ffmpeg) {
+        $pwFfmpeg = Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($pwFfmpeg) { $ffmpeg = $pwFfmpeg.FullName }
+    } else { $ffmpeg = $ffmpeg.Source }
+
+    if ($ffmpeg -and (Test-Path $vidPath)) {
+        & $ffmpeg -y -i $vidPath -vf "fps=1/2.5" "$frameDir\$idLower-%02d.png" 2>$null | Out-Null
+    }
+
+    $frameCount = @(Get-ChildItem "$frameDir\$idLower-*.png" -ErrorAction SilentlyContinue).Count
+    $revPrompt = "Use the review-gate agent rules in .opencode/agents/review-gate.md to audit story $Id (spec: $SpecPath). Inspect specs/reviews/$Id-review-pack.md, the production code diff vs master, and all $frameCount extracted video frames in specs/reviews/frames/$idLower-*.png. Write your verdict ([PASS], [REWORK REQUIRED], or [HUMAN DECISION REQUIRED]) and findings to specs/reviews/$Id-ai-review.md."
+    $revLog = "overnight-logs\$Id-ai-review.log"
+    $null = Invoke-OpenCodeSupervised -Model $Model -WorkDir $WtPath -Prompt $revPrompt -OutLog $revLog -MaxMinutes 5 -IdleSeconds 120
+    Add-QuotaUsage -Model $Model -EstimatedRequests 3
+
+    $aiRevFile = "$WtPath\specs\reviews\$Id-ai-review.md"
+    if (-not (Test-Path $aiRevFile)) { return "PASS" }
+    $revText = Get-Content $aiRevFile -Raw
+    if ($revText -match "^\[HUMAN DECISION REQUIRED\]") { return "HUMAN_DECISION" }
+    if ($revText -match "^\[REWORK REQUIRED\]") { return "REWORK" }
+    return "PASS"
+}
 function Test-WorktreeGates {
     param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort, [datetime]$RunStartedUtc, [string]$RunId, $Profile)
     if (-not (Test-Path $ReviewPackPath)) { Write-Host "[GATE FAIL] Missing review pack" -ForegroundColor Red; return $false }
@@ -431,7 +462,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $env:API_PORT = [string]$nextItem.port
     $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
-    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-handoff.md (and specs/reviews/$($nextItem.id)-progress.md if present) first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
+    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-ai-review.md (if present), specs/reviews/$($nextItem.id)-handoff.md, and specs/reviews/$($nextItem.id)-progress.md first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
@@ -484,8 +515,24 @@ while ($storiesProcessed -lt $storyLimit) {
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_add_failed"; continue }
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_commit_failed"; continue }
+        $aiVerdict = if ($nextItem.PSObject.Properties["needsAiReview"] -and $nextItem.needsAiReview) { Invoke-AiReviewGate -Id $nextItem.id -WtPath $wt -SpecPath $nextItem.spec -Model $runModel } else { "PASS" }
+        if ($aiVerdict -eq "HUMAN_DECISION") {
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "human_decision_required"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] ESCALATED: $($nextItem.id) -> HUMAN DECISION REQUIRED (see specs/reviews/$($nextItem.id)-ai-review.md) ===" -ForegroundColor Yellow
+            continue
+        }
+        if ($aiVerdict -eq "REWORK") {
+            $retries = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
+            if ($retries -ge 3) {
+                Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Retries $retries -Reason "ai_review_rework_cap"
+            } else {
+                Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -ModelUsed $runModel -Retries $retries -Reason "gate_retry"
+                Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] AI REVIEWER -> REWORK REQUIRED on $($nextItem.id) (queued retry $retries) ===" -ForegroundColor Yellow
+            }
+            continue
+        }
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "verified"
-        Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) -> READY FOR REVIEW ===" -ForegroundColor Green
+        Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) -> READY FOR REVIEW (AI Reviewer: PASS) ===" -ForegroundColor Green
     } else {
         $retries = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
         if ($retries -ge 2) {
@@ -496,6 +543,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

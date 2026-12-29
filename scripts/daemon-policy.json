@@ -29,6 +29,6 @@
                                      "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Use DB {dbName}. Ensure dotnet build --warnaserror and dotnet test pass with zero warnings. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
                                  }
                  },
-    "maxStoryMinutes":  15,
+    "maxStoryMinutes":  25,
     "idleTimeoutSeconds":  180
 }

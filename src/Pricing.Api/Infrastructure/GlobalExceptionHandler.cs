@@ -22,6 +22,17 @@ public class GlobalExceptionHandler : IExceptionHandler
                 Detail = "The resource has been modified by another user."
             };
         }
+        else if (exception is DuplicateTitleException duplicateTitleException)
+        {
+            statusCode = StatusCodes.Status409Conflict;
+            problemDetails = new ProblemDetails
+            {
+                Status = statusCode,
+                Title = "Conflict",
+                Detail = duplicateTitleException.Message
+            };
+            problemDetails.Extensions["suggestedTitle"] = duplicateTitleException.SuggestedTitle;
+        }
         else if (exception is DomainException domainException)
         {
             statusCode = domainException.StatusCode;

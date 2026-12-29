@@ -156,6 +156,12 @@ public class SqlEstimateRepository : IEstimateRepository
         return true;
     }
 
+    public async Task<bool> TitleExistsAsync(string title, Guid? excludeId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Estimates
+            .AnyAsync(e => e.Title.ToLower() == title.ToLower() && (excludeId == null || e.Id != excludeId), cancellationToken);
+    }
+
     private static EstimateDataModel MapToModel(Estimate entity)
     {
         return new EstimateDataModel

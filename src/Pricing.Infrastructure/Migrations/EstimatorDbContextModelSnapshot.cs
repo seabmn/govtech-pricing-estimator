@@ -139,6 +139,9 @@ namespace Pricing.Infrastructure.Migrations
 
                     b.HasIndex("RateCardVersionId");
 
+                    b.HasIndex("Title")
+                        .IsUnique();
+
                     b.ToTable("Estimates");
                 });
 

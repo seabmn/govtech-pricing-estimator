@@ -12,3 +12,20 @@
 - **Video**: `specs/reviews/videos/ab-1052.webm` (single self-contained walkthrough video for AB-1052 only).
 - **Review Pack**: `specs/reviews/AB-1052-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
 
+
+## Behavioral Gherkin Scenarios
+
+    Feature: Blended Rate Cards, Internal Cost vs. Sell Rate & Margin Sandbox
+
+      Scenario: Estimator allocates roles and sees exact Gross Margin GBP and % in live sandbox
+        Given Senior Dev has Internal Cost £420.00/day and Sell Rate £650.00/day
+        When an estimator allocates 10 Senior Dev days in Alpha (0% contingency, 0% discount)
+        Then Net Revenue equals £6,500.00, Total Internal Cost equals £4,200.00, Gross Margin equals £2,300.00 (35.38%)
+
+      Scenario: Low margin below 25% target triggers amber/red GOV.UK margin warning
+        Given an estimate has a 20% discount reducing Gross Margin below 25.00%
+        Then the Margin Sandbox displays an accessible GOV.UK warning banner and "Simulate Swap (Senior -> Junior)" button
+
+      Scenario: BidViewer cannot persist blended rate overrides (403 Forbidden / UI-15)
+        Given the active persona is "BidViewer"
+        Then mutating margin sandbox save actions are hidden and rejected with HTTP 403 Forbidden on direct API calls

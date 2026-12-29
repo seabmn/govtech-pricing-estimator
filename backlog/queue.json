@@ -99,15 +99,15 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "ESCALATED",
+                      "status":  "pending",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  0,
                       "claimedAtUtc":  "2026-12-29T15:27:54.2685513Z",
-                      "lastReason":  "worktree_add_failed"
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1085",
@@ -150,7 +150,9 @@
                       "branch":  "feat/AB-1091-unique-estimate-titles",
                       "spec":  "backlog/ready/AB-1091-unique-estimate-titles.md",
                       "port":  5091,
-                      "needsAiReview":  true
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1093",
@@ -168,7 +170,9 @@
                       "branch":  "feat/AB-1094-rate-card-and-readonly-ux",
                       "spec":  "backlog/ready/AB-1094-rate-card-and-readonly-ux.md",
                       "port":  5094,
-                      "needsAiReview":  true
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
                   }
               ],
     "utilityModel":  "google/gemini-3.5-flash-lite",

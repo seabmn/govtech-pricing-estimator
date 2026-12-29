@@ -13,3 +13,17 @@
 - **Video**: `specs/reviews/videos/ab-1063.webm` (single self-contained walkthrough video for AB-1063 only).
 - **Review Pack**: `specs/reviews/AB-1063-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
 
+
+## Behavioral Gherkin Scenarios
+
+    Feature: Workstream Schedules, Delivery Phases, Capacity Limits & Payment Milestones
+
+      Scenario: Estimator configures Delivery Phases, confirmed Working Days, and 100% Payment Milestones
+        Given an estimate in "/builder"
+        When the estimator sets Alpha working days to 20, allocates 15 Senior Dev days, and adds two 50% Payment Milestones
+        Then the estimate saves to SQL Server and displays the phase timeline and milestone schedule
+
+      Scenario: Allocation exceeding confirmed Working Days is rejected with 400 ProblemDetails
+        Given Alpha has 10 confirmed working days
+        When an estimator allocates 15 days to a single seat in Alpha
+        Then the API rejects the mutation with HTTP 400 Bad Request ProblemDetails and displays a GOV.UK error banner

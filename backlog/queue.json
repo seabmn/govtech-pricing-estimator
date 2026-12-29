@@ -56,7 +56,9 @@
                       "branch":  "feat/AB-1052-blended-rates-margin",
                       "spec":  "backlog/ready/AB-1052-blended-rates-margin.md",
                       "port":  5052,
-                      "needsAiReview":  true
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1053",
@@ -66,8 +68,9 @@
                       "spec":  "backlog/ready/AB-1053-tm-vs-fixed-price.md",
                       "port":  5053,
                       "needsAiReview":  true,
-                      "retries":  1,
-                      "lastModel":  "google/gemini-3.5-flash-lite"
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1054",

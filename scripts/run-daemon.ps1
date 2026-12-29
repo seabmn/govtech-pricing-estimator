@@ -188,7 +188,7 @@ function Update-QueueItemStatus {
                 $i.status = $NewStatus
                 if ($ModelUsed) { $i | Add-Member -NotePropertyName "lastModel" -NotePropertyValue $ModelUsed -Force }
                 if ($Retries -ge 0) { $i | Add-Member -NotePropertyName "retries" -NotePropertyValue $Retries -Force }
-                if ($Reason) { $i | Add-Member -NotePropertyName "lastReason" -NotePropertyValue $Reason -Force }
+                if ($Reason) { $i | Add-Member -NotePropertyName "lastReason" -NotePropertyValue $Reason -Force; Write-StoryHandoff -Id $Id -WtPath "E:\dev\worktrees\$Id" -Status $NewStatus -Reason $Reason -LogFile "overnight-logs\$Id-last.log" }
             }
         }
         Write-JsonAtomic -TargetPath $queuePath -Object $q
@@ -288,6 +288,7 @@ function Test-ProviderPreflight {
         throw "FAIL-CLOSED: Provider preflight check failed on '$Model'. Check API key / auth.`n$probe"
     }
 }
+
 if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun, MaxStories=$storyLimit)." -ForegroundColor Green; exit 0 }
 
 if ($StartAfterLocal) {
@@ -363,7 +364,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $env:API_PORT = [string]$nextItem.port
     $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
-    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx")) { $agentPrompt = "CONTINUATION RESUME: Inspect git status and git diff in this worktree first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
+    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-handoff.md (and specs/reviews/$($nextItem.id)-progress.md if present) first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"

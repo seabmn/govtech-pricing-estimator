@@ -339,6 +339,8 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not (Test-Path $wt)) {
         git worktree add -b $nextItem.branch $wt master | Out-Null
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
+    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx")) {
+        Write-Host "[RESUME] Continuing active worktree $wt from existing progress" -ForegroundColor Cyan
     } else {
         $dirty = git -C $wt status --porcelain
         if ($dirty) {
@@ -368,11 +370,10 @@ while ($storiesProcessed -lt $storyLimit) {
     Remove-Item "$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue; opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
-    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
-    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount }
-
     $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
     $errClass = Get-ProviderErrorClassification -LogText $logRaw
+    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
+    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount }
     if ($errClass -eq "auth") {
         Write-Host "[FAIL-CLOSED] Authentication error on $runModel ? stopping worker immediately" -ForegroundColor Red
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "auth_failed"
@@ -423,6 +424,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

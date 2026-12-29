@@ -1,4 +1,4 @@
-{
+﻿{
     "dailyCapPerModel":  450,
     "models":  [
                    "google/gemini-3.5-flash-lite",
@@ -74,16 +74,16 @@
                   },
                   {
                       "id":  "AB-1054",
-                      "priority":  2,
-                      "status":  "in_progress",
+                      "priority":  1,
+                      "status":  "pending",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  1,
-                      "lastReason":  "upstream_5xx",
-                      "claimedAtUtc":  "2026-12-29T16:13:06.3226221Z"
+                      "claimedAtUtc":  "2026-12-29T16:13:06.3226221Z",
+                      "retries":  0,
+                      "lastReason":  "session_resume"
                   },
                   {
                       "id":  "AB-1061",

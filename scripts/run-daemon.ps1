@@ -313,6 +313,40 @@ function Write-StoryHandoff {
     ) -join "`n"
     [System.IO.File]::WriteAllText($handoffPath, $body, [System.Text.UTF8Encoding]::new($false))
 }
+Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue
+function Test-StopRequested {
+    if (Test-Path "overnight-logs\STOP") {
+        Write-Host "[GRACEFUL STOP] overnight-logs\STOP detected - shutting down cleanly..." -ForegroundColor Yellow
+        Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue
+        return $true
+    }
+    return $false
+}
+function Invoke-OpenCodeSupervised {
+    param([string]$Model, [string]$WorkDir, [string]$Prompt, [string]$OutLog, [int]$MaxMinutes = 15, [int]$IdleSeconds = 180)
+    Remove-Item "\$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue
+    $errLog = "\({s}OutLog.err"
+    Remove-Item $OutLog, $errLog -Force -ErrorAction SilentlyContinue
+    $pFile = "\){s}OutLog.prompt.txt"
+    [System.IO.File]::WriteAllText((Join-Path $PWD.Path $pFile), $Prompt, [System.Text.UTF8Encoding]::new($false))
+    $cmdStr = "opencode run -m ${s}Model --dir `"\$WorkDir`" `"$(Get-Content -Raw '\$pFile')`""
+    $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", $cmdStr) -NoNewWindow -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $errLog
+    $start = Get-Date; $lastActivity = Get-Date; $lastLen = 0; $status = "completed"
+    while (-not $proc.HasExited) {
+        Start-Sleep -Seconds 2
+        if (Test-Path "overnight-logs\STOP") { $status = "stop_requested"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
+        $curLen = (if (Test-Path $OutLog) { (Get-Item $OutLog).Length } else { 0 }) + (if (Test-Path $errLog) { (Get-Item $errLog).Length } else { 0 })
+        if ($curLen -gt $lastLen) {
+            if (Test-Path $OutLog) { Get-Content $OutLog -Tail 5 | ForEach-Object { Write-Host  } }
+            $lastLen = $curLen; $lastActivity = Get-Date
+        }
+        if (((Get-Date) - $start).TotalMinutes -ge $MaxMinutes) { $status = "story_timeout"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
+        if (((Get-Date) - $lastActivity).TotalSeconds -ge $IdleSeconds) { $status = "idle_stall"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
+    }
+    if (Test-Path $errLog) { Get-Content $errLog | Out-File $OutLog -Append -Encoding UTF8; Remove-Item $errLog -Force -ErrorAction SilentlyContinue }
+    Remove-Item $pFile -Force -ErrorAction SilentlyContinue
+    return $status
+}
 if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun, MaxStories=$storyLimit)." -ForegroundColor Green; exit 0 }
 
 if ($StartAfterLocal) {
@@ -345,7 +379,7 @@ while ($storiesProcessed -lt $storyLimit) {
 
     $storiesProcessed++
     $config = $claim.Config
-    $nextItem = $claim.Item
+    $nextItem = $claim.Item; $activeStoryId = $nextItem.id
     $storyType = if ($nextItem.PSObject.Properties["type"] -and $nextItem.type) { $nextItem.type } else { "fullstack" }
     $profile = $policy.profiles.$storyType
     if (-not $profile) { $profile = $policy.profiles.fullstack }
@@ -449,6 +483,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

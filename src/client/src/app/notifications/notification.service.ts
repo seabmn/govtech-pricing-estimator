@@ -4,7 +4,8 @@ import { filter } from 'rxjs';
 
 export interface Notification {
   type: 'success' | 'error';
-  message: string;
+  messageKey: string;
+  detail?: string;
 }
 
 @Injectable({
@@ -22,8 +23,8 @@ export class NotificationService {
     });
   }
 
-  show(type: 'success' | 'error', message: string) {
-    this.notification.set({ type, message });
+  show(type: 'success' | 'error', messageKey: string, detail?: string) {
+    this.notification.set({ type, messageKey, detail });
   }
 
   clear() {

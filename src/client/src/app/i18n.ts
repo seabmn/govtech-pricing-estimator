@@ -39,6 +39,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     errorSaving: 'Error saving estimate: ',
     errorUpdating: 'Error updating estimate: ',
     errorDeleting: 'Error deleting estimate',
+    estimateDeleted: 'Estimate deleted successfully!',
     success: 'Success',
     error: 'Error',
     'Junior Dev': 'Junior Dev',
@@ -128,6 +129,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     errorSaving: "Gwall wrth gadw'r amcangyfrif: ",
     errorUpdating: "Gwall wrth ddiweddaru'r amcangyfrif: ",
     errorDeleting: "Gwall wrth ddileu'r amcangyfrif",
+    estimateDeleted: "Wedi dileu'r amcangyfrif yn llwyddiannus!",
     success: 'Llwyddiant',
     error: 'Gwall',
     'Junior Dev': 'Datblygwr Iau',
@@ -170,7 +172,14 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardEditRestriction: 'Dim ond Cyfarwyddwr Masnachol gall gyhoeddi fersiwn cerdyn cyfradd newydd.',
     dismiss: 'Diswyddo',
     saving: 'Cadwâ€¦',
-    errorTimeout: 'Gorffennais amser y cais. Rhowch gynnig arall ar ben.'
+    errorTimeout: 'Gorffennais amser y cais. Rhowch gynnig arall ar ben.',
+    auditHistory: 'Hanes Archwilio',
+    noAuditEntries: 'Dim cofnodion archwilio wedi\'u cofnodi ar gyfer yr amcangyfrif hwn eto.',
+    errorLoadingAudit: 'Gwall wrth lwytho cofnodion archwilio',
+    auditTimestamp: 'Dyddiad ac Amser (UTC)',
+    auditPersona: 'Cymeriad',
+    auditAction: 'Gweithred',
+    auditChangedFields: 'Meysydd a Newidiwyd'
   },
   'gd-GB': {
     appTitle: 'Measgaiche PrÃ¬sean GovTech',
@@ -210,6 +219,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     errorSaving: "Mearachd a' sÃ bhaladh a' mheasgaiche: ",
     errorUpdating: "Mearachd ag Ã¹rachadh a' mheasgaiche: ",
     errorDeleting: "Mearachd a' sguab Ã s a' mheasgaiche",
+    estimateDeleted: 'Chaidh am measgaiche a sguab Ã s gu soirbheachail!',
     success: 'Soirbheachas',
     error: 'Mearachd',
     'Junior Dev': 'Leasaiche Ã’g',
@@ -252,7 +262,14 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardEditRestriction: 'Is e a-mhÃ in StiÃ¹iriche Malairteach as urrainn tionndadh cairt reata Ã¹r fhoillseachadh.',
     dismiss: 'Sguab Ã s',
     saving: 'A\' sÃ bhaladhâ€¦',
-    errorTimeout: 'ThÃ inig an t-Ã m gu crÃ¬ch airson an iarrtais. Feuch ris a-rithist.'
+    errorTimeout: 'ThÃ inig an t-Ã m gu crÃ¬ch airson an iarrtais. Feuch ris a-rithist.',
+    auditHistory: 'Eachdraidh Sgrùdaidh',
+    noAuditEntries: 'Chan eil clàran sgrùdaidh air an clàradh airson a\' mheasgaiche seo fhathast.',
+    errorLoadingAudit: 'Mearachd a\' luchdachadh chlàran sgrùdaidh',
+    auditTimestamp: 'Ceann-latha is Tìm (UTC)',
+    auditPersona: 'Pearsa',
+    auditAction: 'Gnìomh',
+    auditChangedFields: 'Raointean a chaidh atharrachadh'
   }
 };
 

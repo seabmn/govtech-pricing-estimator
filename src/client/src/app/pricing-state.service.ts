@@ -153,11 +153,11 @@ export class PricingStateService {
       next: (created) => {
         this.loadRateCardVersions();
         this.activeRateCardVersion.set(created);
-        this.notificationService.show('success', this.t('rateCardVersionPublished'));
+        this.notificationService.show('success', 'rateCardVersionPublished');
       },
       error: (err: { error?: { message?: string }; message?: string }) => {
         const errMsg = err.error?.message || err.message || 'Unauthorized';
-        this.notificationService.show('error', this.t('errorPublishingRateCard') + errMsg);
+        this.notificationService.show('error', 'errorPublishingRateCard', errMsg);
       }
     });
   }
@@ -387,23 +387,21 @@ export class PricingStateService {
       }))
     };
 
-    const timeStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const successMsg = `Estimate saved at ${timeStr}`;
-
     const id = this.currentEstimateId();
     if (id) {
       this.http.put<unknown>(`/api/estimates/${id}`, payload).subscribe({
         next: () => {
           this.isSaving.set(false);
           this.loadEstimates();
-          this.notificationService.show('success', successMsg);
+          this.notificationService.show('success', 'estimateUpdated');
         },
         error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
           this.isSaving.set(false);
-          const errMsg = err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0
-            ? (this.t('errorTimeout') || 'Request timed out. Please try again.')
-            : (this.t('errorUpdating') + (err.error?.message || err.message));
-          this.notificationService.show('error', errMsg);
+          if (err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0) {
+            this.notificationService.show('error', 'errorTimeout');
+          } else {
+            this.notificationService.show('error', 'errorUpdating', err.error?.message || err.message);
+          }
         }
       });
     } else {
@@ -412,14 +410,15 @@ export class PricingStateService {
           this.isSaving.set(false);
           this.currentEstimateId.set(created.id);
           this.loadEstimates();
-          this.notificationService.show('success', successMsg);
+          this.notificationService.show('success', 'estimateSaved');
         },
         error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
           this.isSaving.set(false);
-          const errMsg = err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0
-            ? (this.t('errorTimeout') || 'Request timed out. Please try again.')
-            : (this.t('errorSaving') + (err.error?.message || err.message));
-          this.notificationService.show('error', errMsg);
+          if (err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0) {
+            this.notificationService.show('error', 'errorTimeout');
+          } else {
+            this.notificationService.show('error', 'errorSaving', err.error?.message || err.message);
+          }
         }
       });
     }
@@ -453,12 +452,13 @@ export class PricingStateService {
     this.http.delete(`/api/estimates/${id}`).subscribe({
         next: () => {
           this.loadEstimates();
+          this.notificationService.show('success', 'estimateDeleted');
           if (this.currentEstimateId() === id) {
             this.newEstimate();
           }
         },
         error: () => {
-          this.notificationService.show('error', this.t('errorDeleting'));
+          this.notificationService.show('error', 'errorDeleting');
         }
       });
   }

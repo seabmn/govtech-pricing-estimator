@@ -1,0 +1,11 @@
+{
+    "storyId":  "AB-1089",
+    "runId":  "756405bce89242fd92113a95a9b5df02",
+    "commitSha":  "a72dbbfecfdb68bf5d8f58511fd1b3e8429b0e31",
+    "originalVideoPath":  "E:\\dev\\worktrees\\AB-1089\\specs\\reviews\\videos\\ab-1089-walkthrough-AB-108-2e7d5-ication-Banners-Walkthrough-feature-walkthrough\\video.webm",
+    "videoFile":  "specs/reviews/videos/ab-1089.webm",
+    "sha256":  "e9dd34077cb0ee1ee40de375da0f82544a509c472214a4e685cecb3d7773da54",
+    "sizeBytes":  949308,
+    "e2eExitCode":  0,
+    "verifiedAtUtc":  "2026-12-29T13:47:28.7168158Z"
+}

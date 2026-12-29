@@ -21,7 +21,9 @@ import { PricingStateService } from '../pricing-state.service';
           </h2>
         </div>
         <div class="govuk-notification-banner__content">
-          <p class="govuk-notification-banner__heading">{{ notification()?.message || '' }}</p>
+          <p class="govuk-notification-banner__heading">
+            {{ state.t(notification()?.messageKey || '') }}{{ notification()?.detail ? notification()?.detail : '' }}
+          </p>
           <button type="button" 
                   class="govuk-button govuk-button--secondary govuk-!-margin-top-2 govuk-!-margin-bottom-0" 
                   [attr.aria-label]="state.t('dismiss')"

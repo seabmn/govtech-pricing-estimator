@@ -75,15 +75,15 @@
                   {
                       "id":  "AB-1054",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-29T16:42:47.8254905Z",
-                      "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  0,
-                      "lastReason":  "session_resume"
+                      "retries":  1,
+                      "claimedAtUtc":  "2026-12-29T17:10:47.9569245Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1061",
@@ -142,6 +142,33 @@
                       "claimedAtUtc":  "2026-12-29T14:02:41.8989615Z",
                       "retries":  0,
                       "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1091",
+                      "priority":  1,
+                      "status":  "pending",
+                      "branch":  "feat/AB-1091-unique-estimate-titles",
+                      "spec":  "backlog/ready/AB-1091-unique-estimate-titles.md",
+                      "port":  5091,
+                      "needsAiReview":  true
+                  },
+                  {
+                      "id":  "AB-1093",
+                      "priority":  2,
+                      "status":  "pending",
+                      "branch":  "feat/AB-1093-multi-role-raci",
+                      "spec":  "backlog/ready/AB-1093-multi-role-raci.md",
+                      "port":  5093,
+                      "needsAiReview":  true
+                  },
+                  {
+                      "id":  "AB-1094",
+                      "priority":  1,
+                      "status":  "pending",
+                      "branch":  "feat/AB-1094-rate-card-and-readonly-ux",
+                      "spec":  "backlog/ready/AB-1094-rate-card-and-readonly-ux.md",
+                      "port":  5094,
+                      "needsAiReview":  true
                   }
               ],
     "utilityModel":  "google/gemini-3.5-flash-lite",

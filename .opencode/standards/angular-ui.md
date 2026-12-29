@@ -1,4 +1,4 @@
-﻿# Standard: Angular & Public-Sector UI Practices (GOV.UK Design System + WCAG 2.2 AA)
+# Standard: Angular & Public-Sector UI Practices (GOV.UK Design System + WCAG 2.2 AA)
 - **ANG-01 (Modern Angular):** Use standalone components, inject(), reactive signal() and computed() state, and strict TypeScript typing (no any).
 - **ANG-02 (Reactive Accuracy):** Client-side calculated totals MUST update synchronously on every input/change event and match backend domain calculations to the penny.
 - **ANG-03 (Component Granularity):** Decompose distinct UI regions into focused standalone components with shared CSS tokens in styles.scss.
@@ -16,3 +16,5 @@
 - **UI-10 (Unified Captioned Walkthrough Video):** Record one continuous 1280x800 .webm walkthrough video (specs/reviews/videos/<id-lower>.webm) via --project=feature-walkthrough with burned-in step captions (data-testid="e2e-caption"), scrollIntoViewIfNeeded() on target panels, and 2500ms holds per step and top: 12px placement over the top header bar so neither player controls nor page content are obscured so human reviewers can read every caption clearly.
 
 
+
+- **UI-15 (Read-Only Role UX & Discard Changes):** When the active persona lacks write/delete permissions (`canSave == false` / `canDelete == false`), hide mutating buttons (`Save`, `+ Add`, `Remove`, `Delete`), disable inputs/selects, and display a localized `govuk-inset-text` read-only notice rather than rendering active buttons that fail with `403`. Provide an explicit `Discard changes` (`govuk-button--secondary`) action to reload persisted state without `window.confirm()`.

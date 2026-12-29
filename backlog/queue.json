@@ -35,8 +35,8 @@
                       "port":  5089,
                       "needsAiReview":  false,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "lastReason":  "gate_retry",
-                      "claimedAtUtc":  "2026-12-29T11:05:41.6848717Z",
+                      "claimedAtUtc":  "2026-12-29T11:24:17.9032433Z",
+                      "lastReason":  "auth_failed",
                       "retries":  0
                   },
                   {

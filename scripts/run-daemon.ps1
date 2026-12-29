@@ -67,7 +67,7 @@ function Write-JsonAtomic {
 
 function Get-ProviderErrorClassification {
     param([string]$LogText)
-    if ($LogText -match "API_KEY_INVALID|PERMISSION_DENIED|UNAUTHENTICATED|401 Unauthorized|403 Forbidden") {
+    if ($LogText -match "API_KEY_INVALID|PERMISSION_DENIED|UNAUTHENTICATED|401 Unauthorized|Error:.*403 Forbidden") {
         return "auth"
     }
     if ($LogText -match "RequestsPerDay|generate_content_free_tier_requests|PerDay") {
@@ -365,7 +365,7 @@ while ($storiesProcessed -lt $storyLimit) {
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
-    opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
+    Remove-Item "$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue; opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
     $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
@@ -422,5 +422,6 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 

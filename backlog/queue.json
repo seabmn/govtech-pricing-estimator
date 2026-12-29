@@ -35,7 +35,7 @@
                       "port":  5089,
                       "needsAiReview":  false,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-29T11:24:17.9032433Z",
+                      "claimedAtUtc":  "2026-12-29T12:17:01.8856297Z",
                       "retries":  0,
                       "lastReason":  "session_resume"
                   },
@@ -96,15 +96,15 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "in_progress",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-28T22:14:12.3428319Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  1,
-                      "lastReason":  "gate_retry"
+                      "lastReason":  "gate_retry",
+                      "claimedAtUtc":  "2026-12-29T12:17:01.9518466Z"
                   },
                   {
                       "id":  "AB-1085",

@@ -50,7 +50,7 @@ function Write-JsonAtomic {
     param([string]$TargetPath, $Object)
     $json = $Object | ConvertTo-Json -Depth 6
     if ([string]::IsNullOrWhiteSpace($json)) { throw "FAIL-CLOSED: Empty JSON serialization for $TargetPath" }
-    $fullTarget = Join-Path $PWD.Path $TargetPath
+    $fullTarget = if ([System.IO.Path]::IsPathRooted($TargetPath)) { $TargetPath } else { Join-Path $PWD.Path $TargetPath }
     $tmp = "$fullTarget.$([Guid]::NewGuid().ToString('N')).tmp"
     $bak = "$fullTarget.bak"
     [System.IO.File]::WriteAllText($tmp, $json, [System.Text.UTF8Encoding]::new($false))
@@ -339,8 +339,11 @@ function Invoke-OpenCodeSupervised {
         $errBytes = if (Test-Path $errLog) { (Get-Item $errLog).Length } else { 0 }
         $curLen = $outBytes + $errBytes
         if ($curLen -gt $lastLen) {
+            if (Test-Path $errLog) { Get-Content $errLog -Tail 5 | ForEach-Object { Write-Host $_ } }
             if (Test-Path $OutLog) { Get-Content $OutLog -Tail 5 | ForEach-Object { Write-Host $_ } }
             $lastLen = $curLen; $lastActivity = Get-Date
+        } elseif (((Get-Date) - $lastActivity).TotalSeconds -ge 30 -and (((Get-Date) - $lastActivity).TotalSeconds % 30) -lt 2) {
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [heartbeat] child running ($([int]((Get-Date) - $start).TotalSeconds)s elapsed)..." -ForegroundColor DarkGray
         }
         if (((Get-Date) - $start).TotalMinutes -ge $MaxMinutes) { $status = "story_timeout"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
         if (((Get-Date) - $lastActivity).TotalSeconds -ge $IdleSeconds) { $status = "idle_stall"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
@@ -400,7 +403,7 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not (Test-Path $wt)) {
         git worktree add -b $nextItem.branch $wt master | Out-Null
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
-    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry")) {
+    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) {
         Write-Host "[RESUME] Continuing active worktree $wt from existing progress" -ForegroundColor Cyan
     } else {
         $dirty = git -C $wt status --porcelain
@@ -424,7 +427,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $env:API_PORT = [string]$nextItem.port
     $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
-    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-handoff.md (and specs/reviews/$($nextItem.id)-progress.md if present) first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
+    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-handoff.md (and specs/reviews/$($nextItem.id)-progress.md if present) first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
@@ -489,6 +492,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

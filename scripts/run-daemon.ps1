@@ -323,13 +323,13 @@ function Test-StopRequested {
     return $false
 }
 function Invoke-OpenCodeSupervised {
-    param([string]\({s}Model, [string]\){s}WorkDir, [string]\({s}Prompt, [string]\){s}OutLog, [int]\({s}MaxMinutes = 15, [int]\){s}IdleSeconds = 180)
-    Remove-Item "\$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue
-    $errLog = "\({s}OutLog.err"
+    param([string]$Model, [string]$WorkDir, [string]$Prompt, [string]$OutLog, [int]$MaxMinutes = 15, [int]$IdleSeconds = 180)
+    Remove-Item "$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue
+    $errLog = "$OutLog.err"
     Remove-Item $OutLog, $errLog -Force -ErrorAction SilentlyContinue
-    $pFile = "\){s}OutLog.prompt.txt"
+    $pFile = "$OutLog.prompt.txt"
     [System.IO.File]::WriteAllText((Join-Path $PWD.Path $pFile), $Prompt, [System.Text.UTF8Encoding]::new($false))
-    $cmdStr = "opencode run -m ${s}Model --dir `"\$WorkDir`" `"$(Get-Content -Raw '\$pFile')`""
+    $cmdStr = "opencode run -m $Model --dir `"$WorkDir`" `"$(Get-Content -Raw '$pFile')`""
     $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", $cmdStr) -NoNewWindow -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $errLog
     $start = Get-Date; $lastActivity = Get-Date; $lastLen = 0; $status = "completed"
     while (-not $proc.HasExited) {
@@ -337,7 +337,7 @@ function Invoke-OpenCodeSupervised {
         if (Test-Path "overnight-logs\STOP") { $status = "stop_requested"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
         $curLen = (if (Test-Path $OutLog) { (Get-Item $OutLog).Length } else { 0 }) + (if (Test-Path $errLog) { (Get-Item $errLog).Length } else { 0 })
         if ($curLen -gt $lastLen) {
-            if (Test-Path $OutLog) { Get-Content $OutLog -Tail 5 | ForEach-Object { Write-Host  } }
+            if (Test-Path $OutLog) { Get-Content $OutLog -Tail 5 | ForEach-Object { Write-Host $_ } }
             $lastLen = $curLen; $lastActivity = Get-Date
         }
         if (((Get-Date) - $start).TotalMinutes -ge $MaxMinutes) { $status = "story_timeout"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
@@ -426,7 +426,11 @@ while ($storiesProcessed -lt $storyLimit) {
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
-    Remove-Item "$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue; opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
+    if (Test-StopRequested) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
+    $supStatus = Invoke-OpenCodeSupervised -Model $runModel -WorkDir $wt -Prompt $agentPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
+    if ($supStatus -eq "stop_requested") { Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
+    if ($supStatus -eq "idle_stall") { Write-Host "[IDLE WATCHDOG] No output for $($policy.idleTimeoutSeconds)s - resuming in fresh session..." -ForegroundColor Yellow; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "session_resume"; $storiesProcessed--; continue }
+    if ($supStatus -eq "story_timeout") { Write-Host "[TIMEOUT WATCHDOG] Story exceeded $($policy.maxStoryMinutes)m - escalating safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "story_timeout"; continue }
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
     $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
@@ -483,6 +487,9 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
+
+
 
 
 

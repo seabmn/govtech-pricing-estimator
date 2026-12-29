@@ -2,12 +2,11 @@
 
 ## Findings
 
-1. **E2E Testing Not Executed:** The review pack indicates that the E2E tests could not be run due to an infrastructure issue in `playwright.config.ts`. The `review-gate` rules strictly require that Playwright scripts pass and include `@axe-core/playwright` assertions to guarantee WCAG 2.2 AA accessibility compliance.
-2. **Missing Evidence (Video Frames):** There are no extracted video frames (`specs/reviews/frames/ab-1091-*.png`) available for inspection. These frames are mandatory for verifying the UI behavior, including the auto-version suggestion banner and GDS components under visual scrutiny.
+1. **Missing Mandatory Evidence (Video Frames):** The `review-gate` agent protocol requires inspection of `specs/reviews/frames/ab-1091-*.png` (captured at 2500ms intervals). No frames were found in the specified directory.
+2. **Missing Accessibility Enforcement:** The `src/client/e2e/ab-1091-walkthrough.spec.ts` script fails to implement `@axe-core/playwright` (`AxeBuilder`) to assert zero WCAG 2.2 AA violations, which is a mandatory requirement for all E2E walkthroughs.
 
-## Remediation Steps
+## Remediation Steps for Builder Agent
 
-1. **Fix E2E Infrastructure:** Resolve the environment configuration issues in `playwright.config.ts` that are preventing E2E test execution.
-2. **Execute E2E Tests:** Run `src/client/e2e/ab-1091-walkthrough.spec.ts` and confirm all scenarios pass, including WCAG 2.2 AA accessibility checks via `axe-core`.
-3. **Generate Visual Evidence:** Capture the required video frames at 2500ms intervals (matching the `showCaption` timing in the Playwright script) and save them to `specs/reviews/frames/` to allow for proper visual inspection.
-4. **Update Review Pack:** Ensure the review pack reflects successful E2E execution and provide the visual frames before seeking final sign-off.
+1. **Generate Video Frames:** Re-run the E2E walkthrough with a frame-capture mechanism enabled to populate `specs/reviews/frames/` with `ab-1091-*.png` files matching the caption timestamps.
+2. **Implement Axe-Core Accessibility Tests:** Update `src/client/e2e/ab-1091-walkthrough.spec.ts` to include `AxeBuilder` checks after page loads and state changes to ensure full compliance with WCAG 2.2 AA standards.
+3. **Re-submit Review Pack:** Once addressed, update `specs/reviews/AB-1091-review-pack.md` to reflect the changes, ensure all new evidence is present, and trigger this review-gate agent again.

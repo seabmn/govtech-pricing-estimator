@@ -29,15 +29,15 @@
                   {
                       "id":  "AB-1089",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "merged",
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-29T11:24:17.9032433Z",
                       "retries":  0,
-                      "lastReason":  "session_resume"
+                      "claimedAtUtc":  "2026-12-29T13:40:33.9067779Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1090",
@@ -78,9 +78,9 @@
                       "port":  5054,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-28T22:12:09.2272580Z",
-                      "lastReason":  "dirty_worktree",
-                      "retries":  0
+                      "claimedAtUtc":  "2026-12-29T13:47:39.5895759Z",
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1061",
@@ -96,15 +96,15 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-28T22:14:12.3428319Z",
+                      "retries":  0,
+                      "claimedAtUtc":  "2026-12-29T13:11:05.8413557Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  1,
-                      "lastReason":  "gate_retry"
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1085",
@@ -135,8 +135,10 @@
                       "port":  5075,
                       "needsAiReview":  true,
                       "lastModel":  "azure/gpt-41-mini",
+                      "type":  "infra",
+                      "claimedAtUtc":  "2026-12-29T14:02:41.8989615Z",
                       "retries":  0,
-                      "type":  "infra"
+                      "lastReason":  ""
                   }
               ],
     "utilityModel":  "google/gemini-3.5-flash-lite",

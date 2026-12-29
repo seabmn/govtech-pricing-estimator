@@ -1,6 +1,10 @@
 ﻿$ErrorActionPreference = "Stop"
 Set-Location "$PSScriptRoot\.."
 
+# 0. PowerShell AST syntax parse check on scripts/run-daemon.ps1
+$parseErrors = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD.Path "scripts\run-daemon.ps1"), [ref]$null, [ref]$parseErrors)
+if ($parseErrors.Count -gt 0) { throw ("FAIL: PowerShell syntax error in run-daemon.ps1: " + ($parseErrors | Out-String)) }
 $daemonSrc = Get-Content "scripts/run-daemon.ps1" -Raw
 
 # 1. Policy file missing -> fail-closed
@@ -46,3 +50,4 @@ powershell -ExecutionPolicy Bypass -File "scripts\run-daemon.ps1" -DryRun
 if ($LASTEXITCODE -ne 0) { throw "FAIL: Positive DryRun validation failed" }
 
 Write-Host "[ALL PASS] All P0 negative & positive harness tests passed!" -ForegroundColor Green
+

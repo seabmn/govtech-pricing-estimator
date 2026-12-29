@@ -208,6 +208,10 @@ function Test-WorktreeGates {
         Write-Host "[GATE FAIL] Placeholder or [BLOCKER] in review pack" -ForegroundColor Red; return $false
     }
 
+    if ($Profile.requireDotnet -or $Profile.requireClient) {
+        $prodDiff = git -C $WtPath diff --name-only master -- src/Pricing.Domain src/Pricing.Application src/Pricing.Infrastructure src/Pricing.Api/Controllers src/client/src/app
+        if (-not $prodDiff) { Write-Host "[GATE FAIL] Hollow implementation: no production source files modified under src/" -ForegroundColor Red; return $false }
+    }
     Push-Location $WtPath
     $apiProc = $null
     try {
@@ -492,6 +496,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

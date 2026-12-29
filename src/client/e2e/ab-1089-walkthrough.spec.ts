@@ -43,7 +43,7 @@ test('AB-1089 Localize Notification Banners Walkthrough', async ({ page }) => {
   await langSelect.selectOption('gd-GB');
   await page.waitForTimeout(600);
   await expect(banner.locator('.govuk-notification-banner__title')).toHaveText('Soirbheachas');
-  await expect(banner.locator('.govuk-notification-banner__heading')).toHaveText('Chaidh am measgaiche a shÃ bhailte gu soirbheachail!');
+  await expect(banner.locator('.govuk-notification-banner__heading')).toHaveText('Chaidh am measgaiche a shàbhailte gu soirbheachail!');
   await showCaption(page, 'Outcome 2 (Live gd-GB): Banner updates reactively to "Soirbheachas" and Gàidhlig save message', 2500);
 
   // Outcome 3: Error state (mock 403 error)

@@ -34,9 +34,9 @@
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "claimedAtUtc":  "2026-12-28T22:14:00.7667756Z",
-                      "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "gate_failed",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "lastReason":  "gate_retry",
+                      "claimedAtUtc":  "2026-12-29T11:05:41.6848717Z",
                       "retries":  0
                   },
                   {

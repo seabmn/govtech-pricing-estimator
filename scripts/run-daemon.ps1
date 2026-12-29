@@ -274,6 +274,20 @@ function Test-WorktreeGates {
 
 $policy = Test-DaemonPolicy -Path $PolicyPath -QueueFile $queuePath
 $storyLimit = if ($MaxStories -gt 0) { $MaxStories } else { [int]$policy.maxStoriesPerRun }
+function Test-ProviderPreflight {
+    param([string]$Model)
+    foreach ($varName in @("GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY")) {
+        if (-not [Environment]::GetEnvironmentVariable($varName, "Process")) {
+            $userVal = [Environment]::GetEnvironmentVariable($varName, "User")
+            if (-not $userVal) { $userVal = [Environment]::GetEnvironmentVariable("GEMINI_FREE_KEY", "User") }
+            if ($userVal) { [Environment]::SetEnvironmentVariable($varName, $userVal, "Process") }
+        }
+    }
+    $probe = (opencode run -m $Model "Reply with exactly: OK" 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0 -or $probe -notmatch "\bOK\b") {
+        throw "FAIL-CLOSED: Provider preflight check failed on '$Model'. Check API key / auth.`n$probe"
+    }
+}
 if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun, MaxStories=$storyLimit)." -ForegroundColor Green; exit 0 }
 
 if ($StartAfterLocal) {
@@ -284,6 +298,7 @@ if ($StartAfterLocal) {
     Start-Sleep -Seconds $delaySec
 }
 
+Test-ProviderPreflight -Model $policy.allowedModels[0]
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Started (Cap: $($policy.dailyCapPerModel) est. req/model, Max Stories: $storyLimit) ===" -ForegroundColor Green
 $storiesProcessed = 0; $consec5xx = 0
 while ($storiesProcessed -lt $storyLimit) {
@@ -292,7 +307,7 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not $model) {
         $waitSec = Get-SecondsUntilPacificMidnight
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Daily free quota reached ($($policy.dailyCapPerModel)/model). Sleeping ${waitSec}s until 00:00 PT (08:00 UK)..." -ForegroundColor Yellow
-        Start-Sleep -Seconds ([Math]::Min($waitSec, 900))
+        Start-Sleep -Seconds ([Math]::Min($waitSec, 900)); Test-ProviderPreflight -Model $policy.allowedModels[0]
         continue
     }
 
@@ -407,4 +422,5 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 

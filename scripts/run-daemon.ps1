@@ -323,7 +323,7 @@ function Test-StopRequested {
     return $false
 }
 function Invoke-OpenCodeSupervised {
-    param([string]$Model, [string]$WorkDir, [string]$Prompt, [string]$OutLog, [int]$MaxMinutes = 15, [int]$IdleSeconds = 180)
+    param([string]\({s}Model, [string]\){s}WorkDir, [string]\({s}Prompt, [string]\){s}OutLog, [int]\({s}MaxMinutes = 15, [int]\){s}IdleSeconds = 180)
     Remove-Item "\$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue
     $errLog = "\({s}OutLog.err"
     Remove-Item $OutLog, $errLog -Force -ErrorAction SilentlyContinue
@@ -483,6 +483,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

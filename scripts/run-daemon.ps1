@@ -327,15 +327,17 @@ function Invoke-OpenCodeSupervised {
     Remove-Item "$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue
     $errLog = "$OutLog.err"
     Remove-Item $OutLog, $errLog -Force -ErrorAction SilentlyContinue
-    $pFile = "$OutLog.prompt.txt"
-    [System.IO.File]::WriteAllText((Join-Path $PWD.Path $pFile), $Prompt, [System.Text.UTF8Encoding]::new($false))
-    $cmdStr = "opencode run -m $Model --dir `"$WorkDir`" `"$(Get-Content -Raw '$pFile')`""
+    $fullPrompt = Join-Path $PWD.Path "$OutLog.prompt.txt"
+    [System.IO.File]::WriteAllText($fullPrompt, $Prompt, [System.Text.UTF8Encoding]::new($false))
+    $cmdStr = "opencode run -m $Model --dir `"$WorkDir`" `$(Get-Content -Raw `"$fullPrompt`")"
     $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", $cmdStr) -NoNewWindow -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $errLog
     $start = Get-Date; $lastActivity = Get-Date; $lastLen = 0; $status = "completed"
     while (-not $proc.HasExited) {
         Start-Sleep -Seconds 2
         if (Test-Path "overnight-logs\STOP") { $status = "stop_requested"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
-        $curLen = (if (Test-Path $OutLog) { (Get-Item $OutLog).Length } else { 0 }) + (if (Test-Path $errLog) { (Get-Item $errLog).Length } else { 0 })
+        $outBytes = if (Test-Path $OutLog) { (Get-Item $OutLog).Length } else { 0 }
+        $errBytes = if (Test-Path $errLog) { (Get-Item $errLog).Length } else { 0 }
+        $curLen = $outBytes + $errBytes
         if ($curLen -gt $lastLen) {
             if (Test-Path $OutLog) { Get-Content $OutLog -Tail 5 | ForEach-Object { Write-Host $_ } }
             $lastLen = $curLen; $lastActivity = Get-Date
@@ -344,7 +346,7 @@ function Invoke-OpenCodeSupervised {
         if (((Get-Date) - $lastActivity).TotalSeconds -ge $IdleSeconds) { $status = "idle_stall"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
     }
     if (Test-Path $errLog) { Get-Content $errLog | Out-File $OutLog -Append -Encoding UTF8; Remove-Item $errLog -Force -ErrorAction SilentlyContinue }
-    Remove-Item $pFile -Force -ErrorAction SilentlyContinue
+    Remove-Item $fullPrompt -Force -ErrorAction SilentlyContinue
     return $status
 }
 if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun, MaxStories=$storyLimit)." -ForegroundColor Green; exit 0 }
@@ -398,7 +400,7 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not (Test-Path $wt)) {
         git worktree add -b $nextItem.branch $wt master | Out-Null
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
-    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx")) {
+    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry")) {
         Write-Host "[RESUME] Continuing active worktree $wt from existing progress" -ForegroundColor Cyan
     } else {
         $dirty = git -C $wt status --porcelain
@@ -422,7 +424,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $env:API_PORT = [string]$nextItem.port
     $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
-    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-handoff.md (and specs/reviews/$($nextItem.id)-progress.md if present) first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
+    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-handoff.md (and specs/reviews/$($nextItem.id)-progress.md if present) first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
@@ -487,6 +489,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

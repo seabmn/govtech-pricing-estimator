@@ -29,15 +29,15 @@
                   {
                       "id":  "AB-1089",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "merged",
                       "branch":  "fix/AB-1089-localize-notification-banners",
                       "spec":  "backlog/defects/AB-1089-localize-notification-banners.md",
                       "port":  5089,
                       "needsAiReview":  false,
-                      "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-29T13:11:05.7252642Z",
                       "retries":  0,
-                      "lastReason":  "session_resume"
+                      "claimedAtUtc":  "2026-12-29T13:40:33.9067779Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1090",
@@ -72,15 +72,15 @@
                   {
                       "id":  "AB-1054",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-29T13:19:04.3579353Z",
                       "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-29T13:47:39.5895759Z",
+                      "lastReason":  "story_timeout"
                   },
                   {
                       "id":  "AB-1061",
@@ -129,14 +129,16 @@
                   {
                       "id":  "AB-1075",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "branch":  "feat/AB-1075-azure-bicep-iac",
                       "spec":  "backlog/ready/AB-1075-azure-bicep-iac.md",
                       "port":  5075,
                       "needsAiReview":  true,
                       "lastModel":  "azure/gpt-41-mini",
                       "retries":  0,
-                      "type":  "infra"
+                      "type":  "infra",
+                      "claimedAtUtc":  "2026-12-29T14:02:41.8989615Z",
+                      "lastReason":  "merge_conflict"
                   }
               ],
     "utilityModel":  "google/gemini-3.5-flash-lite",

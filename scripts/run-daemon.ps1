@@ -50,7 +50,7 @@ function Write-JsonAtomic {
     param([string]$TargetPath, $Object)
     $json = $Object | ConvertTo-Json -Depth 6
     if ([string]::IsNullOrWhiteSpace($json)) { throw "FAIL-CLOSED: Empty JSON serialization for $TargetPath" }
-    $fullTarget = Join-Path $PWD.Path $TargetPath
+    $fullTarget = if ([System.IO.Path]::IsPathRooted($TargetPath)) { $TargetPath } else { Join-Path $PWD.Path $TargetPath }
     $tmp = "$fullTarget.$([Guid]::NewGuid().ToString('N')).tmp"
     $bak = "$fullTarget.bak"
     [System.IO.File]::WriteAllText($tmp, $json, [System.Text.UTF8Encoding]::new($false))
@@ -67,7 +67,7 @@ function Write-JsonAtomic {
 
 function Get-ProviderErrorClassification {
     param([string]$LogText)
-    if ($LogText -match "API_KEY_INVALID|PERMISSION_DENIED|UNAUTHENTICATED|401 Unauthorized|403 Forbidden") {
+    if ($LogText -match "API_KEY_INVALID|PERMISSION_DENIED|UNAUTHENTICATED|401 Unauthorized|Error:.*403 Forbidden") {
         return "auth"
     }
     if ($LogText -match "RequestsPerDay|generate_content_free_tier_requests|PerDay") {
@@ -188,7 +188,7 @@ function Update-QueueItemStatus {
                 $i.status = $NewStatus
                 if ($ModelUsed) { $i | Add-Member -NotePropertyName "lastModel" -NotePropertyValue $ModelUsed -Force }
                 if ($Retries -ge 0) { $i | Add-Member -NotePropertyName "retries" -NotePropertyValue $Retries -Force }
-                if ($Reason) { $i | Add-Member -NotePropertyName "lastReason" -NotePropertyValue $Reason -Force }
+                if ($Reason) { $i | Add-Member -NotePropertyName "lastReason" -NotePropertyValue $Reason -Force; Write-StoryHandoff -Id $Id -WtPath "E:\dev\worktrees\$Id" -Status $NewStatus -Reason $Reason -LogFile "overnight-logs\$Id-last.log" }
             }
         }
         Write-JsonAtomic -TargetPath $queuePath -Object $q
@@ -288,6 +288,70 @@ function Test-ProviderPreflight {
         throw "FAIL-CLOSED: Provider preflight check failed on '$Model'. Check API key / auth.`n$probe"
     }
 }
+
+function Write-StoryHandoff {
+    param([string]$Id, [string]$WtPath, [string]$Status, [string]$Reason, [string]$LogFile)
+    if (-not (Test-Path $WtPath)) { return }
+    $handoffPath = "$WtPath\specs\reviews\$Id-handoff.md"
+    $gitStat = (git -C $WtPath status -s 2>$null | Out-String).Trim()
+    $tailLog = if (Test-Path $LogFile) { (Get-Content $LogFile -Tail 35 | Out-String).Trim() } else { "(no log)" }
+    $body = @(
+        "# Automated Handoff & Diagnostic Snapshot - $Id",
+        "- **Timestamp (UTC):** $([DateTime]::UtcNow.ToString('o'))",
+        "- **Queue Status:** $Status",
+        "- **Reason / Gate Failure:** $Reason",
+        "",
+        "## Working Tree Status (git status -s)",
+        '```text',
+        $(if ($gitStat) { $gitStat } else { "(clean working tree)" }),
+        '```',
+        "",
+        "## Last 35 Lines of Execution Log",
+        '```text',
+        $tailLog,
+        '```'
+    ) -join "`n"
+    [System.IO.File]::WriteAllText($handoffPath, $body, [System.Text.UTF8Encoding]::new($false))
+}
+Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue
+function Test-StopRequested {
+    if (Test-Path "overnight-logs\STOP") {
+        Write-Host "[GRACEFUL STOP] overnight-logs\STOP detected - shutting down cleanly..." -ForegroundColor Yellow
+        Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue
+        return $true
+    }
+    return $false
+}
+function Invoke-OpenCodeSupervised {
+    param([string]$Model, [string]$WorkDir, [string]$Prompt, [string]$OutLog, [int]$MaxMinutes = 15, [int]$IdleSeconds = 180)
+    Remove-Item "$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue
+    $errLog = "$OutLog.err"
+    Remove-Item $OutLog, $errLog -Force -ErrorAction SilentlyContinue
+    $fullPrompt = Join-Path $PWD.Path "$OutLog.prompt.txt"
+    [System.IO.File]::WriteAllText($fullPrompt, $Prompt, [System.Text.UTF8Encoding]::new($false))
+    $cmdStr = "opencode run -m $Model --dir `"$WorkDir`" `$(Get-Content -Raw `"$fullPrompt`")"
+    $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", $cmdStr) -NoNewWindow -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $errLog
+    $start = Get-Date; $lastActivity = Get-Date; $lastLen = 0; $status = "completed"
+    while (-not $proc.HasExited) {
+        Start-Sleep -Seconds 2
+        if (Test-Path "overnight-logs\STOP") { $status = "stop_requested"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
+        $outBytes = if (Test-Path $OutLog) { (Get-Item $OutLog).Length } else { 0 }
+        $errBytes = if (Test-Path $errLog) { (Get-Item $errLog).Length } else { 0 }
+        $curLen = $outBytes + $errBytes
+        if ($curLen -gt $lastLen) {
+            if (Test-Path $errLog) { Get-Content $errLog -Tail 5 | ForEach-Object { Write-Host $_ } }
+            if (Test-Path $OutLog) { Get-Content $OutLog -Tail 5 | ForEach-Object { Write-Host $_ } }
+            $lastLen = $curLen; $lastActivity = Get-Date
+        } elseif (((Get-Date) - $lastActivity).TotalSeconds -ge 30 -and (((Get-Date) - $lastActivity).TotalSeconds % 30) -lt 2) {
+            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [heartbeat] child running ($([int]((Get-Date) - $start).TotalSeconds)s elapsed)..." -ForegroundColor DarkGray
+        }
+        if (((Get-Date) - $start).TotalMinutes -ge $MaxMinutes) { $status = "story_timeout"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
+        if (((Get-Date) - $lastActivity).TotalSeconds -ge $IdleSeconds) { $status = "idle_stall"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
+    }
+    Start-Sleep -Milliseconds 300; if (Test-Path $errLog) { Get-Content $errLog | Out-File $OutLog -Append -Encoding UTF8; Remove-Item $errLog -Force -ErrorAction SilentlyContinue }
+    Remove-Item $fullPrompt -Force -ErrorAction SilentlyContinue
+    return $status
+}
 if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun, MaxStories=$storyLimit)." -ForegroundColor Green; exit 0 }
 
 if ($StartAfterLocal) {
@@ -300,7 +364,7 @@ if ($StartAfterLocal) {
 
 Test-ProviderPreflight -Model $policy.allowedModels[0]
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Started (Cap: $($policy.dailyCapPerModel) est. req/model, Max Stories: $storyLimit) ===" -ForegroundColor Green
-$storiesProcessed = 0; $consec5xx = 0
+$storiesProcessed = 0; $consec5xx = 0; $resumeCounts = @{}
 while ($storiesProcessed -lt $storyLimit) {
     $cfgSnapshot = Get-Content $queuePath -Raw | ConvertFrom-Json
     $model = Get-AvailableModel -Config $cfgSnapshot -Policy $policy
@@ -320,7 +384,7 @@ while ($storiesProcessed -lt $storyLimit) {
 
     $storiesProcessed++
     $config = $claim.Config
-    $nextItem = $claim.Item
+    $nextItem = $claim.Item; $activeStoryId = $nextItem.id
     $storyType = if ($nextItem.PSObject.Properties["type"] -and $nextItem.type) { $nextItem.type } else { "fullstack" }
     $profile = $policy.profiles.$storyType
     if (-not $profile) { $profile = $policy.profiles.fullstack }
@@ -339,6 +403,8 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not (Test-Path $wt)) {
         git worktree add -b $nextItem.branch $wt master | Out-Null
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
+    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) {
+        Write-Host "[RESUME] Continuing active worktree $wt from existing progress" -ForegroundColor Cyan
     } else {
         $dirty = git -C $wt status --porcelain
         if ($dirty) {
@@ -361,18 +427,21 @@ while ($storiesProcessed -lt $storyLimit) {
     $env:API_PORT = [string]$nextItem.port
     $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
-    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName)
+    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-handoff.md (and specs/reviews/$($nextItem.id)-progress.md if present) first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
-    opencode run -m $runModel --dir $wt $agentPrompt 2>&1 | Tee-Object -FilePath $tmp
+    if (Test-StopRequested) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
+    $supStatus = Invoke-OpenCodeSupervised -Model $runModel -WorkDir $wt -Prompt $agentPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
+    if ($supStatus -eq "stop_requested") { Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
+    if ($supStatus -eq "idle_stall") { Write-Host "[IDLE WATCHDOG] No output for $($policy.idleTimeoutSeconds)s - resuming in fresh session..." -ForegroundColor Yellow; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "session_resume"; $storiesProcessed--; continue }
+    if ($supStatus -eq "story_timeout") { Write-Host "[TIMEOUT WATCHDOG] Story exceeded $($policy.maxStoryMinutes)m - escalating safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "story_timeout"; continue }
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
-
-    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
-    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount }
 
     $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
     $errClass = Get-ProviderErrorClassification -LogText $logRaw
+    $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
+    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount }
     if ($errClass -eq "auth") {
         Write-Host "[FAIL-CLOSED] Authentication error on $runModel ? stopping worker immediately" -ForegroundColor Red
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "auth_failed"
@@ -391,6 +460,7 @@ while ($storiesProcessed -lt $storyLimit) {
         Start-Sleep -Seconds ([int]$policy.rpmBackoffSeconds)
         continue
     }
+    if ($logRaw -match "Requests ending with a model turn are not supported") { $rc = if ($resumeCounts.ContainsKey($nextItem.id)) { $resumeCounts[$nextItem.id] + 1 } else { 1 }; $resumeCounts[$nextItem.id] = $rc; if ($rc -gt 4) { Write-Host "[FAIL-CLOSED] Exceeded max 4 session resumes on $($nextItem.id)" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "session_resume_cap"; continue }; Write-Host "[SESSION RESUME $rc/4] Continuing story in fresh session..." -ForegroundColor Yellow; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "session_resume"; $storiesProcessed--; Start-Sleep -Seconds 3; continue }
     if ($errClass -eq "upstream_5xx") { $consec5xx++; if ($consec5xx -ge 3) { Write-Host "[FAIL-CLOSED] 3 consecutive upstream/server errors ? halting safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "upstream_5xx_halt"; exit 1 };
         Write-Host "[UPSTREAM 5XX] Transient provider outage ? backing off 30s" -ForegroundColor Yellow
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "upstream_5xx"
@@ -422,5 +492,21 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

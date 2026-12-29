@@ -39,7 +39,13 @@
 - **Root Cause**: Trusting LLM-generated markdown status instead of verifying compiler and test-runner exit codes directly in the orchestrator.
 - **Fix**: Hardened `scripts/run-daemon.ps1` (`Test-WorktreeGates`) to reject any review pack containing `[BLOCKER]` and independently run `dotnet build --warnaserror`, `dotnet test`, `npm run lint`, and `ng build` before marking any branch ready.
 
-## Case Study 5: Mini-Model Thrashing vs. Harness & Governance Design (Dec 28, 2026)
+## Case Study 10: Mini-Model Thrashing vs. Harness & Governance Design (Dec 28, 2026)
 - **Symptom:** Lightweight mini models (gpt-4o-mini / gpt-4.1-mini) spent extra turns retrying Edit patches on CRLF mismatches and running Playwright against unstarted backend ports.
 - **Root Causes:** (1) Bloated, contradictory Markdown rules across AGENTS.md and ngular-ui.md; (2) Windows CRLF line endings; (3) Hardcoded proxy port 5194 colliding across parallel workers.
 - **Fixes:** Refactored AGENTS.md to concise persona/invariants, enforced LF line endings via .gitattributes, isolated per-story API_PORT + E2E_PORT + SQL Server databases, and standardized on live full-stack .webm walkthrough videos with 2500ms readable captions placed at 	op: 12px.
+
+## Case Study 11: Supervised Child Processes, `STOP` Sentinels & Zero-Token Handoffs (Dec 29, 2026)
+- **Symptom:** Blocking `opencode run` calls could hang silently if a subagent spawned a background server, `Ctrl + C` left queue items stranded in `in_progress`, and OpenCode's Gemini adapter occasionally exited mid-session (`Requests ending with a model turn are not supported`), wiping in-memory conversation context.
+- **Fix:** Replaced blocking execution with `Invoke-OpenCodeSupervised` (2-second `overnight-logs/STOP` cooperative abort polling, 180s output-idle stall watchdog, 15m wall-clock timeout, live `stderr`/`stdout` streaming), wrapped the worker loop in `try/catch/finally` crash recovery with `[System.IO.File]::Replace` transactional queue writes, added `SHA-256` video provenance manifests, and generated zero-token `specs/reviews/<ID>-handoff.md` snapshots on every pause, retry, or escalation.
+
+

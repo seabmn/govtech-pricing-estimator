@@ -15,3 +15,5 @@ Be pragmatic, concise, and evidence-first: never leave placeholders, never guess
 2. Build & Unit Tests: Verify dotnet build GovTechEstimator.slnx --warnaserror, dotnet test tests/Pricing.Tests/Pricing.Tests.csproj, and npm --prefix src/client run build.
 3. Live Full-Stack Walkthrough Video: Write src/client/e2e/<id-lower>-walkthrough.spec.ts testing Valid, Empty/Warning, and Error outcomes with burned-in captions (2500ms holds). Run Valid and Empty against the live .NET API; mock only 403/500 Error states.
 4. Review Pack: Write specs/reviews/<ID>-review-pack.md with Specification Delta, git diff --stat master, Standards Audit, Walkthrough Video link (videos/<id-lower>.webm), and unchecked Human Sign-Off checkboxes.
+
+- **Progress Checkpoint (specs/reviews/<ID>-progress.md)**: Before running E2E tests or if blocked, write a concise 5-line specs/reviews/<ID>-progress.md listing: (1) working hypothesis, (2) files changed, (3) passing build/test counts, and (4) remaining step(s) so any session resume or escalation handoff has immediate state.

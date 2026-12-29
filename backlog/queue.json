@@ -35,9 +35,9 @@
                       "port":  5089,
                       "needsAiReview":  false,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "lastReason":  "gate_retry",
-                      "claimedAtUtc":  "2026-12-29T11:05:41.6848717Z",
-                      "retries":  0
+                      "claimedAtUtc":  "2026-12-29T13:11:05.7252642Z",
+                      "retries":  0,
+                      "lastReason":  "session_resume"
                   },
                   {
                       "id":  "AB-1090",
@@ -78,9 +78,9 @@
                       "port":  5054,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-28T22:12:09.2272580Z",
-                      "lastReason":  "dirty_worktree",
-                      "retries":  0
+                      "claimedAtUtc":  "2026-12-29T13:19:04.3579353Z",
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1061",
@@ -96,15 +96,15 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-28T22:14:12.3428319Z",
+                      "retries":  0,
+                      "claimedAtUtc":  "2026-12-29T13:11:05.8413557Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  1,
-                      "lastReason":  "gate_retry"
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1085",

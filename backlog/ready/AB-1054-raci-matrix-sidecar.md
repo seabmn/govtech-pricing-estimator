@@ -1,4 +1,4 @@
-﻿# AB#1054 — Structured GovTech RACI Matrix + Rule & AI Sidecar Auditor
+# AB#1054 — Structured GovTech RACI Matrix + Rule & AI Sidecar Auditor
 - **Priority**: P2 | **Sponsor**: Assurance Lead | **Status**: Ready
 - **Scope**: `src/Pricing.Domain`, `src/Pricing.Application`, `src/Pricing.Infrastructure`, `src/Pricing.Api`, `src/client`, `tests/Pricing.Tests`
 ## Requirements
@@ -16,3 +16,24 @@
 - **Video**: `specs/reviews/videos/ab-1054.webm` (single self-contained walkthrough video for AB-1054 only).
 - **Review Pack**: `specs/reviews/AB-1054-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
 
+
+## Behavioral Gherkin Scenarios
+
+    Feature: Structured GovTech RACI Matrix and Sidecar Governance Auditor
+
+      Scenario: Delivery Manager assigns RACI roles across mandatory GDS deliverables and saves to SQL Server
+        Given the active persona is "DeliveryManager" and locale is "en-GB"
+        And a saved estimate exists in SQL Server
+        When the user opens "/raci" and assigns "Principal Architect" as Accountable (A) and "Senior Dev" as Responsible (R)
+        And clicks "Save RACI Matrix"
+        Then the RACI matrix persists in SQL Server and displays a green GOV.UK success banner
+
+      Scenario: RACI Sidecar Auditor flags missing Accountable role and unallocated role warnings
+        Given a RACI matrix has a deliverable missing an Accountable (A) assignment
+        When the user clicks "Run RACI & AI Audit" (POST "/api/estimates/{id}/raci/audit")
+        Then an accessible GOV.UK audit findings panel renders listing the missing Accountable (A) governance issue
+
+      Scenario: BidViewer cannot save RACI matrix changes (403 Forbidden)
+        Given the active persona is "BidViewer"
+        When they attempt to save RACI matrix assignments
+        Then the API rejects the mutation with HTTP 403 Forbidden and displays a GOV.UK error banner

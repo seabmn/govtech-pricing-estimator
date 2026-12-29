@@ -289,6 +289,30 @@ function Test-ProviderPreflight {
     }
 }
 
+function Write-StoryHandoff {
+    param([string]$Id, [string]$WtPath, [string]$Status, [string]$Reason, [string]$LogFile)
+    if (-not (Test-Path $WtPath)) { return }
+    $handoffPath = "$WtPath\specs\reviews\$Id-handoff.md"
+    $gitStat = (git -C $WtPath status -s 2>$null | Out-String).Trim()
+    $tailLog = if (Test-Path $LogFile) { (Get-Content $LogFile -Tail 35 | Out-String).Trim() } else { "(no log)" }
+    $body = @(
+        "# Automated Handoff & Diagnostic Snapshot - $Id",
+        "- **Timestamp (UTC):** $([DateTime]::UtcNow.ToString('o'))",
+        "- **Queue Status:** $Status",
+        "- **Reason / Gate Failure:** $Reason",
+        "",
+        "## Working Tree Status (git status -s)",
+        '```text',
+        $(if ($gitStat) { $gitStat } else { "(clean working tree)" }),
+        '```',
+        "",
+        "## Last 35 Lines of Execution Log",
+        '```text',
+        $tailLog,
+        '```'
+    ) -join "`n"
+    [System.IO.File]::WriteAllText($handoffPath, $body, [System.Text.UTF8Encoding]::new($false))
+}
 if ($DryRun) { Write-Host "[OK] Policy and queue validated (DryRun, MaxStories=$storyLimit)." -ForegroundColor Green; exit 0 }
 
 if ($StartAfterLocal) {
@@ -425,6 +449,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

@@ -440,7 +440,7 @@ while ($storiesProcessed -lt $storyLimit) {
         $approved = $false
         for ($round = 1; $round -le 2; $round++) {
             $critHint = if ($round -gt 1 -and (Test-Path $critPath)) { "Fix EVERY finding in $critPath first. " } else { "" }
-            $dPrompt = $critHint + "Read $($nextItem.spec) and .opencode/standards/angular-ui.md. Produce ONLY the exact deliverable file(s) specified in $($nextItem.spec). NEVER leave placeholder comments (like // Placeholder)?write 100% complete, working interactive JS functions, and give the Mobile toggle button id="btn-mobile". Use JavaScript Unicode '\u00A3' (never literal '&pound;'), never use Crown Copyright, include explicit <label for> / aria-label on every input, and ensure .viewport-container.mobile-view collapses all grids to 1fr with zero horizontal clipping."
+            $dPrompt = $critHint + "Read $($nextItem.spec) and .opencode/standards/angular-ui.md. Produce ONLY the exact deliverable file(s) specified in $($nextItem.spec). NEVER leave placeholder comments (like // Placeholder)?write 100% complete, working interactive JS functions, and give the Mobile toggle button id='btn-mobile'. Use JavaScript Unicode '\u00A3' (never literal '&pound;'), never use Crown Copyright, include explicit <label for> / aria-label on every input, and ensure .viewport-container.mobile-view collapses all grids to 1fr with zero horizontal clipping."
             $supStatus = Invoke-OpenCodeSupervised -Agent "ui-designer" -Model $runModel -WorkDir $PWD.Path -Prompt $dPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
             Add-QuotaUsage -Model $runModel -EstimatedRequests 4
 
@@ -611,6 +611,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

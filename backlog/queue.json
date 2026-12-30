@@ -16,7 +16,7 @@
                       "type":  "design",
                       "needsAiReview":  false,
                       "retries":  0,
-                      "claimedAtUtc":  "2026-12-30T23:04:31.5661369Z",
+                      "claimedAtUtc":  "2026-12-30T23:08:17.2846942Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
                       "lastReason":  ""
                   },

@@ -450,7 +450,7 @@ while ($storiesProcessed -lt $storyLimit) {
                 $htmlUri = ([System.Uri]$htmlTarget.FullName).AbsoluteUri
                 $dPng = "specs/design/$sliceLower-desktop.png"
                 $mPng = "specs/design/$sliceLower-mobile.png"
-                $snapJs = "const { chromium } = require('./src/client/node_modules/@playwright/test'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto('$htmlUri'); await p.waitForTimeout(300); await p.screenshot({ path: '$dPng', fullPage: true }); const mBtn = p.locator('#btn-mobile, button:has-text(""Mobile"")').first(); if (await mBtn.count()) { await mBtn.click(); await p.waitForTimeout(300); } await p.screenshot({ path: '$mPng', fullPage: true }); await b.close(); })();"
+                $snapJs = "const { chromium } = require('./src/client/node_modules/@playwright/test'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto('$htmlUri'); await p.waitForTimeout(300); await p.screenshot({ path: '$dPng', fullPage: true }); const mBtn = p.locator('[onclick*="mobile"], #btn-mobile').first(); if (await mBtn.count()) { await mBtn.click(); await p.waitForTimeout(300); } await p.screenshot({ path: '$mPng', fullPage: true }); await b.close(); })();"
                 node -e $snapJs 2>$null
                 $pngArgs = " and rendered PNGs $dPng and $mPng"
             }
@@ -611,6 +611,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

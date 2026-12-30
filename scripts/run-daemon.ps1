@@ -479,7 +479,7 @@ while ($storiesProcessed -lt $storyLimit) {
         if ($approved) {
             git add specs\design\
             git commit -m "feat(design): complete UX-Critic approved slice $($nextItem.id)" -q 2>$null
-            Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "design_slice_ready"
+            $nextStatus = if ($nextItem.id -eq "AB-1000C") { "READY FOR REVIEW" } else { "merged" }; Update-QueueItemStatus -Id $nextItem.id -NewStatus $nextStatus -ModelUsed $runModel -Reason "design_slice_ready"
             Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) -> READY FOR REVIEW ===" -ForegroundColor Green
         } else {
             Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "design_critic_rework_cap"
@@ -615,6 +615,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

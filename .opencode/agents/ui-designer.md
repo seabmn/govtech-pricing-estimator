@@ -6,7 +6,7 @@ tools:
   glob: true
   grep: true
   write: true
-  edit: false
+  edit: true
   bash: false
 ---
 Write ONLY under `specs/design/` (bootstrap) or `specs/mockups/` (feature planning).
@@ -22,4 +22,5 @@ Read ONLY `specs/design/DESIGN-SYSTEM.md` (or `BRAND-BRIEF.md`), `.opencode/stan
 
 ## Disparate Interaction Paradigms (When Generating Up to 3 Concepts)
 - Never generate 3 minor CSS skin swaps of the same layout. Each concept MUST use a distinct interaction paradigm: (A) Spatial Drag-and-Drop Board, (B) Structured Toolbar + Quick-Add/Stepper Controls (no drag required), and (C) Tactile Card-Deck / Guided Configurator.
+
 

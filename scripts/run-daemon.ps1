@@ -430,35 +430,41 @@ while ($storiesProcessed -lt $storyLimit) {
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
     $runModel = if ($attempt -ge 2 -and $config.escalationModel) { $config.escalationModel } else { $model }
     $tmp = "overnight-logs\$($nextItem.id)-last.log"; if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
-        Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING SEQUENTIAL UI-DESIGNER -> PLAYWRIGHT SNAPSHOT -> UX-CRITIC ($($nextItem.id)) on $runModel ===" -ForegroundColor Cyan
+        $sliceLower = $nextItem.id.ToLower()
+        $critPath = "specs\design\$sliceLower-critique.md"
+        Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING DESIGN SLICE $($nextItem.id) (ui-designer -> Playwright PNG -> ux-critic) on $runModel ===" -ForegroundColor Cyan
         $approved = $false
         for ($round = 1; $round -le 2; $round++) {
-            $critHint = if ($round -gt 1 -and (Test-Path "specs\design\CONCEPTS-REVIEW.md")) { "Fix EVERY finding in specs/design/CONCEPTS-REVIEW.md first. " } else { "" }
-            $dPrompt = $critHint + "Read $($nextItem.spec) and .opencode/standards/angular-ui.md. Generate a single, 100% self-contained interactive HTML/CSS/JS prototype at specs/design/design-showcase.html AND the complete token guide at specs/design/DESIGN-SYSTEM.md. Use JavaScript Unicode '\u00A3' (never literal '&pound;'), never use Crown Copyright, include explicit <label for> on every input, and include .viewport-container.mobile-view CSS rules collapsing every grid to 1fr with zero horizontal clipping."
+            $critHint = if ($round -gt 1 -and (Test-Path $critPath)) { "Fix EVERY finding in $critPath first. " } else { "" }
+            $dPrompt = $critHint + "Read $($nextItem.spec) and .opencode/standards/angular-ui.md. Produce ONLY the exact deliverable file(s) specified in $($nextItem.spec). Use JavaScript Unicode '\u00A3' (never literal '&pound;'), never use Crown Copyright, include explicit <label for> / aria-label on every input, and ensure .viewport-container.mobile-view collapses all grids to 1fr with zero horizontal clipping."
             $supStatus = Invoke-OpenCodeSupervised -Agent "ui-designer" -Model $runModel -WorkDir $PWD.Path -Prompt $dPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
-            Add-QuotaUsage -Model $runModel -EstimatedRequests 5
+            Add-QuotaUsage -Model $runModel -EstimatedRequests 4
 
-            # Render actual Desktop (1280x800) and Mobile (375px toggle) PNGs via Playwright so ux-critic inspects real pixels (0 LLM tokens)
-            if (Test-Path "specs\design\design-showcase.html") {
-                $htmlUri = ([System.Uri](Resolve-Path "specs\design\design-showcase.html").Path).AbsoluteUri
-                $snapJs = "const { chromium } = require('./src/client/node_modules/@playwright/test'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto('$htmlUri'); await p.waitForTimeout(300); await p.screenshot({ path: 'specs/design/showcase-desktop.png', fullPage: true }); const mBtn = p.locator('#btn-mobile, button:has-text(""Mobile"")').first(); if (await mBtn.count()) { await mBtn.click(); await p.waitForTimeout(300); } await p.screenshot({ path: 'specs/design/showcase-mobile.png', fullPage: true }); await b.close(); })();"
+            $htmlTarget = Get-ChildItem "specs\design\*.html" -ErrorAction SilentlyContinue | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+            $pngArgs = ""
+            if ($htmlTarget -and $htmlTarget.LastWriteTimeUtc -ge $runStartedUtc) {
+                $htmlUri = ([System.Uri]$htmlTarget.FullName).AbsoluteUri
+                $dPng = "specs/design/$sliceLower-desktop.png"
+                $mPng = "specs/design/$sliceLower-mobile.png"
+                $snapJs = "const { chromium } = require('./src/client/node_modules/@playwright/test'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto('$htmlUri'); await p.waitForTimeout(300); await p.screenshot({ path: '$dPng', fullPage: true }); const mBtn = p.locator('#btn-mobile, button:has-text(""Mobile"")').first(); if (await mBtn.count()) { await mBtn.click(); await p.waitForTimeout(300); } await p.screenshot({ path: '$mPng', fullPage: true }); await b.close(); })();"
                 node -e $snapJs 2>$null
+                $pngArgs = " and rendered PNGs $dPng and $mPng"
             }
 
-            $cPrompt = "Audit specs/design/DESIGN-SYSTEM.md, specs/design/design-showcase.html, and the rendered PNG screenshots specs/design/showcase-desktop.png and specs/design/showcase-mobile.png against .opencode/agents/ux-critic.md, specs/design/BRAND-BRIEF.md, and .opencode/standards/angular-ui.md. Write your verdict ([PASS] or [REWORK REQUIRED] on line 1) to specs/design/CONCEPTS-REVIEW.md."
+            $cPrompt = "Audit the deliverable(s) for $($nextItem.id) (spec: $($nextItem.spec))$pngArgs against .opencode/agents/ux-critic.md and .opencode/standards/angular-ui.md. Write your verdict ([PASS] or [REWORK REQUIRED] on line 1) to $critPath."
             $null = Invoke-OpenCodeSupervised -Agent "ux-critic" -Model $runModel -WorkDir $PWD.Path -Prompt $cPrompt -OutLog $tmp -MaxMinutes 5 -IdleSeconds 120
             Add-QuotaUsage -Model $runModel -EstimatedRequests 3
 
-            if ((Test-Path "specs\design\CONCEPTS-REVIEW.md") -and ((Get-Content "specs\design\CONCEPTS-REVIEW.md" -TotalCount 1) -match "^\[PASS\]")) {
+            if ((Test-Path $critPath) -and ((Get-Content $critPath -TotalCount 1) -match "^\[PASS\]")) {
                 $approved = $true
                 break
             }
         }
-        if ($approved -and (Test-Path "specs\design\design-showcase.html") -and (Test-Path "specs\design\DESIGN-SYSTEM.md")) {
+        if ($approved) {
             git add specs\design\
-            git commit -m "feat(design): generate UX-Critic approved DESIGN-SYSTEM.md and responsive design-showcase.html remix" -q 2>$null
-            Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "design_showcase_ready"
-            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: design-showcase.html & DESIGN-SYSTEM.md -> READY FOR REVIEW ===" -ForegroundColor Green
+            git commit -m "feat(design): complete UX-Critic approved slice $($nextItem.id)" -q 2>$null
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "design_slice_ready"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) -> READY FOR REVIEW ===" -ForegroundColor Green
         } else {
             Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "design_critic_rework_cap"
         }
@@ -593,6 +599,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

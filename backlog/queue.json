@@ -6,18 +6,48 @@
                ],
     "items":  [
                   {
-                      "id":  "AB-1000-DESIGN",
+                      "id":  "AB-1000A",
                       "priority":  0,
                       "status":  "design_pending",
                       "baseBranch":  "master",
                       "branch":  "master",
-                      "spec":  "specs/design/BRAND-BRIEF.md",
+                      "spec":  "specs/design/BRIEF-AB-1000A.md",
                       "port":  5000,
                       "type":  "design",
                       "needsAiReview":  false,
                       "retries":  0,
-                      "claimedAtUtc":  "2026-12-30T21:36:37.6716679Z",
-                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1000B",
+                      "priority":  0,
+                      "status":  "design_pending",
+                      "baseBranch":  "master",
+                      "branch":  "master",
+                      "spec":  "specs/design/BRIEF-AB-1000B.md",
+                      "port":  5000,
+                      "type":  "design",
+                      "blockedBy":  [
+                                        "AB-1000A"
+                                    ],
+                      "needsAiReview":  false,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1000C",
+                      "priority":  0,
+                      "status":  "design_pending",
+                      "baseBranch":  "master",
+                      "branch":  "master",
+                      "spec":  "specs/design/BRIEF-AB-1000C.md",
+                      "port":  5000,
+                      "type":  "design",
+                      "blockedBy":  [
+                                        "AB-1000B"
+                                    ],
+                      "needsAiReview":  false,
+                      "retries":  0,
                       "lastReason":  ""
                   },
                   {
@@ -75,7 +105,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -90,7 +120,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -117,7 +147,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -182,7 +212,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -211,7 +241,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -226,7 +256,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -241,7 +271,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -256,7 +286,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   },
                   {
@@ -271,7 +301,7 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000-DESIGN"
+                                        "AB-1000C"
                                     ]
                   }
               ],

@@ -1,0 +1,8 @@
+﻿# AB-1000A — App Shell, Header & Dual-Mode Estimate Builder Remix
+- **Output:** `specs/design/showcase-shell.html`
+- **Layout:** Full-width `#0B0C0C` service header titled **"GovTech Commercial Pricing & Bid Estimator"** (custom geometric SVG badge, NEVER `GOV.UK` crown or `Crown Copyright`) with **Active User Role** (`CommercialDirector`, `DeliveryManager`, `BidViewer`) and **Language** (`en-GB`, `cy-GB`, `gd-GB`) `<select>` dropdowns in the header, plus horizontal nav tabs (`Estimate Builder`, `Saved Estimates`, `SFIA Rate Card`, `RACI Matrix`).
+- **Top KPI Strip:** 4 elevated KPI cards (`Subtotal`, `Contingency (15%)`, `VAT (20%)`, `Gross Total`) using `'Inter', 'Segoe UI', system-ui, sans-serif`, `tabular-nums`, and JavaScript `\u00A3` currency (NEVER literal `'&pound;'`).
+- **Dual-Mode Builder (`UI-02`):**
+  - **Desktop (`1280px`):** 3-column grid (`280px` SFIA Role Palette with HTML5 draggable cards -> `1fr` 2×2 Workstream Drop-Zones `Discovery`, `Alpha`, `Beta`, `Live` with Phase badges and `2px dashed #1D70B8` drop highlights -> `320px` Commercial Parameters & Cost Breakdown).
+  - **Mobile (`.viewport-container.mobile-view` at `375px`):** Every grid collapses to `grid-template-columns: 1fr` with zero horizontal clipping. Drag handles are hidden on mobile and replaced with single-tap controls (`target workstream <select>` + `+ Add`, `-`/`+` day steppers, `Move to <select>`, and `Remove`).
+- **Controls & Accessibility:** Top bar with `Desktop (1280px)` / `Mobile (375px)` toggle and `Active Persona` switcher (`BidViewer` hides mutating buttons and displays `govuk-inset-text` read-only banner), `<label for>` / `aria-label` on all inputs, and `3px solid #FFDD00` focus rings.

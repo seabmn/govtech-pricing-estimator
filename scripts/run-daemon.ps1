@@ -430,17 +430,37 @@ while ($storiesProcessed -lt $storyLimit) {
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
     $runModel = if ($attempt -ge 2 -and $config.escalationModel) { $config.escalationModel } else { $model }
     $tmp = "overnight-logs\$($nextItem.id)-last.log"; if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
-        Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING DESIGN LEAD ($($nextItem.id)) on $runModel ===" -ForegroundColor Cyan
-        $dPrompt = "Execute the design-lead workflow on $($nextItem.spec): generate 3 distinct interactive Desktop (1280px) + Mobile (375px) HTML concepts (specs/design/concepts/concept-a.html, concept-b.html, concept-c.html) with Builder Implementation Notes & Design Rationale, critique them via ux-critic, and write a comparison summary to specs/design/CONCEPTS-REVIEW.md."
-        $supStatus = Invoke-OpenCodeSupervised -Agent "design-lead" -Model $runModel -WorkDir $PWD.Path -Prompt $dPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
-        Add-QuotaUsage -Model $runModel -EstimatedRequests 12
-        if ((Test-Path "specs\design\concepts\concept-a.html") -and (Test-Path "specs\design\concepts\concept-b.html") -and (Test-Path "specs\design\concepts\concept-c.html")) {
+        Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING SEQUENTIAL UI-DESIGNER -> PLAYWRIGHT SNAPSHOT -> UX-CRITIC ($($nextItem.id)) on $runModel ===" -ForegroundColor Cyan
+        $approved = $false
+        for ($round = 1; $round -le 2; $round++) {
+            $critHint = if ($round -gt 1 -and (Test-Path "specs\design\CONCEPTS-REVIEW.md")) { "Fix EVERY finding in specs/design/CONCEPTS-REVIEW.md first. " } else { "" }
+            $dPrompt = $critHint + "Read $($nextItem.spec) and .opencode/standards/angular-ui.md. Generate a single, 100% self-contained interactive HTML/CSS/JS prototype at specs/design/design-showcase.html AND the complete token guide at specs/design/DESIGN-SYSTEM.md. Use JavaScript Unicode '\u00A3' (never literal '&pound;'), never use Crown Copyright, include explicit <label for> on every input, and include .viewport-container.mobile-view CSS rules collapsing every grid to 1fr with zero horizontal clipping."
+            $supStatus = Invoke-OpenCodeSupervised -Agent "ui-designer" -Model $runModel -WorkDir $PWD.Path -Prompt $dPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
+            Add-QuotaUsage -Model $runModel -EstimatedRequests 5
+
+            # Render actual Desktop (1280x800) and Mobile (375px toggle) PNGs via Playwright so ux-critic inspects real pixels (0 LLM tokens)
+            if (Test-Path "specs\design\design-showcase.html") {
+                $htmlUri = ([System.Uri](Resolve-Path "specs\design\design-showcase.html").Path).AbsoluteUri
+                $snapJs = "const { chromium } = require('./src/client/node_modules/@playwright/test'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto('$htmlUri'); await p.waitForTimeout(300); await p.screenshot({ path: 'specs/design/showcase-desktop.png', fullPage: true }); const mBtn = p.locator('#btn-mobile, button:has-text(""Mobile"")').first(); if (await mBtn.count()) { await mBtn.click(); await p.waitForTimeout(300); } await p.screenshot({ path: 'specs/design/showcase-mobile.png', fullPage: true }); await b.close(); })();"
+                node -e $snapJs 2>$null
+            }
+
+            $cPrompt = "Audit specs/design/DESIGN-SYSTEM.md, specs/design/design-showcase.html, and the rendered PNG screenshots specs/design/showcase-desktop.png and specs/design/showcase-mobile.png against .opencode/agents/ux-critic.md, specs/design/BRAND-BRIEF.md, and .opencode/standards/angular-ui.md. Write your verdict ([PASS] or [REWORK REQUIRED] on line 1) to specs/design/CONCEPTS-REVIEW.md."
+            $null = Invoke-OpenCodeSupervised -Agent "ux-critic" -Model $runModel -WorkDir $PWD.Path -Prompt $cPrompt -OutLog $tmp -MaxMinutes 5 -IdleSeconds 120
+            Add-QuotaUsage -Model $runModel -EstimatedRequests 3
+
+            if ((Test-Path "specs\design\CONCEPTS-REVIEW.md") -and ((Get-Content "specs\design\CONCEPTS-REVIEW.md" -TotalCount 1) -match "^\[PASS\]")) {
+                $approved = $true
+                break
+            }
+        }
+        if ($approved -and (Test-Path "specs\design\design-showcase.html") -and (Test-Path "specs\design\DESIGN-SYSTEM.md")) {
             git add specs\design\
-            git commit -m "feat(design): generate 3 comparable Desktop/Mobile visual concepts for human selection" -q 2>$null
-            Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "design_concepts_ready"
-            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: Concepts A, B, C ready in specs/design/concepts/ -> READY FOR REVIEW ===" -ForegroundColor Green
+            git commit -m "feat(design): generate UX-Critic approved DESIGN-SYSTEM.md and responsive design-showcase.html remix" -q 2>$null
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "design_showcase_ready"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: design-showcase.html & DESIGN-SYSTEM.md -> READY FOR REVIEW ===" -ForegroundColor Green
         } else {
-            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "design_concepts_incomplete"
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "design_critic_rework_cap"
         }
         continue
     }
@@ -573,6 +593,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

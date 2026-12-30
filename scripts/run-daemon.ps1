@@ -280,18 +280,7 @@ function Test-WorktreeGates {
                 return $false
             }
             $targetVid = "$WtPath\specs\reviews\videos\$idLower.webm"
-            if ($runVids.Count -eq 1) {
-                Copy-Item $runVids[0].FullName $targetVid -Force
-            } else {
-                $ffmpegExe = (Get-Command ffmpeg -EA SilentlyContinue).Source
-                if (-not $ffmpegExe) { $ffmpegExe = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg*.exe" -EA SilentlyContinue | Select-Object -First 1).FullName }
-                if (-not $ffmpegExe) { Write-Host "[GATE FAIL] Multiple video.webm files found and ffmpeg unavailable to merge" -ForegroundColor Red; return $false }
-                $concatFile = "$WtPath\specs\reviews\videos\concat.txt"
-                ($runVids | ForEach-Object { "file '$($_.FullName.Replace('\','/'))'" }) | Set-Content -Path $concatFile -Encoding ASCII
-                cmd /c "`"$ffmpegExe`" -y -f concat -safe 0 -i `"$concatFile`" -c copy `"$targetVid`" >nul 2>&1"
-                Remove-Item $concatFile -Force -ErrorAction SilentlyContinue
-                Write-Host "[AUTO-RECOVER] Stitched $($runVids.Count) scenario clips into $idLower.webm" -ForegroundColor Cyan
-            }
+            Copy-Item $runVids[0].FullName $targetVid -Force
             $hdr = [System.IO.File]::ReadAllBytes($targetVid)[0..3]
             if ($hdr[0] -ne 0x1A -or $hdr[1] -ne 0x45 -or $hdr[2] -ne 0xDF -or $hdr[3] -ne 0xA3) {
                 Write-Host "[GATE FAIL] Invalid WebM header on $targetVid" -ForegroundColor Red; return $false
@@ -554,6 +543,11 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
+
+
+
+
 
 
 

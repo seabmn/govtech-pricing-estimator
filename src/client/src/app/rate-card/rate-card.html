@@ -1,4 +1,4 @@
-<div class="rate-card-page">
+﻿<div class="rate-card-page">
   <div class="page-header flex-between">
     <h2 class="govuk-heading-l">{{ state.t('rateCardTitle') }}</h2>
     @if (state.currentPersonaObj().canEditRateCard) {
@@ -15,10 +15,20 @@
       <strong>{{ state.t('rateCardVersion') }}:</strong> 
       <span class="govuk-tag">{{ state.activeRateCardVersion()?.versionLabel || 'v1.0' }}</span>
       @if (state.activeRateCardVersion()?.isLocked) {
-        <span class="govuk-tag govuk-tag--grey ml-2">Locked (Immutable)</span>
+        <span class="govuk-tag govuk-tag--grey govuk-!-margin-left-2" style="white-space: nowrap;">Locked (Immutable)</span>
       }
     </p>
   </div>
+
+  @if (!state.activeRateCardVersion()?.roleRateDetails || state.activeRateCardVersion()?.roleRateDetails?.length === 0) {
+    <div class="govuk-warning-text mb-4" role="region" [attr.aria-label]="state.t('warning')">
+      <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+      <strong class="govuk-warning-text__text">
+        <span class="govuk-visually-hidden">{{ state.t('warning') }}</span>
+        {{ state.t('noSfiaRoles') }}
+      </strong>
+    </div>
+  }
 
   <div class="table-container">
     <table class="govuk-table rate-table" role="table">
@@ -31,13 +41,13 @@
         </tr>
       </thead>
       <tbody class="govuk-table__body">
-        @for (item of state.rolePalette; track item.name) {
+        @for (item of (state.activeRateCardVersion()?.roleRateDetails || []); track item.name) {
           <tr class="govuk-table__row">
-            <td class="govuk-table__cell font-medium">{{ state.t(item.name) }}</td>
-            <td class="govuk-table__cell"><span class="govuk-tag sfia-badge">{{ item.sfia }}</span></td>
-            <td class="govuk-table__cell desc-cell">{{ item.desc }}</td>
+            <td class="govuk-table__cell font-medium">{{ state.t(item.name) || item.name }}</td>
+            <td class="govuk-table__cell"><span class="govuk-tag sfia-badge">{{ item.sfiaLevel }}</span></td>
+            <td class="govuk-table__cell desc-cell">{{ item.description }}</td>
             <td class="govuk-table__cell text-right text-primary font-bold">
-              {{ state.formatCurrency(state.roles()[item.name] ?? item.rate) }}{{ state.t('daySuffix') }}
+              {{ state.formatCurrency(item.dayRate) }}{{ state.t('daySuffix') }}
             </td>
           </tr>
         }
@@ -45,3 +55,4 @@
     </table>
   </div>
 </div>
+

@@ -1,15 +1,22 @@
 <div class="estimates-page">
-  <div class="page-header">
+  <div class="page-header flex-between">
     <h2 class="govuk-heading-l">{{ state.t('savedEstimates') }}</h2>
-    <div class="search-box">
-      <input 
-        type="text" 
-        [ngModel]="searchQuery()" 
-        (ngModelChange)="searchQuery.set($event)" 
-        [placeholder]="state.t('searchPlaceholder')"
-        class="govuk-input search-input"
-        [attr.aria-label]="state.t('searchPlaceholder')"
-      />
+    <div class="header-actions flex align-center gap-3">
+      @if (state.currentPersonaObj().canSave) {
+        <button class="govuk-button btn btn-primary" routerLink="/builder">
+          {{ state.t('saveEstimate') }}
+        </button>
+      }
+      <div class="search-box">
+        <input 
+          type="text" 
+          [ngModel]="searchQuery()" 
+          (ngModelChange)="searchQuery.set($event)" 
+          [placeholder]="state.t('searchPlaceholder')"
+          class="govuk-input search-input"
+          [attr.aria-label]="state.t('searchPlaceholder')"
+        />
+      </div>
     </div>
   </div>
 
@@ -51,13 +58,15 @@
                 >
                   {{ state.t('loadIntoBuilder') }}
                 </button>
-                <button 
-                  class="govuk-button govuk-button--warning btn btn-danger btn-sm" 
-                  (click)="state.deleteEstimate(est.id, $event)"
-                  [attr.aria-label]="state.t('delete') + ' ' + (est.title || 'Estimate')"
-                >
-                  {{ state.t('delete') }}
-                </button>
+                @if (state.currentPersonaObj().canDelete) {
+                  <button 
+                    class="govuk-button govuk-button--warning btn btn-danger btn-sm" 
+                    (click)="state.deleteEstimate(est.id, $event)"
+                    [attr.aria-label]="state.t('delete') + ' ' + (est.title || 'Estimate')"
+                  >
+                    {{ state.t('delete') }}
+                  </button>
+                }
               </td>
             </tr>
           }

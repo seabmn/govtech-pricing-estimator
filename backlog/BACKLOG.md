@@ -6,7 +6,7 @@ A backlog item may move from `backlog/ideas/` to `backlog/ready/` ONLY when it d
 2. **Clear Architectural Blast Radius** (affected layers/projects and dependencies)
 3. **Testable Acceptance Criteria** (domain invariants, RBAC rules, localization `en-GB`/`cy-GB`/`gd-GB`, WCAG 2.2 AA)
 4. **Verification Gate Requirements** (xUnit domain/integration tests + Playwright E2E)
-5. **All 3 Personas Explicit**: Any story touching UI actions, RBAC, or mutations MUST specify expected behavior for all 3 personas (BidViewer, DeliveryManager, and CommercialDirector).
+5. **Granular Resource-Action RBAC Across All Personas**: Never rely on a coarse global CanSave flag. Specify explicit Resource.Action permission keys per page/feature (e.g., Estimates.Write, Estimates.Delete, Raci.Write, RateCards.Publish, Estimates.Approve, Exports.Internal) plus MaxDiscount, and verify all seeded personas (BidViewer, DeliveryManager, CommercialDirector).
 
 ## Active Board
 | ID | Title | Priority | Sponsor | Status | Location |
@@ -22,5 +22,6 @@ A backlog item may move from `backlog/ideas/` to `backlog/ready/` ONLY when it d
 | `AB#1057` | Estimate Audit Trail & Change History | P2 | GovTech Assurance | Idea | `backlog/ideas/AB-1057-estimate-audit-trail.md` |
 | `AB#1058` | Side-by-Side Bid Option Comparison (`/compare`) | P3 | Bid Lead | Idea | `backlog/ideas/AB-1058-bid-comparison.md` |
 | `AB#1059` | Azure DevOps / Jira MCP Live Backlog Sync | P3 | Engineering Enablement | Idea | `backlog/ideas/AB-1059-ado-mcp-integration.md` |
+
 
 

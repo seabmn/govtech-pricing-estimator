@@ -1,17 +1,46 @@
 ﻿# AB#1054A — Core RACI Matrix Persistence, SortOrder & Estimate Selector
+**Refiner Status**: READY FOR PO APPROVAL
 - **Priority**: P1 | **Sponsor**: Assurance Lead | **Status**: Ready | **Base Branch**: `epic/AB-1054-raci`
-- **Scope**: `src/Pricing.Domain`, `src/Pricing.Application`, `src/Pricing.Infrastructure`, `src/Pricing.Api`, `src/client` (`raci.ts`, `raci.html`, `raci.scss`, `app.routes.ts`, `app.html`), `tests/Pricing.Tests`
+- **Scope**: `src/Pricing.Domain`, `src/Pricing.Application`, `src/Pricing.Infrastructure`, `src/Pricing.Api`, `src/client` (`src/app/raci/`), `tests/Pricing.Tests`
+
+## Technical Contract & RBAC
+- **Resource**: `RaciMatrix`
+- **Permissions**: `Raci.Read`, `Raci.Write`
+- **Endpoints**: `GET /api/estimates/{id}/raci`, `PUT /api/estimates/{id}/raci`
+- **DataModel**: `RaciEntity` (EstimateId, DeliverableId, RoleId, SortOrder)
+- **RBAC Matrix**:
+  | Persona            | Raci.Read | Raci.Write |
+  |--------------------|-----------|------------|
+  | BidViewer          | true      | false      |
+  | DeliveryManager    | true      | true       |
+  | CommercialDirector | true      | true       |
 
 ## Behavioral Gherkin Scenarios
 
-    Feature: Core RACI Matrix Persistence and Estimate Selector
+    Feature: Core RACI Matrix Persistence
 
-      Scenario: User selects a saved estimate, assigns RACI roles across the 5 mandatory GDS deliverables, and saves in order
-        Given saved estimates exist in SQL Server and active persona is "CommercialDirector"
-        When the user opens "/raci", selects an estimate from "#raci-estimate-select" (formatted "Title — £GrossTotal (dd MMM HH:mm)"), assigns roles from all 7 SFIA roles, reorders rows using Up/Down buttons, and clicks "Save RACI Matrix"
-        Then the RACI matrix persists in SQL Server with exact SortOrder and reloads in identical order with a green GOV.UK success banner
+      Scenario Outline: Successful RACI Matrix Persistence
+        Given a saved estimate exists with ID "<EstimateId>"
+        And the active persona is "<Persona>" (Raci.Write = <CanWrite>)
+        When the user opens "/raci", assigns SFIA roles to all 5 GDS deliverables, reorders rows, and clicks "Save RACI Matrix"
+        Then the RACI matrix persists in SQL Server with exact SortOrder "<Order>"
+        And a green GOV.UK success banner appears localized in "<Locale>"
 
-      Scenario: New estimate initializes with 5 mandatory GDS deliverables and blank "-- Select Role --" dropdowns
-        Given a newly created estimate with no saved RACI rows
-        When opened in "/raci"
-        Then all 5 mandatory GDS deliverables appear with "-- Select Role --" selected across R, A, C, and I (zero blank boxes)
+        Examples:
+          | Persona            | CanWrite | EstimateId | Order     | Locale |
+          | CommercialDirector | true     | E-001      | 1,2,3,4,5 | en-GB  |
+          | DeliveryManager    | true     | E-001      | 5,4,3,2,1 | cy-GB  |
+          | CommercialDirector | true     | E-001      | 3,1,4,2,5 | gd-GB  |
+
+      Scenario: Empty RACI Matrix Initialization
+        Given a new estimate with no saved RACI rows
+        When opened in "/raci" in locale "en-GB"
+        Then all 5 mandatory GDS deliverables appear
+        And all 4 RACI role columns (R, A, C, I) default to "-- Select Role --" (localized)
+
+      Scenario: Unauthorized RACI Persistence Forbidden
+        Given a saved estimate exists with ID "E-001"
+        And the active persona is "BidViewer" (Raci.Write = false)
+        When the user attempts PUT "/api/estimates/E-001/raci"
+        Then the API returns HTTP 403 Forbidden with RFC 7807 ProblemDetails
+        And the UI displays a clear red GOV.UK warning banner: "You do not have permission to modify this RACI matrix."

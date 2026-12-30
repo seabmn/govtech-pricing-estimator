@@ -219,7 +219,7 @@ function Invoke-AiReviewGate {
     $frameCount = @(Get-ChildItem "$frameDir\$idLower-*.png" -ErrorAction SilentlyContinue).Count
     $revPrompt = "Use the review-gate agent rules in .opencode/agents/review-gate.md to audit story $Id (spec: $SpecPath). Inspect specs/reviews/$Id-review-pack.md, the production code diff vs master, and all $frameCount extracted video frames in specs/reviews/frames/$idLower-*.png. Write your verdict ([PASS], [REWORK REQUIRED], or [HUMAN DECISION REQUIRED]) and findings to specs/reviews/$Id-ai-review.md."
     $revLog = "overnight-logs\$Id-ai-review.log"
-    $null = Invoke-OpenCodeSupervised -Model $Model -WorkDir $WtPath -Prompt $revPrompt -OutLog $revLog -MaxMinutes 5 -IdleSeconds 120
+    $null = Invoke-OpenCodeSupervised -Agent "review-gate" -Model $Model -WorkDir $WtPath -Prompt $revPrompt -OutLog $revLog -MaxMinutes 5 -IdleSeconds 120
     Add-QuotaUsage -Model $Model -EstimatedRequests 3
 
     $aiRevFile = "$WtPath\specs\reviews\$Id-ai-review.md"
@@ -369,13 +369,13 @@ function Test-StopRequested {
     return $false
 }
 function Invoke-OpenCodeSupervised {
-    param([string]$Model, [string]$WorkDir, [string]$Prompt, [string]$OutLog, [int]$MaxMinutes = 15, [int]$IdleSeconds = 180)
+    param([string]$Model, [string]$WorkDir, [string]$Prompt, [string]$OutLog, [int]$MaxMinutes = 15, [int]$IdleSeconds = 180, [string]$Agent = "")
     Remove-Item "$env:USERPROFILE\.local\share\opencode\storage\*" -Recurse -Force -ErrorAction SilentlyContinue
     $errLog = "$OutLog.err"
     Remove-Item $OutLog, $errLog -Force -ErrorAction SilentlyContinue
     $fullPrompt = Join-Path $PWD.Path "$OutLog.prompt.txt"
     [System.IO.File]::WriteAllText($fullPrompt, $Prompt, [System.Text.UTF8Encoding]::new($false))
-    $cmdStr = "opencode run -m $Model --dir `"$WorkDir`" `$(Get-Content -Raw `"$fullPrompt`")"
+    $agentFlag = if ($Agent) { "--agent $Agent " } else { "" }; $cmdStr = "opencode run $agentFlag-m $Model --dir `"$WorkDir`" `$(Get-Content -Raw `"$fullPrompt`")"
     $proc = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-Command", $cmdStr) -NoNewWindow -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $errLog
     $start = Get-Date; $lastActivity = Get-Date; $lastLen = 0; $status = "completed"
     while (-not $proc.HasExited) {
@@ -554,6 +554,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

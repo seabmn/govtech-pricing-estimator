@@ -29,7 +29,7 @@ foreach ($d in $drafts) {
     }
     Write-Host "=== Refining $($d.Name) on $Model ===" -ForegroundColor Cyan
     $prompt = "Use the spec-refiner agent instructions in .opencode/agents/spec-refiner.md to audit and upgrade backlog/drafts/$($d.Name) in place. Read backlog/BACKLOG.md, specs/requirements.md, and relevant Domain/Application files first so every endpoint, granular Resource.Action permission, persona, and Gherkin scenario is exact."
-    opencode run -m $Model --dir "$PWD" $prompt
+    opencode run --agent spec-refiner -m $Model --dir "$PWD" $prompt
     Start-Sleep -Seconds 3
 }
 
@@ -39,3 +39,4 @@ Get-ChildItem "backlog\drafts\*.md" | ForEach-Object {
     $st = if ($raw -match "NEEDS HUMAN DECISION") { "NEEDS HUMAN DECISION" } elseif ($raw -match "READY FOR PO APPROVAL") { "READY FOR PO APPROVAL" } else { "UNREFINED" }
     Write-Host ("{0,-48} -> {1}" -f $_.Name, $st)
 }
+

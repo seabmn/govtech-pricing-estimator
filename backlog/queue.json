@@ -206,7 +206,7 @@
                       "status":  "draft",
                       "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054C-raci-auditor",
-                      "spec":  "backlog/ready/AB-1054C-raci-auditor.md",
+                      "spec":  "backlog/drafts/AB-1054C-raci-governance-auditor.md",
                       "port":  5056,
                       "needsAiReview":  true,
                       "retries":  0,

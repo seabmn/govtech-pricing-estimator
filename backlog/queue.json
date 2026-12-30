@@ -8,7 +8,7 @@
                   {
                       "id":  "AB-1000A",
                       "priority":  0,
-                      "status":  "design_pending",
+                      "status":  "paused_for_human_design",
                       "baseBranch":  "master",
                       "branch":  "master",
                       "spec":  "specs/design/BRIEF-AB-1000A.md",
@@ -16,14 +16,14 @@
                       "type":  "design",
                       "needsAiReview":  false,
                       "retries":  0,
-                      "claimedAtUtc":  "2026-12-30T23:08:17.2846942Z",
+                      "claimedAtUtc":  "2026-12-30T23:23:48.8150540Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  ""
+                      "lastReason":  "human_ai_design_session_morning"
                   },
                   {
                       "id":  "AB-1000B",
                       "priority":  0,
-                      "status":  "design_pending",
+                      "status":  "paused_for_human_design",
                       "baseBranch":  "master",
                       "branch":  "master",
                       "spec":  "specs/design/BRIEF-AB-1000B.md",
@@ -34,12 +34,12 @@
                                     ],
                       "needsAiReview":  false,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "human_ai_design_session_morning"
                   },
                   {
                       "id":  "AB-1000C",
                       "priority":  0,
-                      "status":  "design_pending",
+                      "status":  "paused_for_human_design",
                       "baseBranch":  "master",
                       "branch":  "master",
                       "spec":  "specs/design/BRIEF-AB-1000C.md",
@@ -50,7 +50,7 @@
                                     ],
                       "needsAiReview":  false,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "human_ai_design_session_morning"
                   },
                   {
                       "id":  "AB-1088",
@@ -154,10 +154,10 @@
                   },
                   {
                       "id":  "AB-1085",
-                      "priority":  3,
-                      "status":  "idea",
+                      "priority":  1,
+                      "status":  "pending",
                       "branch":  "feat/AB-1085-http-and-property-tests",
-                      "spec":  "backlog/ideas/AB-1085-http-and-property-tests.md",
+                      "spec":  "backlog/ready/AB-1085-http-and-property-tests.md",
                       "port":  5085,
                       "needsAiReview":  true,
                       "type":  "backend",
@@ -178,10 +178,10 @@
                   },
                   {
                       "id":  "AB-1075",
-                      "priority":  9,
-                      "status":  "idea",
+                      "priority":  1,
+                      "status":  "pending",
                       "branch":  "feat/AB-1075-azure-bicep-iac",
-                      "spec":  "backlog/ideas/AB-1075-azure-bicep-iac.md",
+                      "spec":  "backlog/ready/AB-1075-azure-bicep-iac.md",
                       "port":  5075,
                       "needsAiReview":  true,
                       "lastModel":  "azure/gpt-41-mini",

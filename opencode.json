@@ -38,6 +38,5 @@
                   "edit":  true,
                   "write":  true,
                   "task":  false
-              },
-    "default_agent":  "orchestrator"
+              }
 }

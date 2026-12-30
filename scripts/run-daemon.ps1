@@ -288,7 +288,7 @@ function Test-WorktreeGates {
                 if (-not $ffmpegExe) { Write-Host "[GATE FAIL] Multiple video.webm files found and ffmpeg unavailable to merge" -ForegroundColor Red; return $false }
                 $concatFile = "$WtPath\specs\reviews\videos\concat.txt"
                 ($runVids | ForEach-Object { "file '$($_.FullName.Replace('\','/'))'" }) | Set-Content -Path $concatFile -Encoding ASCII
-                cmd /c "`"$ffmpegExe`" -y -f concat -safe 0 -i `"$concatFile`" -c copy `"$targetVid`" >nul 2>&1"
+                cmd /c "`"$ffmpegExe`" -y -f concat -safe 0 -i `"$concatFile`" -c:v libvpx -b:v 1M `"$targetVid`" >nul 2>&1"
                 Remove-Item $concatFile -Force -ErrorAction SilentlyContinue
                 Write-Host "[AUTO-RECOVER] Stitched $($runVids.Count) scenario clips into $idLower.webm" -ForegroundColor Cyan
             }
@@ -554,6 +554,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

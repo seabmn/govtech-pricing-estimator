@@ -10,6 +10,13 @@ namespace Pricing.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+                        migrationBuilder.Sql(@"
+                WITH Ranked AS (
+                    SELECT Id, Title, ROW_NUMBER() OVER (PARTITION BY LOWER(LTRIM(RTRIM(Title))) ORDER BY CreatedAt ASC, Id ASC) AS rn
+                    FROM Estimates
+                )
+                UPDATE Ranked SET Title = LEFT(Title, 185) + ' v' + CAST(rn AS nvarchar(10)) WHERE rn > 1;
+            ");
             migrationBuilder.CreateIndex(
                 name: "IX_Estimates_Title",
                 table: "Estimates",
@@ -26,3 +33,4 @@ namespace Pricing.Infrastructure.Migrations
         }
     }
 }
+

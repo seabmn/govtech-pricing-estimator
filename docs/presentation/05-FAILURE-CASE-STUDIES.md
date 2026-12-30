@@ -49,3 +49,15 @@
 - **Fix:** Replaced blocking execution with `Invoke-OpenCodeSupervised` (2-second `overnight-logs/STOP` cooperative abort polling, 180s output-idle stall watchdog, 15m wall-clock timeout, live `stderr`/`stdout` streaming), wrapped the worker loop in `try/catch/finally` crash recovery with `[System.IO.File]::Replace` transactional queue writes, added `SHA-256` video provenance manifests, and generated zero-token `specs/reviews/<ID>-handoff.md` snapshots on every pause, retry, or escalation.
 
 
+
+## Case Study 12: Brownfield Role-Overload Plateau & The Design-First Maker–Critic Pivot (`pivot-v1-design-first-agents` — **[IN EXPERIMENT / UNVERIFIED]**)
+- **Symptom (Days 3–4)**: While Greenfield Wave 0 merged 6–8 stories/day, complex brownfield features (`AB-1054` RACI, `AB-1096` visual polish) stalled in multi-attempt rework loops—burning ~250 RPD per stalled story while still producing dated 1994 wireframe CSS and missing edge cases.
+- **Root Causes**:
+  1. **Role Overload in Single-Shot Prompts**: Asking a lightweight `flash-lite` model to act simultaneously as Architect, DBA, API Designer, UX Designer, Frontend Engineer, and QA Tester in one 60-turn sprint caused ~30% requirement drop-off.
+  2. **Cross-Layer Context Bloat**: Loading C# `decimal`/migration rules into UI prompts and CSS rules into backend prompts wasted input tokens (`TPM`) and diluted focus.
+  3. **Code-Before-Design Waste**: Evaluating UI layout only *after* `.NET`, EF Core, Angular, and Playwright E2E ran meant rejecting a poor layout cost ~100 RPD instead of ~10 RPD on a standalone HTML prototype.
+  4. **In-Flight Spec Drift & Review Bottlenecks**: Mutating specs on active worktrees biased models toward stale `handoff.md` notes, while requiring manual video sign-off on every small epic slice stalled integration.
+- **Hypothesis Under Test (30 Dec 2026 — Outcome Pending Verification)**:
+  - Slimmed `AGENTS.md` to 3 universal rules and deployed 10 single-focus Maker–Critic agents (`spec-refiner`/`spec-critic`, `solution-architect`/`arch-critic`, `ui-designer`/`ux-critic`, `infra-builder`, `review-gate`) with fail-closed upstream preconditions.
+  - Added Level-0 Design Bootstrap (`BRAND-BRIEF.md` -> 3 comparable Desktop `1280px` + Mobile `375px` HTML concepts -> human pick/remix -> read-only `DESIGN-SYSTEM.md` with `blockedBy` prerequisite gating) and autonomous child-slice merges into `epic/*`.
+  - **Evaluation Gate (31 Dec 2026)**: Measure whether pre-code blueprints + HTML mockups cut RPD per merged story and improve UI craft—or whether multi-agent handoffs add coordination overhead.

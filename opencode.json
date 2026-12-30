@@ -1,0 +1,43 @@
+﻿{
+    "$schema":  "https://opencode.ai",
+    "provider":  {
+                     "azure":  {
+                                   "npm":  "@ai-sdk/openai-compatible",
+                                   "name":  "Azure OpenAI (UK South)",
+                                   "options":  {
+                                                   "baseURL":  "https://aoai-govtech-uk-6660-31ea4.openai.azure.com/openai/v1",
+                                                   "apiKey":  "{env:AZURE_OPENAI_API_KEY}"
+                                               },
+                                   "models":  {
+                                                  "gpt-41":  {
+                                                                 "name":  "GPT-4.1 (UK South 1M)"
+                                                             },
+                                                  "gpt-41-mini":  {
+                                                                      "name":  "GPT-4.1 Mini (UK South 1M)"
+                                                                  }
+                                              }
+                               },
+                     "azure-oss":  {
+                                       "npm":  "@ai-sdk/openai-compatible",
+                                       "name":  "Azure AI Services (UK South)",
+                                       "options":  {
+                                                       "baseURL":  "https://ais-govtech-uk-6660.cognitiveservices.azure.com/openai/deployments/gpt-oss-120b",
+                                                       "apiKey":  "{env:AZURE_AIS_API_KEY}",
+                                                       "queryParams":  {
+                                                                           "api-version":  "2024-10-21"
+                                                                       }
+                                                   },
+                                       "models":  {
+                                                      "gpt-oss-120b":  {
+                                                                           "name":  "OpenAI GPT-OSS-120B (UK South)"
+                                                                       }
+                                                  }
+                                   }
+                 },
+    "tools":  {
+                  "edit":  false,
+                  "write":  true,
+                  "task":  true
+              }
+}
+

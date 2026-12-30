@@ -478,7 +478,7 @@ while ($storiesProcessed -lt $storyLimit) {
             $nextStatus = if ($nextItem.id -eq "AB-1000C") { "READY FOR REVIEW" } else { "merged" }; Update-QueueItemStatus -Id $nextItem.id -NewStatus $nextStatus -ModelUsed $runModel -Reason "design_slice_ready"
             Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) -> READY FOR REVIEW ===" -ForegroundColor Green
         } else {
-            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "design_critic_rework_cap"
+            git add specs\design\; git commit -m "wip($($nextItem.id)): checkpoint interim design artifacts before escalation" -q 2>$null; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "design_critic_rework_cap"
         }
         continue
     }
@@ -577,7 +577,7 @@ while ($storiesProcessed -lt $storyLimit) {
         if ($aiVerdict -eq "REWORK") {
             $retries = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
             if ($retries -ge 3) {
-                Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Retries $retries -Reason "ai_review_rework_cap"
+                git -C $wt add .; git -C $wt commit -m "wip($($nextItem.id)): checkpoint interim work before escalation" -q 2>$null; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Retries $retries -Reason "ai_review_rework_cap"
             } else {
                 Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -ModelUsed $runModel -Retries $retries -Reason "gate_retry"
                 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] AI REVIEWER -> REWORK REQUIRED on $($nextItem.id) (queued retry $retries) ===" -ForegroundColor Yellow
@@ -611,6 +611,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

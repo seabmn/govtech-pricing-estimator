@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <title>GovTech Pricing Estimator Shell</title>
+    <style>
+        /* GDS Foundation */
+        :root {
+            --govuk-black: #0B0C0C;
+            --govuk-white: #FFFFFF;
+            --govuk-blue: #1D70B8;
+            --govuk-focus: #FFDD00;
+            --govuk-canvas: #F3F2F1;
+        }
+        body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; margin: 0; background-color: var(--govuk-canvas); }
+        .viewport-container { padding: 20px; transition: width 0.3s; margin: 0 auto; }
+        .viewport-container.desktop-view { width: 1280px; }
+        .viewport-container.mobile-view { width: 375px; }
+
+        /* Mobile specific grid collapse */
+        .viewport-container.mobile-view .grid { grid-template-columns: 1fr !important; }
+        .viewport-container.mobile-view { overflow-x: hidden; }
+
+        /* Header */
+        header { background-color: var(--govuk-black); color: var(--govuk-white); padding: 1rem; border-bottom: 4px solid var(--govuk-blue); }
+        
+        /* KPI Strip */
+        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem; }
+        .kpi-card { background: var(--govuk-white); padding: 1rem; border: 1px solid #D0D7DE; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .kpi-value { font-variant-numeric: tabular-nums; font-weight: bold; font-size: 1.5rem; }
+
+        /* Builder Layout */
+        .builder-grid { display: grid; grid-template-columns: 280px 1fr 320px; gap: 1rem; margin-top: 1rem; }
+        .card { background: var(--govuk-white); padding: 1rem; border: 1px solid #D0D7DE; border-radius: 8px; }
+        
+        /* Focus */
+        :focus { outline: 3px solid var(--govuk-focus); }
+        
+        /* Rationale */
+        .rationale { margin-top: 2rem; border-top: 2px solid #D0D7DE; padding-top: 1rem; }
+    </style>
+</head>
+<body>
+
+<div class="preview-control-bar" style="background: #eee; padding: 10px; display: flex; gap: 10px;">
+    <button onclick="document.querySelector('.viewport-container').className = 'viewport-container desktop-view'">Desktop (1280px)</button>
+    <button onclick="document.querySelector('.viewport-container').className = 'viewport-container mobile-view'">Mobile (375px)</button>
+    
+    <label for="persona">Active Persona:</label>
+    <select id="persona">
+        <option>BidViewer</option>
+    </select>
+</div>
+
+<div class="viewport-container desktop-view">
+    <header>
+        <h1>GovTech Commercial Pricing & Bid Estimator</h1>
+    </header>
+
+    <section class="kpi-strip grid">
+        <div class="kpi-card">Subtotal <div class="kpi-value"><script>document.write('\u00A3' + '0.00')</script></div></div>
+        <div class="kpi-card">Contingency (15%) <div class="kpi-value"><script>document.write('\u00A3' + '0.00')</script></div></div>
+        <div class="kpi-card">VAT (20%) <div class="kpi-value"><script>document.write('\u00A3' + '0.00')</script></div></div>
+        <div class="kpi-card">Gross Total <div class="kpi-value"><script>document.write('\u00A3' + '0.00')</script></div></div>
+    </section>
+
+    <div class="builder-grid grid">
+        <div class="card">Palette</div>
+        <div class="card">Drop-Zone</div>
+        <div class="card">Parameters</div>
+    </div>
+
+    <section class="rationale">
+        <h2>Implementation Notes & Design Rationale</h2>
+        <p>This layout uses GDS principles. Currency uses \u00A3 in JS. Mobile view forces 1fr columns.</p>
+    </section>
+</div>
+
+</body>
+</html>

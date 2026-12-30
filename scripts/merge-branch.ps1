@@ -1,8 +1,8 @@
-﻿param([Parameter(Mandatory=$true)][string]$Id)
+﻿param([Parameter(Mandatory=$true)][string]$Id, [string]$TargetBranch = "")
 
 Set-Location "$PSScriptRoot\.."
 Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
-git checkout master -q
+$qObj = Get-Content "backlog/queue.json" -Raw | ConvertFrom-Json; $qItem = $qObj.items | Where-Object { $_.id -eq $Id } | Select-Object -First 1; if (-not $TargetBranch) { $TargetBranch = if ($qItem -and $qItem.PSObject.Properties["baseBranch"] -and $qItem.baseBranch) { $qItem.baseBranch } else { "master" } }; git checkout $TargetBranch -q
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { $env:Path += ";C:\Program Files\nodejs" }
 
 $wt = "E:\dev\worktrees\$Id"
@@ -15,7 +15,7 @@ $branch = git -C $wt rev-parse --abbrev-ref HEAD
 # 1. Commit any pending work inside worktree & merge master INTO the worktree first
 git -C $wt add .
 git -C $wt commit -m "chore($Id): snapshot before master merge" -q 2>$null
-git -C $wt merge master --no-edit
+git -C $wt merge $TargetBranch --no-edit
 if ($LASTEXITCODE -ne 0) {
     git -C $wt merge --abort
     throw "ABORTED: Merge conflict between $Id and master. Resolve inside $wt first; master was NOT touched."
@@ -33,7 +33,7 @@ try {
 } finally { Pop-Location }
 
 # 3. Safe merge onto master (guaranteed conflict-free & pre-tested)
-git checkout master -q
+$qObj = Get-Content "backlog/queue.json" -Raw | ConvertFrom-Json; $qItem = $qObj.items | Where-Object { $_.id -eq $Id } | Select-Object -First 1; if (-not $TargetBranch) { $TargetBranch = if ($qItem -and $qItem.PSObject.Properties["baseBranch"] -and $qItem.baseBranch) { $qItem.baseBranch } else { "master" } }; git checkout $TargetBranch -q
 git merge $branch --no-ff -m "Merge $Id ($branch)"
 if ($LASTEXITCODE -ne 0) {
     git merge --abort
@@ -52,5 +52,6 @@ git worktree remove $wt --force
 .\scripts\cleanup-merged.ps1
 git push
 Write-Host "=== SUCCESS: $Id safely verified in worktree and merged to master ===" -ForegroundColor Green
+
 
 

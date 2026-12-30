@@ -240,7 +240,7 @@ function Test-WorktreeGates {
     }
 
     if ($Profile.requireDotnet -or $Profile.requireClient) {
-        $prodDiff = git -C $WtPath diff --name-only master -- src/Pricing.Domain src/Pricing.Application src/Pricing.Infrastructure src/Pricing.Api/Controllers src/client/src/app
+        $prodDiff = git -C $WtPath diff --name-only $baseBranch -- src/Pricing.Domain src/Pricing.Application src/Pricing.Infrastructure src/Pricing.Api/Controllers src/client/src/app
         if (-not $prodDiff) { Write-Host "[GATE FAIL] Hollow implementation: no production source files modified under src/" -ForegroundColor Red; return $false }
     }
     Push-Location $WtPath
@@ -444,10 +444,10 @@ while ($storiesProcessed -lt $storyLimit) {
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
     $reviewPack = "$wt\specs\reviews\$($nextItem.id)-review-pack.md"
-    $idLower = $nextItem.id.ToLower()
+    $idLower = $nextItem.id.ToLower(); $baseBranch = if ($nextItem.PSObject.Properties["baseBranch"] -and $nextItem.baseBranch) { $nextItem.baseBranch } else { "master" }
 
     if (-not (Test-Path $wt)) {
-        git worktree add -b $nextItem.branch $wt master | Out-Null
+        git worktree add -b $nextItem.branch $wt $baseBranch | Out-Null
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
     } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) {
         Write-Host "[RESUME] Continuing active worktree $wt from existing progress" -ForegroundColor Cyan
@@ -458,7 +458,7 @@ while ($storiesProcessed -lt $storyLimit) {
             Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "dirty_worktree"
             continue
         }
-        git -C $wt merge master --no-edit | Out-Null
+        git -C $wt merge $baseBranch --no-edit | Out-Null
         if ($LASTEXITCODE -ne 0) {
             git -C $wt merge --abort 2>$null
             Write-Host "[PREFLIGHT FAIL] Merge conflict with master in $wt ? halting safely" -ForegroundColor Red
@@ -554,6 +554,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

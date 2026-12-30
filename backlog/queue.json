@@ -73,19 +73,6 @@
                       "lastReason":  ""
                   },
                   {
-                      "id":  "AB-1054",
-                      "priority":  1,
-                      "status":  "pending",
-                      "branch":  "feat/AB-1054-raci-matrix-sidecar",
-                      "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
-                      "port":  5054,
-                      "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-30T09:46:53.4523195Z",
-                      "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  0,
-                      "lastReason":  ""
-                  },
-                  {
                       "id":  "AB-1061",
                       "priority":  2,
                       "status":  "merged",
@@ -185,6 +172,54 @@
                       "branch":  "feat/AB-1096-modern-design-and-drag-polish",
                       "spec":  "backlog/ready/AB-1096-modern-design-and-drag-polish.md",
                       "port":  5096,
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1054A",
+                      "priority":  1,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "branch":  "feat/AB-1054A-raci-core",
+                      "spec":  "backlog/ready/AB-1054A-raci-core-persistence.md",
+                      "port":  5054,
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1054B",
+                      "priority":  2,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "branch":  "feat/AB-1054B-raci-personas-i18n",
+                      "spec":  "backlog/ready/AB-1054B-raci-personas-i18n.md",
+                      "port":  5055,
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1054C",
+                      "priority":  3,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "branch":  "feat/AB-1054C-raci-auditor",
+                      "spec":  "backlog/ready/AB-1054C-raci-auditor.md",
+                      "port":  5056,
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1054D",
+                      "priority":  4,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "branch":  "feat/AB-1054D-raci-e2e-mobile",
+                      "spec":  "backlog/ready/AB-1054D-raci-e2e-mobile.md",
+                      "port":  5057,
                       "needsAiReview":  true,
                       "retries":  0,
                       "lastReason":  ""

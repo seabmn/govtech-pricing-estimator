@@ -75,15 +75,15 @@
                   {
                       "id":  "AB-1054",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
-                      "lastModel":  "google/gemini-3.1-flash-lite",
-                      "claimedAtUtc":  "2026-12-30T08:00:17.3687480Z",
                       "retries":  0,
-                      "lastReason":  "session_resume"
+                      "claimedAtUtc":  "2026-12-30T09:46:53.4523195Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1061",
@@ -146,15 +146,15 @@
                   {
                       "id":  "AB-1091",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "merged",
                       "branch":  "feat/AB-1091-unique-estimate-titles",
                       "spec":  "backlog/ready/AB-1091-unique-estimate-titles.md",
                       "port":  5091,
                       "needsAiReview":  true,
-                      "lastModel":  "google/gemini-3.5-flash-lite",
-                      "claimedAtUtc":  "2026-12-30T08:13:09.1943534Z",
-                      "retries":  0,
-                      "lastReason":  "session_resume"
+                      "claimedAtUtc":  "2026-12-30T10:01:21.6830182Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "retries":  3,
+                      "lastReason":  "gate_failed"
                   },
                   {
                       "id":  "AB-1093",
@@ -173,8 +173,10 @@
                       "spec":  "backlog/ready/AB-1094-rate-card-and-readonly-ux.md",
                       "port":  5094,
                       "needsAiReview":  true,
-                      "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-30T10:03:10.5810476Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "retries":  1,
+                      "lastReason":  "gate_retry"
                   },
                   {
                       "id":  "AB-1096",

@@ -68,11 +68,12 @@ Feature: Unique Estimate Titles with Automatic Version Suggestion
 - [x] Build/Test Passed (24/24 unit tests, 3/3 E2E walkthrough tests with 0 axe violations)
 
 ## Walkthrough Video
-[Watch AB-1091 Walkthrough Video](videos/ab-1091.webm)
+[Watch AB-1091 Walkthrough Video](../../reviews/videos/ab-1091.webm)
 
 ## Human Sign-Off
 - [x] Technical Review & Code Architecture Sign-Off
 - [x] GDS Compliance & Accessibility Sign-Off
 - [x] Product Owner Functional Sign-Off
+
 
 

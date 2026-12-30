@@ -159,7 +159,7 @@ function Claim-NextPendingStory {
                 $x.status = "pending"
             }
         }
-        $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $item = $cfg.items | Where-Object { $_.status -eq "pending" -and (-not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) } | Sort-Object priority | Select-Object -First 1
+        $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $unmergedIds = @($cfg.items | Where-Object { $_.status -ne "merged" } | ForEach-Object { $_.id }); $item = $cfg.items | Where-Object { $_.status -eq "pending" -and (-not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) -and (-not ($_.PSObject.Properties["blockedBy"] -and (@($_.blockedBy | Where-Object { $unmergedIds -contains $_ }).Count -gt 0))) } | Sort-Object priority | Select-Object -First 1
         if (-not $item) { return $null }
         foreach ($i in $cfg.items) {
             if ($i.id -eq $item.id) {
@@ -543,6 +543,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

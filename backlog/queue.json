@@ -160,20 +160,22 @@
                       "spec":  "backlog/ready/AB-1094-rate-card-and-readonly-ux.md",
                       "port":  5094,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-30T10:03:10.5810476Z",
+                      "claimedAtUtc":  "2026-12-30T18:35:58.3946144Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  0,
-                      "lastReason":  ""
+                      "retries":  1,
+                      "lastReason":  "gate_retry"
                   },
                   {
                       "id":  "AB-1096",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "draft",
                       "branch":  "feat/AB-1096-modern-design-and-drag-polish",
                       "spec":  "backlog/ready/AB-1096-modern-design-and-drag-polish.md",
                       "port":  5096,
                       "needsAiReview":  true,
                       "retries":  0,
+                      "claimedAtUtc":  "2026-12-30T18:10:42.5177764Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
                       "lastReason":  ""
                   },
                   {

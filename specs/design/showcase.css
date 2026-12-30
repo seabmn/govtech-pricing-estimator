@@ -1,90 +1,72 @@
-/* specs/design/showcase.css */
 body {
     font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #f3f2f1;
+    background-color: #F3F2F1;
     color: #0B0C0C;
-    line-height: 1.5;
 }
 
-.viewport-container {
-    width: 100%;
-    transition: width 0.3s ease;
+.simulation-bar {
+    background: #1D70B8;
+    color: white;
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+}
+
+.service-header {
+    background: #0B0C0C;
+    color: white;
     padding: 20px;
-    box-sizing: border-box;
 }
 
-.viewport-container.mobile-view {
-    max-width: 375px;
-    margin: 0 auto;
-    overflow-x: hidden;
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
-/* Card Styling */
 .card {
-    background: #FFFFFF;
+    background: white;
     border: 1px solid #D0D7DE;
     border-radius: 8px;
     padding: 16px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
-/* Grid & Layout Reflow */
-.grid-container {
+.viewport-container {
+    padding: 20px;
+}
+
+.viewport-container.mobile-view {
+    width: 375px;
+    margin: 0 auto;
+}
+
+.viewport-container.mobile-view .kpi-strip,
+.viewport-container.mobile-view .builder-columns {
     display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: 1fr;
+    gap: 10px;
 }
 
-.three-column-builder {
+.builder-columns {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 16px;
-}
-
-.viewport-container.mobile-view .grid-container,
-.viewport-container.mobile-view .three-column-builder {
-    grid-template-columns: 1fr !important;
-}
-
-/* Typography & Numerics */
-.tabular-nums {
-    font-variant-numeric: tabular-nums;
-}
-
-/* Service Header */
-.service-header {
-    background-color: #0B0C0C;
-    color: #FFFFFF;
-    padding: 20px;
-    border-bottom: 4px solid #1D70B8;
-}
-
-/* Focus Ring */
-:focus {
-    outline: 3px solid #FFDD00;
-}
-
-/* Buttons */
-.govuk-button {
-    background-color: #00703c;
-    color: #fff;
-    padding: 10px 15px;
-    border: none;
-    cursor: pointer;
-    border-radius: 4px;
-}
-
-.govuk-button--secondary {
-    background-color: #f3f2f1;
-    color: #0b0c0c;
-    border: 1px solid #0b0c0c;
+    gap: 20px;
 }
 
 .govuk-inset-text {
     border-left: 10px solid #b1b4b6;
     background: #f3f2f1;
     padding: 1.25rem;
-    margin: 16px 0;
+    margin: 20px 0;
+}
+
+button:focus {
+    outline: 3px solid #FFDD00;
+}
+
+input, select {
+    font-variant-numeric: tabular-nums;
 }

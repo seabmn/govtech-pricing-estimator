@@ -2,83 +2,85 @@
 <html lang="en-GB">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GovTech Commercial Pricing & Bid Estimator</title>
     <link rel="stylesheet" href="showcase.css">
 </head>
 <body>
-    <div class="viewport-container">
-        <!-- Top Simulation Bar -->
-        <div class="card" style="margin-bottom: 16px;">
-            <button onclick="toggleView('desktop')">Desktop (1280px)</button>
-            <button onclick="toggleView('mobile')">Mobile (375px)</button>
-        </div>
+    <div class="simulation-bar">
+        <button id="btn-desktop">Desktop (1280px)</button>
+        <button id="btn-mobile">Mobile (375px)</button>
+        <select id="persona-switcher" aria-label="Switch Persona">
+            <option value="BidManager">Bid Manager</option>
+            <option value="BidViewer">Bid Viewer</option>
+        </select>
+    </div>
 
-        <header class="service-header">
-            <h1 style="margin: 0;">GovTech Commercial Pricing & Bid Estimator</h1>
-            <div class="controls" style="margin-top: 10px;">
-                <label for="role-select" style="margin-right: 10px;">Active Role</label>
-                <select id="role-select">
-                    <option value="Administrator">Administrator</option>
-                    <option value="BidViewer">BidViewer</option>
+    <header class="service-header">
+        <div class="header-content">
+            <h1>GovTech Commercial Pricing & Bid Estimator</h1>
+            <div class="header-controls">
+                <label for="role-dropdown">Active Role:</label>
+                <select id="role-dropdown">
+                    <option value="Junior Dev">Junior Dev</option>
+                    <option value="Senior Dev">Senior Dev</option>
+                    <option value="Principal Architect">Principal Architect</option>
+                    <option value="Delivery Manager">Delivery Manager</option>
+                    <option value="UX Designer">UX Designer</option>
+                    <option value="QA Tester">QA Tester</option>
+                    <option value="Business Analyst">Business Analyst</option>
                 </select>
-                <label for="lang-select" style="margin-left: 20px; margin-right: 10px;">Language</label>
-                <select id="lang-select">
+                <label for="lang-dropdown">Language:</label>
+                <select id="lang-dropdown">
                     <option value="en-GB">en-GB</option>
-                    <option value="cy-GB">cy-GB</option>
-                    <option value="gd-GB">gd-GB</option>
                 </select>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <!-- Horizontal Nav Tabs -->
-        <nav style="margin: 16px 0;">
-            <button class="govuk-button govuk-button--secondary">Estimate Builder</button>
-            <button class="govuk-button govuk-button--secondary">Saved Estimates</button>
-            <button class="govuk-button govuk-button--secondary">SFIA Rate Card</button>
-            <button class="govuk-button govuk-button--secondary">RACI Matrix</button>
+    <div class="viewport-container" id="viewport">
+        <nav class="nav-tabs">
+            <button class="active">Estimate Builder</button>
+            <button>Saved Estimates</button>
+            <button>SFIA Rate Card</button>
+            <button>RACI Matrix</button>
         </nav>
 
-        <!-- Read-Only Notice (UI-15) -->
+        <section class="kpi-strip">
+            <div class="card">Total: <span id="kpi-total">\u00A30</span></div>
+            <div class="card">Days: <span id="kpi-days">0</span></div>
+            <div class="card">Roles: <span id="kpi-roles">0</span></div>
+            <div class="card">Confidence: <span id="kpi-confidence">100%</span></div>
+        </section>
+
+        <section class="builder-columns">
+            <div class="column" id="workstream-a">
+                <h3>Workstream A</h3>
+                <div class="items" id="items-a"></div>
+                <button class="add-button" data-workstream="a">+ Add</button>
+            </div>
+            <div class="column" id="workstream-b">
+                <h3>Workstream B</h3>
+                <div class="items" id="items-b"></div>
+                <button class="add-button" data-workstream="b">+ Add</button>
+            </div>
+            <div class="column" id="workstream-c">
+                <h3>Workstream C</h3>
+                <div class="items" id="items-c"></div>
+                <button class="add-button" data-workstream="c">+ Add</button>
+            </div>
+        </section>
+        
         <div id="read-only-notice" class="govuk-inset-text" style="display: none;">
-            Read-only mode: You do not have permissions to modify this estimate.
+            Read-only mode: You do not have permission to modify this estimate.
         </div>
 
-        <!-- KPI Cards -->
-        <div class="grid-container" style="margin-top: 16px;">
-            <div class="card"><span class="tabular-nums">Total: £0</span></div>
-            <div class="card"><span class="tabular-nums">Staff: 0</span></div>
-            <div class="card"><span class="tabular-nums">Days: 0</span></div>
-            <div class="card"><span class="tabular-nums">Risk: £0</span></div>
-        </div>
-
-        <!-- 3-column Dual-Mode Builder -->
-        <div class="three-column-builder" style="margin-top: 16px;">
-            <div class="card">
-                <h2>Workstream 1</h2>
-                <div class="mutating-action">
-                    <button class="govuk-button" aria-label="Add to Workstream 1">+ Add</button>
-                </div>
-            </div>
-            <div class="card">
-                <h2>Workstream 2</h2>
-                <div class="mutating-action">
-                    <button class="govuk-button" aria-label="Add to Workstream 2">+ Add</button>
-                </div>
-            </div>
-            <div class="card">
-                <h2>Workstream 3</h2>
-                <div class="mutating-action">
-                    <button class="govuk-button" aria-label="Add to Workstream 3">+ Add</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Implementation Notes -->
-        <div class="card" style="margin-top: 16px;">
-            <h2>Implementation Notes & Design Rationale</h2>
-            <p>This prototype demonstrates the modular shell and estimate builder layout, including accessibility improvements.</p>
-        </div>
+        <section class="notes-card">
+            <h3>Implementation Notes & Design Rationale</h3>
+            <p>This prototype demonstrates the modular estimation builder. Drag and drop, or use the single-tap controls to update estimates.</p>
+        </section>
     </div>
+
     <script src="showcase.js"></script>
 </body>
 </html>

@@ -1,14 +1,12 @@
 [REWORK REQUIRED]
 
-The AB-1000A deliverable is incomplete and fails to meet several requirements specified in `specs/design/BRIEF-AB-1000A.md` and the standards in `.opencode/standards/angular-ui.md`.
+### Defects Found
 
-### Identified Defects
-
-1.  **Missing Deliverable (`ab-1000a-mobile.png`):** The required mobile mockup file was not found in the `specs/design/` directory.
-2.  **Missing Desktop Drag-and-Drop & Mobile Single-Tap Controls (`UI-02`):**
-    *   The `showcase.js` file only contains placeholders for drag-and-drop and mobile single-tap logic.
-    *   The `showcase-shell.html` file is missing the `Move to` workstream dropdowns and the `-`/`+` day steppers required for mobile view.
-3.  **Incomplete Functionality:** The implementation of the dual-mode builder is incomplete, lacking the necessary interactive elements described in the brief.
+1.  **HTML Encoding (`UI-07`):** The `showcase-shell.html` file uses literal `\u00A3` in the KPI card `<span>` elements (`<span id="kpi-total">\u00A30</span>`). This is interpreted as a JavaScript escape sequence, not as the pound symbol, and will not render correctly in the browser. It must be `&pound;` in HTML.
+2.  **Mobile Reflow (`UI-05`):** The `.mobile-view` CSS rule in `showcase.css` does not collapse the `.header-controls` element (which uses `display: flex`). At 375px, the labels and selects will cause horizontal overflow.
+3.  **Missing Requirements (`UI-08`):**
+    *   The `service-header` is missing the required "custom SVG geometric badge".
+    *   The `showcase.css` is missing "color-tinted phase badges".
 
 ### Implementation Notes & Design Rationale
-The current prototype correctly implements the basic shell and the Persona Switcher (`UI-15`), and uses the correct `\u00A3` encoding in JS. However, the core functionality required for AB-1000A (the interactive estimate builder) is missing, as is the mandated mobile mockup.
+The core functionality of the estimate builder and drag-and-drop mechanics is implemented correctly. However, the UI must adhere strictly to the GDS standards and the specified design brief for correct rendering and accessibility.

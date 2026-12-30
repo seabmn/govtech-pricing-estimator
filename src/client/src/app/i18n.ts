@@ -68,6 +68,8 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardTitle: 'SFIA Day-Rate Card',
     sfiaLevel: 'SFIA Level',
     roleDescription: 'Description',
+    role: 'Role',
+    dailyRate: 'Daily Rate',
     footerAttribution: 'GovTech Pricing Estimator — Internal Bid & Commercial Tooling',
     footerCopyright: '© 2026 GovTech Engineering',
     activeUserRole: 'Active User Role',
@@ -91,7 +93,8 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     auditTimestamp: 'Timestamp (UTC)',
     auditPersona: 'Persona',
     auditAction: 'Action',
-    auditChangedFields: 'Changed Fields'
+    auditChangedFields: 'Changed Fields',
+    noSfiaRoles: 'No SFIA roles currently defined'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -160,6 +163,8 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rateCardTitle: 'Cerdyn Cyfradd Dyddiol SFIA',
     sfiaLevel: 'Lefel SFIA',
     roleDescription: 'Disgrifiad',
+    role: 'Rôl',
+    dailyRate: 'Cyfradd Ddyddiol',
     footerAttribution: 'Amcangyfrif Prisio GovTech — Offer Bidio a Masnachol Mewnol',
     footerCopyright: '© 2026 GovTech Engineering',
     activeUserRole: 'DÃ´l Defnyddiwr Weithredol',
@@ -183,7 +188,8 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     auditTimestamp: 'Dyddiad ac Amser (UTC)',
     auditPersona: 'Cymeriad',
     auditAction: 'Gweithred',
-    auditChangedFields: 'Meysydd a Newidiwyd'
+    auditChangedFields: 'Meysydd a Newidiwyd',
+    noSfiaRoles: "Dim rolau SFIA wedi'u diffinio ar hyn o bryd"
   },
   'gd-GB': {
     appTitle: 'Measgaiche PrÃ¬sean GovTech',
@@ -249,9 +255,11 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     creationDate: 'Ceann-latha Cruthachaidh',
     actions: 'GnÃ¬omhan',
     loadIntoBuilder: 'Luchd a-steach don Neach-togail',
-    rateCardTitle: 'Cairt Reata LÃ itheil SFIA',
-    sfiaLevel: 'ÃŒre SFIA',
+    rateCardTitle: 'Cairt Reata Làitheil SFIA',
+    sfiaLevel: 'Ìre SFIA',
     roleDescription: 'Tuairisgeul',
+    role: 'Dreuchd',
+    dailyRate: 'Reata Làitheil',
     footerAttribution: 'Measgaiche PrÃ¬sean GovTech — Innealan Tagraidh & Malairteach Taobh A-staigh',
     footerCopyright: '© 2026 GovTech Engineering',
     activeUserRole: 'Dreuchd Cleachdaiche GnÃ¬omhach',
@@ -275,7 +283,8 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     auditTimestamp: 'Ceann-latha is Tìm (UTC)',
     auditPersona: 'Pearsa',
     auditAction: 'Gnìomh',
-    auditChangedFields: 'Raointean a chaidh atharrachadh'
+    auditChangedFields: 'Raointean a chaidh atharrachadh',
+    noSfiaRoles: 'Chan eil dreuchdan SFIA air an sònrachadh an-dràsta'
   }
 };
 

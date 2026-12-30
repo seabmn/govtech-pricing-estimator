@@ -253,7 +253,7 @@ public class EstimatesApiIntegrationTests : IClassFixture<WebApplicationFactory<
         var client = _factory.CreateClient();
         var dto = new CreateEstimateDto
         {
-            Title = "Post Test",
+            Title = $"Post Test {Guid.NewGuid()}",
             DiscountPercent = 0m,
             Allocations = new List<WorkstreamAllocationDto>
             {

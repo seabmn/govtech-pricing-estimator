@@ -2,11 +2,19 @@
 
 ## Findings
 
-1. **Missing Mandatory Evidence (Video Frames):** The `review-gate` agent protocol requires inspection of `specs/reviews/frames/ab-1091-*.png` (captured at 2500ms intervals). No frames were found in the specified directory.
-2. **Missing Accessibility Enforcement:** The `src/client/e2e/ab-1091-walkthrough.spec.ts` script fails to implement `@axe-core/playwright` (`AxeBuilder`) to assert zero WCAG 2.2 AA violations, which is a mandatory requirement for all E2E walkthroughs.
+1. **Unit Test Failure (Unique Title Conflict):** 
+   - `dotnet test` fails on `Pricing.Tests.EstimatesApiIntegrationTests.PostEstimate_ReturnsCreated` (`Assert.Equal() Failure: Expected: Created, Actual: Conflict`). 
+   - Cause: The test hardcodes the estimate title as `"Post Test"`, which violates the new unique constraint enforced by AB-1091 when the test is run multiple times or against an existing database state.
+2. **Missing Video Frames Evidence:**
+   - The review-gate agent protocol and standards require inspecting all extracted video frames (`specs/reviews/frames/ab-1091-*.png`) captured every 2.5s matching caption holds.
+   - Currently, there are 0 frames in `specs/reviews/frames/ab-1091-*.png`.
 
 ## Remediation Steps for Builder Agent
 
-1. **Generate Video Frames:** Re-run the E2E walkthrough with a frame-capture mechanism enabled to populate `specs/reviews/frames/` with `ab-1091-*.png` files matching the caption timestamps.
-2. **Implement Axe-Core Accessibility Tests:** Update `src/client/e2e/ab-1091-walkthrough.spec.ts` to include `AxeBuilder` checks after page loads and state changes to ensure full compliance with WCAG 2.2 AA standards.
-3. **Re-submit Review Pack:** Once addressed, update `specs/reviews/AB-1091-review-pack.md` to reflect the changes, ensure all new evidence is present, and trigger this review-gate agent again.
+1. **Fix Unit Test Title Uniqueness:**
+   - Update `tests/Pricing.Tests/EstimateServiceTests.cs` in `PostEstimate_ReturnsCreated` to use a dynamic unique title (e.g., `$"Post Test {Guid.NewGuid()}"`) to prevent false duplicate title conflicts during test execution.
+2. **Generate and Capture Video Frames:**
+   - Execute the E2E test walkthrough (`npm run test:e2e` or Playwright runner) to capture and populate `specs/reviews/frames/ab-1091-*.png` frames corresponding to the test steps.
+3. **Verify Full Suite & Review Pack:**
+   - Re-run `dotnet build --warnaserror`, `dotnet test`, and E2E walkthrough tests to confirm 100% passing results (24/24 unit tests, 3/3 E2E scenarios with 0 axe violations).
+   - Update `specs/reviews/AB-1091-review-pack.md` test audit checkboxes accordingly.

@@ -79,7 +79,7 @@ function Get-ProviderErrorClassification {
     if ($LogText -match "Error:.*(500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded|UnknownError|Unexpected server error)") {
         return "upstream_5xx"
     }
-    if ($LogText -match "429|RESOURCE_EXHAUSTED|quota") {
+    if ($LogText -match "Error:.*(429|RESOURCE_EXHAUSTED|quota)") {
         return "unknown"
     }
     return "none"
@@ -554,6 +554,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

@@ -495,3 +495,6 @@ review-artifacts/
 overnight-logs/
 
 opencode.json
+
+specs/reviews/frames/*.png
+

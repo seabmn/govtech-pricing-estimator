@@ -159,7 +159,7 @@ function Claim-NextPendingStory {
                 $x.status = "pending"
             }
         }
-        $item = $cfg.items | Where-Object { $_.status -eq "pending" } | Sort-Object priority | Select-Object -First 1
+        $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $item = $cfg.items | Where-Object { $_.status -eq "pending" -and (-not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) } | Sort-Object priority | Select-Object -First 1
         if (-not $item) { return $null }
         foreach ($i in $cfg.items) {
             if ($i.id -eq $item.id) {
@@ -230,7 +230,7 @@ function Invoke-AiReviewGate {
     return "PASS"
 }
 function Test-WorktreeGates {
-    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort, [datetime]$RunStartedUtc, [string]$RunId, $Profile)
+    param([string]$Id, [string]$WtPath, [string]$ReviewPackPath, [int]$ApiPort, [datetime]$RunStartedUtc, [string]$RunId, $Profile, [string]$BaseBranch = "master")
     if (-not (Test-Path $ReviewPackPath)) { Write-Host "[GATE FAIL] Missing review pack" -ForegroundColor Red; return $false }
     $packItem = Get-Item $ReviewPackPath
     if ($packItem.LastWriteTimeUtc -lt $RunStartedUtc) { Write-Host "[GATE FAIL] Stale review pack from earlier run" -ForegroundColor Red; return $false }
@@ -240,7 +240,7 @@ function Test-WorktreeGates {
     }
 
     if ($Profile.requireDotnet -or $Profile.requireClient) {
-        $prodDiff = git -C $WtPath diff --name-only $baseBranch -- src/Pricing.Domain src/Pricing.Application src/Pricing.Infrastructure src/Pricing.Api/Controllers src/client/src/app
+        $prodDiff = git -C $WtPath diff --name-only $BaseBranch -- src/Pricing.Domain src/Pricing.Application src/Pricing.Infrastructure src/Pricing.Api/Controllers src/client/src/app
         if (-not $prodDiff) { Write-Host "[GATE FAIL] Hollow implementation: no production source files modified under src/" -ForegroundColor Red; return $false }
     }
     Push-Location $WtPath
@@ -520,7 +520,7 @@ while ($storiesProcessed -lt $storyLimit) {
         exit 1
     }
 
-    $consec5xx = 0; if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc -RunId $runId -Profile $profile) {
+    $consec5xx = 0; if (Test-WorktreeGates -Id $nextItem.id -WtPath $wt -ReviewPackPath $reviewPack -ApiPort ([int]$nextItem.port) -RunStartedUtc $runStartedUtc -RunId $runId -Profile $profile -BaseBranch $baseBranch) {
         git -C $wt checkout -- src/Pricing.Api/appsettings.json src/Pricing.Api/appsettings.Development.json 2>$null
         git -C $wt add .
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_add_failed"; continue }
@@ -554,6 +554,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

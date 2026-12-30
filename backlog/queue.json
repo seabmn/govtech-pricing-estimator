@@ -51,7 +51,7 @@
                   },
                   {
                       "id":  "AB-1052",
-                      "priority":  2,
+                      "priority":  6,
                       "status":  "pending",
                       "branch":  "feat/AB-1052-blended-rates-margin",
                       "spec":  "backlog/ready/AB-1052-blended-rates-margin.md",
@@ -62,7 +62,7 @@
                   },
                   {
                       "id":  "AB-1053",
-                      "priority":  2,
+                      "priority":  7,
                       "status":  "pending",
                       "branch":  "feat/AB-1053-tm-vs-fixed-price",
                       "spec":  "backlog/ready/AB-1053-tm-vs-fixed-price.md",
@@ -85,7 +85,7 @@
                   },
                   {
                       "id":  "AB-1063",
-                      "priority":  2,
+                      "priority":  8,
                       "status":  "pending",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
@@ -118,7 +118,7 @@
                   },
                   {
                       "id":  "AB-1075",
-                      "priority":  2,
+                      "priority":  9,
                       "status":  "pending",
                       "branch":  "feat/AB-1075-azure-bicep-iac",
                       "spec":  "backlog/ready/AB-1075-azure-bicep-iac.md",
@@ -178,7 +178,7 @@
                   },
                   {
                       "id":  "AB-1054A",
-                      "priority":  1,
+                      "priority":  2,
                       "status":  "pending",
                       "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054A-raci-core",
@@ -190,7 +190,7 @@
                   },
                   {
                       "id":  "AB-1054B",
-                      "priority":  2,
+                      "priority":  3,
                       "status":  "pending",
                       "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054B-raci-personas-i18n",
@@ -202,7 +202,7 @@
                   },
                   {
                       "id":  "AB-1054C",
-                      "priority":  3,
+                      "priority":  4,
                       "status":  "pending",
                       "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054C-raci-auditor",
@@ -214,7 +214,7 @@
                   },
                   {
                       "id":  "AB-1054D",
-                      "priority":  4,
+                      "priority":  5,
                       "status":  "pending",
                       "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054D-raci-e2e-mobile",

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <title>GovTech Commercial Pricing & Bid Estimator</title>
+    <link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+    <div class="viewport-container">
+        <!-- Top Simulation Bar -->
+        <div class="card" style="margin-bottom: 16px;">
+            <button onclick="toggleView('desktop')">Desktop (1280px)</button>
+            <button onclick="toggleView('mobile')">Mobile (375px)</button>
+        </div>
+
+        <header class="service-header">
+            <h1 style="margin: 0;">GovTech Commercial Pricing & Bid Estimator</h1>
+            <div class="controls" style="margin-top: 10px;">
+                <label for="role-select" style="margin-right: 10px;">Active Role</label>
+                <select id="role-select">
+                    <option value="Administrator">Administrator</option>
+                    <option value="BidViewer">BidViewer</option>
+                </select>
+                <label for="lang-select" style="margin-left: 20px; margin-right: 10px;">Language</label>
+                <select id="lang-select">
+                    <option value="en-GB">en-GB</option>
+                    <option value="cy-GB">cy-GB</option>
+                    <option value="gd-GB">gd-GB</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Horizontal Nav Tabs -->
+        <nav style="margin: 16px 0;">
+            <button class="govuk-button govuk-button--secondary">Estimate Builder</button>
+            <button class="govuk-button govuk-button--secondary">Saved Estimates</button>
+            <button class="govuk-button govuk-button--secondary">SFIA Rate Card</button>
+            <button class="govuk-button govuk-button--secondary">RACI Matrix</button>
+        </nav>
+
+        <!-- Read-Only Notice (UI-15) -->
+        <div id="read-only-notice" class="govuk-inset-text" style="display: none;">
+            Read-only mode: You do not have permissions to modify this estimate.
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid-container" style="margin-top: 16px;">
+            <div class="card"><span class="tabular-nums">Total: £0</span></div>
+            <div class="card"><span class="tabular-nums">Staff: 0</span></div>
+            <div class="card"><span class="tabular-nums">Days: 0</span></div>
+            <div class="card"><span class="tabular-nums">Risk: £0</span></div>
+        </div>
+
+        <!-- 3-column Dual-Mode Builder -->
+        <div class="three-column-builder" style="margin-top: 16px;">
+            <div class="card">
+                <h2>Workstream 1</h2>
+                <div class="mutating-action">
+                    <button class="govuk-button" aria-label="Add to Workstream 1">+ Add</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Workstream 2</h2>
+                <div class="mutating-action">
+                    <button class="govuk-button" aria-label="Add to Workstream 2">+ Add</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Workstream 3</h2>
+                <div class="mutating-action">
+                    <button class="govuk-button" aria-label="Add to Workstream 3">+ Add</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Implementation Notes -->
+        <div class="card" style="margin-top: 16px;">
+            <h2>Implementation Notes & Design Rationale</h2>
+            <p>This prototype demonstrates the modular shell and estimate builder layout, including accessibility improvements.</p>
+        </div>
+    </div>
+    <script src="showcase.js"></script>
+</body>
+</html>

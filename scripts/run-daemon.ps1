@@ -419,11 +419,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
 
     $claim = Claim-NextPendingStory
-    if (-not $claim) {
-        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Queue idle. Polling in 30s..." -ForegroundColor DarkGray
-        Start-Sleep -Seconds 30
-        continue
-    }
+    if (-not $claim) { if ($MaxStories -gt 0) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Queue has no remaining claimable items. Exiting cleanly." -ForegroundColor Yellow; break }; Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Queue idle. Polling in 30s..." -ForegroundColor DarkGray; Start-Sleep -Seconds 30; continue }
 
     $storiesProcessed++
     $config = $claim.Config
@@ -615,6 +611,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

@@ -1,4 +1,4 @@
-﻿# AB#1054 — Structured GovTech RACI Matrix + Rule & AI Governance Auditor
+# AB#1054 — Structured GovTech RACI Matrix + Rule & AI Governance Auditor
 - **Priority**: P1 | **Sponsor**: Assurance Lead | **Status**: Ready
 - **Scope**: `src/Pricing.Domain`, `src/Pricing.Application`, `src/Pricing.Infrastructure`, `src/Pricing.Api`, `src/client`, `tests/Pricing.Tests`
 
@@ -30,3 +30,11 @@
         Given the active persona is "BidViewer"
         When the user opens "/raci"
         Then "Save RACI Matrix", "+ Add", and "Remove" buttons are hidden and a read-only GOV.UK inset notice is shown
+
+## Live Human Review Remediation (Must Fix Before Merge)
+1. **Persist Row Reordering (`SortOrder` + Accessible `Move Up` / `Move Down`)**: Add `SortOrder` (`int`) to `EstimateRaciEntity` with a non-destructive EF Core migration (`AddRaciSortOrder`), provide accessible keyboard/button `Up` / `Down` controls alongside the `☰` drag handle (`UI-02`), persist `SortOrder = index` on save, and `.OrderBy(r => r.SortOrder)` on read so row order never randomizes on save or reload.
+2. **Blank `-- Select Role --` Defaults (`""`)**: Initialize all 4 columns (`R`, `A`, `C`, `I`) to `""` (`-- Select Role --`) on new estimates—never pre-filling `Principal Architect` or unmapped role names (`Delivery Lead`) that render blank `<select>` boxes.
+3. **Inline `Add` Button Alignment & Wider Deliverable Column**: Set `align-items: center` and `margin-bottom: 0` on `.raci-add-row .govuk-button` so the green **Add** button aligns flush with the deliverable input, and set Deliverable input `min-width: 260px` so `Beta GDS Service Assessment` and `DPIA & Security Accreditation` never clip.
+4. **Standalone `#raci-estimate-select` Dropdown**: Render a localized **Select Estimate** `<select class="govuk-select" id="raci-estimate-select">` at the top of `/raci` populated newest-first (`Title — £GrossTotal (dd MMM HH:mm)`) and pre-selecting the active/newest estimate so `/raci` never shows a dead-end warning banner.
+5. **Authentic GDS Audit Results Panel (`UI-16`)**: Style the Audit Results panel with `govuk-inset-text` (`border-left: 10px solid #1d70b8` / `#f47738`, `#f3f2f1` background, `text-align: left` on all headings and bullet lists, and `margin-right: 0.5rem` after `[Warning]` badges—never centered bullets or thin black wireframe boxes).
+6. **Real AI Governance Advisory**: Call `GEMINI_API_KEY` / `AZURE_OPENAI_API_KEY` when configured to generate tailored GovTech risk advice, falling back deterministically to a rule-derived advisory summary (never a hardcoded placeholder string).

@@ -76,10 +76,10 @@ function Get-ProviderErrorClassification {
     if ($LogText -match "PerMinute|RequestsPerMinute|TokensPerMinute|rate limit|Too Many Requests") {
         return "rpm_tpm"
     }
-    if ($LogText -match "500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded|UnknownError|Unexpected server error") {
+    if ($LogText -match "Error:.*(500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded|UnknownError|Unexpected server error)") {
         return "upstream_5xx"
     }
-    if ($LogText -match "429|RESOURCE_EXHAUSTED|quota") {
+    if ($LogText -match "Error:.*(429|RESOURCE_EXHAUSTED|quota)") {
         return "unknown"
     }
     return "none"
@@ -274,13 +274,24 @@ function Test-WorktreeGates {
             $e2eExit = $LASTEXITCODE
             if ($e2eExit -ne 0) { Write-Host "[GATE FAIL] Playwright assertions failed (exit $e2eExit)" -ForegroundColor Red; return $false }
 
-            $runVids = Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 1024 }
-            if (-not $runVids -or $runVids.Count -ne 1) {
-                Write-Host "[GATE FAIL] Expected exactly 1 current-run video.webm" -ForegroundColor Red
+            $runVids = @(Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video*.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 1024 } | Sort-Object LastWriteTimeUtc)
+            if ($runVids.Count -eq 0) {
+                Write-Host "[GATE FAIL] No current-run video.webm found" -ForegroundColor Red
                 return $false
             }
             $targetVid = "$WtPath\specs\reviews\videos\$idLower.webm"
-            Copy-Item $runVids[0].FullName $targetVid -Force
+            if ($runVids.Count -eq 1) {
+                Copy-Item $runVids[0].FullName $targetVid -Force
+            } else {
+                $ffmpegExe = (Get-Command ffmpeg -EA SilentlyContinue).Source
+                if (-not $ffmpegExe) { $ffmpegExe = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg.exe" -EA SilentlyContinue | Select-Object -First 1).FullName }
+                if (-not $ffmpegExe) { Write-Host "[GATE FAIL] Multiple video.webm files found and ffmpeg unavailable to merge" -ForegroundColor Red; return $false }
+                $concatFile = "$WtPath\specs\reviews\videos\concat.txt"
+                ($runVids | ForEach-Object { "file '$($_.FullName.Replace('\','/'))'" }) | Set-Content -Path $concatFile -Encoding ASCII
+                & $ffmpegExe -y -f concat -safe 0 -i $concatFile -c copy $targetVid 2>$null | Out-Null
+                Remove-Item $concatFile -Force -ErrorAction SilentlyContinue
+                Write-Host "[AUTO-RECOVER] Stitched $($runVids.Count) scenario clips into $idLower.webm" -ForegroundColor Cyan
+            }
             $hdr = [System.IO.File]::ReadAllBytes($targetVid)[0..3]
             if ($hdr[0] -ne 0x1A -or $hdr[1] -ne 0x45 -or $hdr[2] -ne 0xDF -or $hdr[3] -ne 0xA3) {
                 Write-Host "[GATE FAIL] Invalid WebM header on $targetVid" -ForegroundColor Red; return $false
@@ -397,7 +408,7 @@ if ($StartAfterLocal) {
     Start-Sleep -Seconds $delaySec
 }
 
-Test-ProviderPreflight -Model $policy.allowedModels[0]
+$initModel = Get-AvailableModel -Config (Get-Content $queuePath -Raw | ConvertFrom-Json) -Policy $policy; if ($initModel) { Test-ProviderPreflight -Model $initModel }
 Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] Hardened Free-Tier Worker Started (Cap: $($policy.dailyCapPerModel) est. req/model, Max Stories: $storyLimit) ===" -ForegroundColor Green
 $storiesProcessed = 0; $consec5xx = 0; $resumeCounts = @{}
 while ($storiesProcessed -lt $storyLimit) {
@@ -406,7 +417,7 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not $model) {
         $waitSec = Get-SecondsUntilPacificMidnight
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Daily free quota reached ($($policy.dailyCapPerModel)/model). Sleeping ${waitSec}s until 00:00 PT (08:00 UK)..." -ForegroundColor Yellow
-        Start-Sleep -Seconds ([Math]::Min($waitSec, 900)); Test-ProviderPreflight -Model $policy.allowedModels[0]
+        Start-Sleep -Seconds ([Math]::Min($waitSec, 900)); $initModel = Get-AvailableModel -Config (Get-Content $queuePath -Raw | ConvertFrom-Json) -Policy $policy; if ($initModel) { Test-ProviderPreflight -Model $initModel }
         continue
     }
 
@@ -476,7 +487,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
     $errClass = Get-ProviderErrorClassification -LogText $logRaw
     $stepCount = [Math]::Max(5, (Select-String -Path $tmp -Pattern "\u2192|\u2190|\u2731" -AllMatches).Matches.Count)
-    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests $stepCount }
+    if ($errClass -in @("none","daily_rpd","rpm_tpm")) { Add-QuotaUsage -Model $runModel -EstimatedRequests ($stepCount * 5) }
     if ($errClass -eq "auth") {
         Write-Host "[FAIL-CLOSED] Authentication error on $runModel ? stopping worker immediately" -ForegroundColor Red
         Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "auth_failed"
@@ -543,6 +554,12 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
+
+
+
+
+
 
 
 

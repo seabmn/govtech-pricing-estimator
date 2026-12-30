@@ -80,7 +80,7 @@
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-29T17:10:47.9569245Z",
+                      "claimedAtUtc":  "2026-12-29T20:33:00.7444750Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
                       "retries":  0,
                       "lastReason":  ""
@@ -151,8 +151,10 @@
                       "spec":  "backlog/ready/AB-1091-unique-estimate-titles.md",
                       "port":  5091,
                       "needsAiReview":  true,
+                      "claimedAtUtc":  "2026-12-29T19:04:37.1242115Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "gate_retry"
                   },
                   {
                       "id":  "AB-1093",
@@ -170,6 +172,17 @@
                       "branch":  "feat/AB-1094-rate-card-and-readonly-ux",
                       "spec":  "backlog/ready/AB-1094-rate-card-and-readonly-ux.md",
                       "port":  5094,
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1096",
+                      "priority":  1,
+                      "status":  "pending",
+                      "branch":  "feat/AB-1096-modern-design-and-drag-polish",
+                      "spec":  "backlog/ready/AB-1096-modern-design-and-drag-polish.md",
+                      "port":  5096,
                       "needsAiReview":  true,
                       "retries":  0,
                       "lastReason":  ""

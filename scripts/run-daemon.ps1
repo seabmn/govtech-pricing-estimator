@@ -208,7 +208,7 @@ function Invoke-AiReviewGate {
 
     $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
     if (-not $ffmpeg) {
-        $pwFfmpeg = Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+        $pwFfmpeg = Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($pwFfmpeg) { $ffmpeg = $pwFfmpeg.FullName }
     } else { $ffmpeg = $ffmpeg.Source }
 
@@ -284,7 +284,7 @@ function Test-WorktreeGates {
                 Copy-Item $runVids[0].FullName $targetVid -Force
             } else {
                 $ffmpegExe = (Get-Command ffmpeg -EA SilentlyContinue).Source
-                if (-not $ffmpegExe) { $ffmpegExe = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg.exe" -EA SilentlyContinue | Select-Object -First 1).FullName }
+                if (-not $ffmpegExe) { $ffmpegExe = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg*.exe" -EA SilentlyContinue | Select-Object -First 1).FullName }
                 if (-not $ffmpegExe) { Write-Host "[GATE FAIL] Multiple video.webm files found and ffmpeg unavailable to merge" -ForegroundColor Red; return $false }
                 $concatFile = "$WtPath\specs\reviews\videos\concat.txt"
                 ($runVids | ForEach-Object { "file '$($_.FullName.Replace('\','/'))'" }) | Set-Content -Path $concatFile -Encoding ASCII
@@ -554,6 +554,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

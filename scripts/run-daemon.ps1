@@ -274,7 +274,7 @@ function Test-WorktreeGates {
             $e2eExit = $LASTEXITCODE
             if ($e2eExit -ne 0) { Write-Host "[GATE FAIL] Playwright assertions failed (exit $e2eExit)" -ForegroundColor Red; return $false }
 
-            $runVids = @(Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video*.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 1024 } | Sort-Object LastWriteTimeUtc)
+            $runVids = @(Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video*.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 10240 } | Sort-Object LastWriteTimeUtc)
             if ($runVids.Count -eq 0) {
                 Write-Host "[GATE FAIL] No current-run video.webm found" -ForegroundColor Red
                 return $false
@@ -309,7 +309,7 @@ function Test-WorktreeGates {
                 e2eExitCode = $e2eExit
                 verifiedAtUtc = [DateTime]::UtcNow.ToString("o")
             }
-            Write-JsonAtomic -TargetPath "$WtPath\specs\reviews\videos\$idLower-manifest.json" -Object $manifest
+            Write-JsonAtomic -TargetPath "$WtPath\specs\reviews\videos\$idLower-manifest.json" -Object $manifest; Get-ChildItem "$WtPath\specs\reviews\videos" -Directory -EA SilentlyContinue | Remove-Item -Recurse -Force -EA SilentlyContinue
         }
         return $true
     } finally {
@@ -554,6 +554,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

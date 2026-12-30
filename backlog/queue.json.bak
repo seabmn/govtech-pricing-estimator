@@ -74,16 +74,16 @@
                   },
                   {
                       "id":  "AB-1054",
-                      "priority":  2,
-                      "status":  "pending",
+                      "priority":  1,
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1054-raci-matrix-sidecar",
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
+                      "retries":  0,
+                      "claimedAtUtc":  "2026-12-30T09:46:53.4523195Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  1,
-                      "claimedAtUtc":  "2026-12-29T16:02:10.7022808Z",
-                      "lastReason":  "upstream_5xx"
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1061",
@@ -99,15 +99,15 @@
                   {
                       "id":  "AB-1063",
                       "priority":  2,
-                      "status":  "ESCALATED",
+                      "status":  "pending",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ready/AB-1063-phases-schedules-milestones.md",
                       "port":  5063,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
-                      "retries":  0,
                       "claimedAtUtc":  "2026-12-29T15:27:54.2685513Z",
-                      "lastReason":  "worktree_add_failed"
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1085",
@@ -140,6 +140,51 @@
                       "lastModel":  "azure/gpt-41-mini",
                       "type":  "infra",
                       "claimedAtUtc":  "2026-12-29T14:02:41.8989615Z",
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1091",
+                      "priority":  1,
+                      "status":  "ESCALATED",
+                      "branch":  "feat/AB-1091-unique-estimate-titles",
+                      "spec":  "backlog/ready/AB-1091-unique-estimate-titles.md",
+                      "port":  5091,
+                      "needsAiReview":  true,
+                      "claimedAtUtc":  "2026-12-30T10:01:21.6830182Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "retries":  3,
+                      "lastReason":  "gate_failed"
+                  },
+                  {
+                      "id":  "AB-1093",
+                      "priority":  2,
+                      "status":  "pending",
+                      "branch":  "feat/AB-1093-multi-role-raci",
+                      "spec":  "backlog/ready/AB-1093-multi-role-raci.md",
+                      "port":  5093,
+                      "needsAiReview":  true
+                  },
+                  {
+                      "id":  "AB-1094",
+                      "priority":  1,
+                      "status":  "in_progress",
+                      "branch":  "feat/AB-1094-rate-card-and-readonly-ux",
+                      "spec":  "backlog/ready/AB-1094-rate-card-and-readonly-ux.md",
+                      "port":  5094,
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  "",
+                      "claimedAtUtc":  "2026-12-30T10:03:10.5810476Z"
+                  },
+                  {
+                      "id":  "AB-1096",
+                      "priority":  1,
+                      "status":  "pending",
+                      "branch":  "feat/AB-1096-modern-design-and-drag-polish",
+                      "spec":  "backlog/ready/AB-1096-modern-design-and-drag-polish.md",
+                      "port":  5096,
+                      "needsAiReview":  true,
                       "retries":  0,
                       "lastReason":  ""
                   }

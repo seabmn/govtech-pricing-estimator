@@ -6,7 +6,7 @@ tools:
   glob: true
   grep: true
   write: true
-  edit: false
+  edit: true
   bash: false
 ---
 Write ONLY under `specs/design/` (bootstrap) or `specs/mockups/` (feature planning).
@@ -27,5 +27,6 @@ Read ONLY `specs/design/DESIGN-SYSTEM.md` (or `BRAND-BRIEF.md`), `.opencode/stan
 
 
 - **No Minimal Stubs:** When updating an existing HTML prototype, preserve all full interactive tabs, realistic data, and CSS styling—never replace a rich prototype with a skeleton placeholder.
+
 
 

@@ -16,9 +16,9 @@
                       "type":  "design",
                       "needsAiReview":  false,
                       "retries":  0,
+                      "claimedAtUtc":  "2026-12-30T23:04:31.5661369Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "",
-                      "claimedAtUtc":  "2026-12-30T22:57:18.5982336Z"
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1000B",

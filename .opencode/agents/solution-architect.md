@@ -6,7 +6,7 @@ tools:
   glob: true
   grep: true
   write: true
-  edit: false
+  edit: true
   bash: false
 ---
 **Fail-Closed Precondition:** Read `backlog/drafts/<ID>-spec-critique.md` FIRST. If missing or line 1 is NOT `[PASS]`, abort and write `[PRECONDITION FAILED]` to `specs/blueprints/<ID>-blueprint.md`.
@@ -17,3 +17,4 @@ Produce **ONE authoritative blueprint** containing:
 3. **Architectural Rationale (For Human & Builder Agent)**: Explain *why* each design choice was made (e.g., `PUT` vs `PATCH`, `1-to-many` parent-child tables + `SortOrder` for future-proofing) and how it satisfies the spec.
 4. **Domain & Integration Test Matrix**.
 Start line 1 with `[HUMAN DECISION REQUIRED]` (max 3 questions) if ambiguous; otherwise `[BLUEPRINT DRAFT]`.
+

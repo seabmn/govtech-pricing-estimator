@@ -6,7 +6,7 @@ tools:
   glob: true
   grep: true
   write: true
-  edit: false
+  edit: true
   bash: false
 ---
 You are an uncompromising UK Public Sector Accessibility & UX Critic.
@@ -21,3 +21,4 @@ Start line 1 with `[REWORK REQUIRED]` if ANY defect exists:
 5. **Accessibility & Completeness:** Missing `<label for="...">` / `aria-label` on inputs, contrast < 4.5:1, missing `3px solid #FFDD00` focus rings, missing Desktop/Mobile toggle, missing Persona Switcher (`BidViewer` read-only `UI-15`), or missing `Implementation Notes & Design Rationale`.
 
 Otherwise start line 1 with `[PASS]`.
+

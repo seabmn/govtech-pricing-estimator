@@ -429,7 +429,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
     $runModel = if ($attempt -ge 2 -and $config.escalationModel) { $config.escalationModel } else { $model }
-    if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
+    $tmp = "overnight-logs\$($nextItem.id)-last.log"; if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
         Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING DESIGN LEAD ($($nextItem.id)) on $runModel ===" -ForegroundColor Cyan
         $dPrompt = "Execute the design-lead workflow on $($nextItem.spec): generate 3 distinct interactive Desktop (1280px) + Mobile (375px) HTML concepts (specs/design/concepts/concept-a.html, concept-b.html, concept-c.html) with Builder Implementation Notes & Design Rationale, critique them via ux-critic, and write a comparison summary to specs/design/CONCEPTS-REVIEW.md."
         $supStatus = Invoke-OpenCodeSupervised -Agent "design-lead" -Model $runModel -WorkDir $PWD.Path -Prompt $dPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
@@ -573,6 +573,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

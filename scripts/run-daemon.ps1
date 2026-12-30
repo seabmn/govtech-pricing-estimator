@@ -208,12 +208,12 @@ function Invoke-AiReviewGate {
 
     $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
     if (-not $ffmpeg) {
-        $pwFfmpeg = Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+        $pwFfmpeg = Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($pwFfmpeg) { $ffmpeg = $pwFfmpeg.FullName }
     } else { $ffmpeg = $ffmpeg.Source }
 
     if ($ffmpeg -and (Test-Path $vidPath)) {
-        & $ffmpeg -y -i $vidPath -vf "fps=1/2.5" "$frameDir\$idLower-%02d.png" 2>$null | Out-Null
+        cmd /c "`"$ffmpeg`" -y -i `"$vidPath`" -vf `"fps=1/2.5`" `"$frameDir\$idLower-%02d.png`" >nul 2>&1"
     }
 
     $frameCount = @(Get-ChildItem "$frameDir\$idLower-*.png" -ErrorAction SilentlyContinue).Count
@@ -274,7 +274,7 @@ function Test-WorktreeGates {
             $e2eExit = $LASTEXITCODE
             if ($e2eExit -ne 0) { Write-Host "[GATE FAIL] Playwright assertions failed (exit $e2eExit)" -ForegroundColor Red; return $false }
 
-            $runVids = @(Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video*.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 1024 } | Sort-Object LastWriteTimeUtc)
+            $runVids = @(Get-ChildItem "$WtPath\specs\reviews\videos" -Recurse -Filter "video*.webm" -EA SilentlyContinue | Where-Object { $_.LastWriteTimeUtc -ge $RunStartedUtc -and $_.Length -gt 10240 } | Sort-Object LastWriteTimeUtc)
             if ($runVids.Count -eq 0) {
                 Write-Host "[GATE FAIL] No current-run video.webm found" -ForegroundColor Red
                 return $false
@@ -284,11 +284,11 @@ function Test-WorktreeGates {
                 Copy-Item $runVids[0].FullName $targetVid -Force
             } else {
                 $ffmpegExe = (Get-Command ffmpeg -EA SilentlyContinue).Source
-                if (-not $ffmpegExe) { $ffmpegExe = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg.exe" -EA SilentlyContinue | Select-Object -First 1).FullName }
+                if (-not $ffmpegExe) { $ffmpegExe = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg*.exe" -EA SilentlyContinue | Select-Object -First 1).FullName }
                 if (-not $ffmpegExe) { Write-Host "[GATE FAIL] Multiple video.webm files found and ffmpeg unavailable to merge" -ForegroundColor Red; return $false }
                 $concatFile = "$WtPath\specs\reviews\videos\concat.txt"
                 ($runVids | ForEach-Object { "file '$($_.FullName.Replace('\','/'))'" }) | Set-Content -Path $concatFile -Encoding ASCII
-                & $ffmpegExe -y -f concat -safe 0 -i $concatFile -c copy $targetVid 2>$null | Out-Null
+                cmd /c "`"$ffmpegExe`" -y -f concat -safe 0 -i `"$concatFile`" -c copy `"$targetVid`" >nul 2>&1"
                 Remove-Item $concatFile -Force -ErrorAction SilentlyContinue
                 Write-Host "[AUTO-RECOVER] Stitched $($runVids.Count) scenario clips into $idLower.webm" -ForegroundColor Cyan
             }
@@ -309,7 +309,7 @@ function Test-WorktreeGates {
                 e2eExitCode = $e2eExit
                 verifiedAtUtc = [DateTime]::UtcNow.ToString("o")
             }
-            Write-JsonAtomic -TargetPath "$WtPath\specs\reviews\videos\$idLower-manifest.json" -Object $manifest
+            Write-JsonAtomic -TargetPath "$WtPath\specs\reviews\videos\$idLower-manifest.json" -Object $manifest; Get-ChildItem "$WtPath\specs\reviews\videos" -Directory -EA SilentlyContinue | Remove-Item -Recurse -Force -EA SilentlyContinue
         }
         return $true
     } finally {
@@ -554,6 +554,9 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
+
+
 
 
 

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Id)
+﻿param([Parameter(Mandatory=$true)][string]$Id)
 
 Set-Location "$PSScriptRoot\.."
 Stop-Process -Name "Pricing.Api" -Force -ErrorAction SilentlyContinue
@@ -40,7 +40,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "ABORTED: Unexpected merge conflict on master; reverted cleanly."
 }
 
-if (Test-Path "specs/reviews/$Id-review-pack.md") { (Get-Content "specs/reviews/$Id-review-pack.md" -Raw).Replace("(videos/", "(../reviews/videos/") | Set-Content "specs/archive/reviews/$Id-review-pack.md" -Encoding UTF8; Remove-Item "specs/reviews/$Id-review-pack.md" -Force }
+if (Test-Path "specs/reviews/$Id-review-pack.md") { (Get-Content "specs/reviews/$Id-review-pack.md" -Raw).Replace("(videos/", "(../../reviews/videos/") | Set-Content "specs/archive/reviews/$Id-review-pack.md" -Encoding UTF8; Remove-Item "specs/reviews/$Id-review-pack.md" -Force }
 $q = Get-Content "backlog/queue.json" -Raw | ConvertFrom-Json
 foreach ($i in $q.items) { if ($i.id -eq $Id) { $i.status = "merged" } }
 $q | ConvertTo-Json -Depth 6 | Set-Content -Path "backlog/queue.json" -Encoding UTF8
@@ -52,4 +52,5 @@ git worktree remove $wt --force
 .\scripts\cleanup-merged.ps1
 git push
 Write-Host "=== SUCCESS: $Id safely verified in worktree and merged to master ===" -ForegroundColor Green
+
 

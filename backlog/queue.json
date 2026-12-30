@@ -80,10 +80,10 @@
                       "spec":  "backlog/ready/AB-1054-raci-matrix-sidecar.md",
                       "port":  5054,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-29T20:33:00.7444750Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
+                      "claimedAtUtc":  "2026-12-30T08:00:17.3687480Z",
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "session_resume"
                   },
                   {
                       "id":  "AB-1061",
@@ -151,10 +151,10 @@
                       "spec":  "backlog/ready/AB-1091-unique-estimate-titles.md",
                       "port":  5091,
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-29T19:04:37.1242115Z",
-                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "claimedAtUtc":  "2026-12-30T08:13:09.1943534Z",
                       "retries":  0,
-                      "lastReason":  "gate_retry"
+                      "lastReason":  "session_resume"
                   },
                   {
                       "id":  "AB-1093",

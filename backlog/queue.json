@@ -16,7 +16,8 @@
                       "type":  "design",
                       "needsAiReview":  false,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "claimedAtUtc":  "2026-12-30T22:06:09.8698133Z"
                   },
                   {
                       "id":  "AB-1000B",

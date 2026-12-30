@@ -37,7 +37,7 @@
     "tools":  {
                   "edit":  true,
                   "write":  true,
-                  "task":  true
+                  "task":  false
               },
     "default_agent":  "orchestrator"
 }

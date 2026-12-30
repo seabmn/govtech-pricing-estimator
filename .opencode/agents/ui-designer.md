@@ -19,3 +19,7 @@ Read ONLY `specs/design/DESIGN-SYSTEM.md` (or `BRAND-BRIEF.md`), `.opencode/stan
 ## Output Requirements
 - Escape 1994 wireframe HTML (`1px` black boxes, raw Arial, centered bullets). Use `'Inter', 'Segoe UI', system-ui, sans-serif`, `tabular-nums` for GBP, `8px` rounded cards (`1px solid #D0D7DE`, subtle shadow), and GDS high-contrast accents.
 - Every HTML concept MUST include: (1) **Desktop (1280px) / Mobile (375px)** toggle, (2) **Persona Switcher** (`BidViewer` read-only `UI-15`), (3) **Valid / Empty / Error** state tabs, and (4) **Implementation Notes & Design Rationale (For Human & Builder Agent)** so the Builder implements it 1:1.
+
+## Disparate Interaction Paradigms (When Generating Up to 3 Concepts)
+- Never generate 3 minor CSS skin swaps of the same layout. Each concept MUST use a distinct interaction paradigm: (A) Spatial Drag-and-Drop Board, (B) Structured Toolbar + Quick-Add/Stepper Controls (no drag required), and (C) Tactile Card-Deck / Guided Configurator.
+

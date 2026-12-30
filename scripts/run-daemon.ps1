@@ -460,6 +460,14 @@ while ($storiesProcessed -lt $storyLimit) {
                 break
             }
         }
+        $dLogRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
+        if ((Get-ProviderErrorClassification -LogText $dLogRaw) -eq "daily_rpd") {
+            Write-Host "[QUOTA] $runModel hit daily RPD cap during design slice -> failing over to next model..." -ForegroundColor Yellow
+            Mark-ModelExhaustedToday -Model $runModel -Cap ([int]$policy.dailyCapPerModel)
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "design_pending" -Reason "rpd_exhausted"
+            $storiesProcessed--
+            continue
+        }
         if ($approved) {
             git add specs\design\
             git commit -m "feat(design): complete UX-Critic approved slice $($nextItem.id)" -q 2>$null
@@ -599,6 +607,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

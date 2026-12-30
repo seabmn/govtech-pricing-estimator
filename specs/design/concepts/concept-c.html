@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GovTech Pricing & Bid Estimator - Concept C (Workflow Wizard & Card Grid)</title>
+    <style>
+        :root {
+            --govuk-text: #0B0C0C;
+            --govuk-background: #F4F6F8;
+            --govuk-card-bg: #FFFFFF;
+            --govuk-primary: #1D70B8;
+            --govuk-primary-hover: #003078;
+            --govuk-positive: #00703C;
+            --govuk-warning: #F47738;
+            --govuk-destructive: #D4351C;
+            --govuk-border: #D0D7DE;
+            --govuk-focus: #FFDD00;
+            --font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            color: var(--govuk-text);
+            background-color: var(--govuk-background);
+            line-height: 1.5;
+        }
+
+        a:focus, button:focus, input:focus, select:focus, textarea:focus {
+            outline: 3px solid var(--govuk-focus) !important;
+            outline-offset: 2px;
+            box-shadow: inset 0 0 0 2px var(--govuk-text);
+        }
+
+        /* Control Bar */
+        .preview-control-bar {
+            background: #0B0C0C;
+            color: #FFFFFF;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.9rem;
+            border-bottom: 2px solid #1D70B8;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #ffdd00;
+        }
+
+        .control-group select, .control-group button {
+            background: #ffffff;
+            color: #0b0c0c;
+            border: 1px solid #d0d7de;
+            padding: 0.35rem 0.75rem;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .control-group button.active {
+            background: #1d70b8;
+            color: #ffffff;
+            border-color: #1d70b8;
+        }
+
+        /* Viewport Container */
+        .viewport-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .viewport-container {
+            width: 1280px;
+            max-width: 100%;
+            background: var(--govuk-card-bg);
+            border: 1px solid var(--govuk-border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: width 0.3s ease;
+        }
+
+        .viewport-container.mobile-view {
+            width: 375px;
+        }
+
+        /* Header & Wizard Bar */
+        .wizard-header {
+            background: #0B0C0C;
+            color: #FFFFFF;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--govuk-primary);
+        }
+
+        .wizard-steps {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--govuk-border);
+            display: flex;
+            padding: 0 2rem;
+            overflow-x: auto;
+        }
+
+        .wizard-step {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            color: #505a5f;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+            white-space: nowrap;
+        }
+
+        .wizard-step.active {
+            color: var(--govuk-primary);
+            border-bottom-color: var(--govuk-primary);
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .govuk-inset-text {
+            border-left: 10px solid #b1b4b6;
+            background: #f3f2f1;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        p, ul {
+            text-align: left;
+            margin-bottom: 1rem;
+            color: #383838;
+        }
+
+        ul {
+            padding-left: 1.5rem;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid var(--govuk-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+            background: #FFFFFF;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--govuk-border);
+            text-align: left;
+        }
+
+        th {
+            font-weight: 700;
+            background: #F8F9FA;
+            color: var(--govuk-text);
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+        th.tabular-nums {
+            text-align: right;
+        }
+
+        .govuk-button {
+            background: var(--govuk-positive);
+            color: #FFFFFF;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .govuk-button:hover { opacity: 0.9; }
+        .govuk-button--secondary { background: #f3f2f1; color: var(--govuk-text); border: 1px solid var(--govuk-border); }
+        .govuk-button--warning { background: var(--govuk-warning); }
+        .govuk-button--destructive { background: var(--govuk-destructive); }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 4px;
+            white-space: nowrap;
+            margin-right: 0.5rem;
+        }
+        .badge-locked { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+        .badge-version { background: #fef2f2; color: #991b1b; }
+
+        .govuk-input, .govuk-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 2px solid var(--govuk-text);
+            border-radius: 4px;
+            font-size: 1rem;
+            background: #FFFFFF;
+        }
+
+        .govuk-notification-banner {
+            background: #f0fdf4;
+            border: 4px solid var(--govuk-positive);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .gds-footer {
+            background: #F3F2F1;
+            border-top: 1px solid var(--govuk-border);
+            padding: 1.5rem 2rem;
+            font-size: 0.85rem;
+            color: #505a5f;
+            text-align: left;
+        }
+
+        .read-only-mode .mutating-control {
+            display: none !important;
+        }
+        .read-only-mode input, .read-only-mode select {
+            background-color: #f3f2f1 !important;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="preview-control-bar">
+        <div class="control-group">
+            <label for="viewport-select">Viewport:</label>
+            <button id="btn-desktop" class="active" onclick="setViewport('desktop')">Desktop (1280px)</button>
+            <button id="btn-mobile" onclick="setViewport('mobile')">Mobile (375px)</button>
+        </div>
+        <div class="control-group">
+            <label for="persona-select">Active Persona:</label>
+            <select id="persona-select" onchange="changePersona(this.value)">
+                <option value="CommercialDirector">Commercial Director (Full Authority)</option>
+                <option value="DeliveryManager">Delivery Manager (Squad & 10% Discount)</option>
+                <option value="BidViewer">Bid Reviewer (Strict Read-Only)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="viewport-wrapper">
+        <div id="viewport-frame" class="viewport-container">
+            
+            <header class="wizard-header">
+                <div>
+                    <span style="font-weight: 800; background: #fff; color: #0b0c0c; padding: 0.2rem 0.5rem;">GOV.UK</span>
+                    <span style="font-weight: 700; margin-left: 0.5rem;">Pricing Wizard & Bid Estimator</span>
+                </div>
+                <div style="font-size: 0.85rem;" id="current-persona-display">
+                    Role: Commercial Director
+                </div>
+            </header>
+
+            <div id="readonly-banner" class="govuk-inset-text" style="display: none; margin: 1.5rem 2rem 0 2rem;">
+                <strong>Read-Only Assurance View (UI-15):</strong> You are viewing as <span id="banner-role-name">Bid Reviewer</span>. Mutating controls hidden. <button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.5rem; font-size: 0.85rem; margin-left: 0.5rem;" onclick="resetState()">Discard changes</button>
+            </div>
+
+            <nav class="wizard-steps" aria-label="Wizard Steps">
+                <button class="wizard-step active" onclick="switchWizardStep('builder')">1. Estimate Builder (/builder)</button>
+                <button class="wizard-step" onclick="switchWizardStep('estimates')">2. Saved Estimates (/estimates)</button>
+                <button class="wizard-step" onclick="switchWizardStep('rate-card')">3. SFIA Rate Card (/rate-card)</button>
+                <button class="wizard-step" onclick="switchWizardStep('raci')">4. RACI Matrix (/raci)</button>
+            </nav>
+
+            <main class="main-content">
+
+                <div id="action-banner" class="govuk-notification-banner">
+                    <h3 style="margin-bottom: 0.2rem; font-size: 1rem; color: var(--govuk-positive);">Success</h3>
+                    <p id="action-message" style="margin-bottom: 0;">Operation completed.</p>
+                </div>
+
+                <!-- WIZARD STEP 1: BUILDER -->
+                <div id="screen-builder" class="screen-view">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                        <div>
+                            <h1>NHS Digital Discovery & Alpha Bid</h1>
+                            <p><span class="badge badge-locked">Rate Card v1.0</span> <span class="badge badge-version">G-Cloud 14</span></p>
+                        </div>
+                        <div class="mutating-control" style="display: flex; gap: 0.5rem;">
+                            <button class="govuk-button govuk-button--secondary" onclick="showAlert('Draft saved.')">Save Draft</button>
+                            <button class="govuk-button" onclick="showAlert('Bid submitted.')">Submit Bid</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>Workstream & Resource Breakdown</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SFIA Role</th>
+                                    <th>Day Rate</th>
+                                    <th>Discovery</th>
+                                    <th>Alpha</th>
+                                    <th>Beta</th>
+                                    <th>Live</th>
+                                    <th class="tabular-nums">Total Days</th>
+                                    <th class="tabular-nums">Total (£)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="builder-rows">
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="card">
+                            <h2>Commercial Adjustments</h2>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; font-weight: 600; margin-bottom: 0.3rem;" for="contingency-rate">Contingency Rate (%)</label>
+                                <input type="number" id="contingency-rate" class="govuk-input" value="15" oninput="calculateTotals()">
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; font-weight: 600; margin-bottom: 0.3rem;" for="vat-rate">VAT Rate (%)</label>
+                                <input type="number" id="vat-rate" class="govuk-input" value="20" oninput="calculateTotals()">
+                            </div>
+                            <div class="mutating-control">
+                                <label style="display: block; font-weight: 600; margin-bottom: 0.3rem;" for="discount-input">Discount (%)</label>
+                                <input type="number" id="discount-input" class="govuk-input" value="0" max="10" oninput="calculateTotals()">
+                            </div>
+                        </div>
+                        <div class="card" style="background: #F8F9FA;">
+                            <h2>Financial Summary</h2>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>Subtotal:</span>
+                                <span id="lbl-subtotal" class="tabular-nums" style="font-weight: 600;">£107,500.00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span id="lbl-contingency-text">Contingency (15%):</span>
+                                <span id="lbl-contingency" class="tabular-nums" style="font-weight: 600;">£16,125.00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; border-top: 1px solid #d0d7de; padding-top: 0.5rem;">
+                                <span>Net Total:</span>
+                                <span id="lbl-net" class="tabular-nums" style="font-weight: 700; color: var(--govuk-primary);">£123,625.00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>VAT (20%):</span>
+                                <span id="lbl-vat" class="tabular-nums" style="font-weight: 600;">£24,725.00</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 0.75rem; border-top: 2px solid #0b0c0c; padding-top: 0.75rem; font-size: 1.15rem;">
+                                <strong>Gross Total:</strong>
+                                <strong id="lbl-gross" class="tabular-nums" style="color: var(--govuk-positive);">£148,350.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WIZARD STEP 2: ESTIMATES -->
+                <div id="screen-estimates" class="screen-view" style="display: none;">
+                    <h1>Saved Estimates</h1>
+                    <p>Persisted bids repository.</p>
+                    <div class="card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bid Reference & Title</th>
+                                    <th>Rate Card</th>
+                                    <th>Status</th>
+                                    <th class="tabular-nums">Gross Total (£)</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>BID-2026-042</strong><br><span style="font-size: 0.85rem; color: #505a5f;">NHS Digital Discovery & Alpha</span></td>
+                                    <td><span class="badge badge-locked">v1.0</span></td>
+                                    <td><span style="color: var(--govuk-positive); font-weight: 600;">Approved</span></td>
+                                    <td class="tabular-nums">£148,350.00</td>
+                                    <td style="text-align: right; white-space: nowrap;">
+                                        <button class="govuk-button govuk-button--secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="showAlert('Audit opened.')">Audit</button>
+                                        <button class="govuk-button" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="switchWizardStep('builder')">Load</button>
+                                        <button class="govuk-button govuk-button--destructive mutating-control" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="showAlert('Deleted.')">Delete</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>BID-2026-038</strong><br><span style="font-size: 0.85rem; color: #505a5f;">Home Office Border Migration</span></td>
+                                    <td><span class="badge badge-locked">v1.0</span></td>
+                                    <td><span style="color: var(--govuk-warning); font-weight: 600;">Review</span></td>
+                                    <td class="tabular-nums">£312,400.00</td>
+                                    <td style="text-align: right; white-space: nowrap;">
+                                        <button class="govuk-button govuk-button--secondary" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="showAlert('Audit opened.')">Audit</button>
+                                        <button class="govuk-button" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="switchWizardStep('builder')">Load</button>
+                                        <button class="govuk-button govuk-button--destructive mutating-control" style="padding: 0.3rem 0.6rem; font-size: 0.85rem;" onclick="showAlert('Deleted.')">Delete</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- WIZARD STEP 3: RATE CARD -->
+                <div id="screen-rate-card" class="screen-view" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                        <div>
+                            <h1>SFIA Rate Card</h1>
+                            <p>Official Day Rates <span class="badge badge-locked" style="margin-left: 0.5rem;">Locked (Immutable)</span></p>
+                        </div>
+                        <div class="mutating-control">
+                            <button class="govuk-button" onclick="showAlert('New version published.')">Publish New Version</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SFIA Role</th>
+                                    <th>Level</th>
+                                    <th class="tabular-nums">Day Rate (£)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Junior Developer</strong></td><td>Level 3</td><td class="tabular-nums">£450.00</td><td><span class="badge badge-locked">Active</span></td></tr>
+                                <tr><td><strong>Software Engineer</strong></td><td>Level 4</td><td class="tabular-nums">£550.00</td><td><span class="badge badge-locked">Active</span></td></tr>
+                                <tr><td><strong>Senior Developer</strong></td><td>Level 5</td><td class="tabular-nums">£650.00</td><td><span class="badge badge-locked">Active</span></td></tr>
+                                <tr><td><strong>Lead Engineer</strong></td><td>Level 5</td><td class="tabular-nums">£700.00</td><td><span class="badge badge-locked">Active</span></td></tr>
+                                <tr><td><strong>UX Designer</strong></td><td>Level 4</td><td class="tabular-nums">£550.00</td><td><span class="badge badge-locked">Active</span></td></tr>
+                                <tr><td><strong>Delivery Manager</strong></td><td>Level 5</td><td class="tabular-nums">£600.00</td><td><span class="badge badge-locked">Active</span></td></tr>
+                                <tr><td><strong>Principal Architect</strong></td><td>Level 6</td><td class="tabular-nums">£850.00</td><td><span class="badge badge-locked">Active</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- WIZARD STEP 4: RACI -->
+                <div id="screen-raci" class="screen-view" style="display: none;">
+                    <h1>RACI Governance Matrix</h1>
+                    <p>GDS deliverables allocation.</p>
+                    <div class="card">
+                        <div style="margin-bottom: 1.5rem;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;" for="raci-select">Estimate Context:</label>
+                            <select id="raci-select" class="govuk-select" style="max-width: 400px;">
+                                <option>BID-2026-042: NHS Digital Discovery & Alpha</option>
+                                <option>BID-2026-038: Home Office Border Migration</option>
+                            </select>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>GDS Deliverable</th>
+                                    <th>Responsible (R)</th>
+                                    <th>Accountable (A)</th>
+                                    <th>Consulted (C)</th>
+                                    <th>Informed (I)</th>
+                                    <th class="mutating-control" style="text-align: right;">Reorder</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Discovery Findings Report</strong></td>
+                                    <td><select class="govuk-select"><option selected>UX Designer</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Delivery Manager</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Principal Architect</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Commercial Director</option></select></td>
+                                    <td class="mutating-control" style="text-align: right;"><button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▲</button> <button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▼</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>DPIA & Security Accreditation</strong></td>
+                                    <td><select class="govuk-select"><option selected>Principal Architect</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Delivery Manager</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Senior Developer</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Commercial Director</option></select></td>
+                                    <td class="mutating-control" style="text-align: right;"><button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▲</button> <button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▼</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Alpha Prototype</strong></td>
+                                    <td><select class="govuk-select"><option selected>Software Engineer</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Lead Engineer</option></select></td>
+                                    <td><select class="govuk-select"><option selected>UX Designer</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Delivery Manager</option></select></td>
+                                    <td class="mutating-control" style="text-align: right;"><button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▲</button> <button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▼</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Beta GDS Service Assessment</strong></td>
+                                    <td><select class="govuk-select"><option selected>Delivery Manager</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Commercial Director</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Principal Architect</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Junior Developer</option></select></td>
+                                    <td class="mutating-control" style="text-align: right;"><button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▲</button> <button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▼</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Live Service Transition</strong></td>
+                                    <td><select class="govuk-select"><option selected>Lead Engineer</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Delivery Manager</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Commercial Director</option></select></td>
+                                    <td><select class="govuk-select"><option selected>Senior Developer</option></select></td>
+                                    <td class="mutating-control" style="text-align: right;"><button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▲</button> <button class="govuk-button govuk-button--secondary" style="padding: 0.2rem 0.4rem; font-size: 0.75rem;">▼</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="govuk-inset-text" style="margin-top: 1.5rem; margin-bottom: 0;">
+                            <strong>GDS Audit Results & Compliance Note (UI-16):</strong> All deliverables verified.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DESIGN RATIONALE -->
+                <div class="card" style="margin-top: 3rem; background: #F8F9FA;">
+                    <h2>Concept C: Implementation Notes & Design Rationale</h2>
+                    <p>This concept features a Workflow Wizard & Card Grid design approach:</p>
+                    <ul>
+                        <li><strong>Wizard Flow:</strong> Guided step-by-step progression through estimation stages.</li>
+                        <li><strong>Card Layouts:</strong> Clean elevated white cards with 8px radius and subtle shadows.</li>
+                        <li><strong>Accessibility:</strong> 3px solid #FFDD00 focus rings, WCAG 2.2 AA compliant contrast, and tabular-nums on monetary totals.</li>
+                    </ul>
+                </div>
+
+            </main>
+
+            <footer class="gds-footer">
+                <p>© Crown Copyright 2026 | UK Public Sector Commercial Pricing Platform</p>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        let sfiaDataC = [
+            { role: 'Junior Developer', rate: 450, disc: [5, 5, 2, 0] },
+            { role: 'Software Engineer', rate: 550, disc: [10, 10, 5, 0] },
+            { role: 'Senior Developer', rate: 650, disc: [10, 15, 10, 2] },
+            { role: 'Lead Engineer', rate: 700, disc: [5, 10, 10, 5] },
+            { role: 'UX Designer', rate: 550, disc: [15, 10, 5, 0] },
+            { role: 'Delivery Manager', rate: 600, disc: [5, 10, 10, 5] },
+            { role: 'Principal Architect', rate: 850, disc: [5, 5, 2, 0] }
+        ];
+
+        function renderBuilderRowsC() {
+            const tbody = document.getElementById('builder-rows');
+            tbody.innerHTML = '';
+            sfiaDataC.forEach((item, index) => {
+                const totalDays = item.disc.reduce((a, b) => a + b, 0);
+                const totalCost = totalDays * item.rate;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${item.role}</strong></td>
+                    <td class="tabular-nums">£${item.rate.toLocaleString('en-GB', {minimumFractionDigits: 2})}</td>
+                    <td><input type="number" min="0" class="govuk-input" style="width: 70px;" value="${item.disc[0]}" oninput="updateDaysC(${index}, 0, this.value)"></td>
+                    <td><input type="number" min="0" class="govuk-input" style="width: 70px;" value="${item.disc[1]}" oninput="updateDaysC(${index}, 1, this.value)"></td>
+                    <td><input type="number" min="0" class="govuk-input" style="width: 70px;" value="${item.disc[2]}" oninput="updateDaysC(${index}, 2, this.value)"></td>
+                    <td><input type="number" min="0" class="govuk-input" style="width: 70px;" value="${item.disc[3]}" oninput="updateDaysC(${index}, 3, this.value)"></td>
+                    <td class="tabular-nums" id="row-days-c-${index}">${totalDays}</td>
+                    <td class="tabular-nums" id="row-cost-c-${index}">£${totalCost.toLocaleString('en-GB', {minimumFractionDigits: 2})}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            calculateTotals();
+        }
+
+        function updateDaysC(roleIndex, workstreamIndex, value) {
+            const val = parseInt(value) || 0;
+            sfiaDataC[roleIndex].disc[workstreamIndex] = val;
+            const totalDays = sfiaDataC[roleIndex].disc.reduce((a, b) => a + b, 0);
+            const totalCost = totalDays * sfiaDataC[roleIndex].rate;
+            document.getElementById(`row-days-c-${roleIndex}`).innerText = totalDays;
+            document.getElementById(`row-cost-c-${roleIndex}`).innerText = '£' + totalCost.toLocaleString('en-GB', {minimumFractionDigits: 2});
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            let subtotal = 0;
+            sfiaDataC.forEach(item => {
+                const totalDays = item.disc.reduce((a, b) => a + b, 0);
+                subtotal += totalDays * item.rate;
+            });
+
+            const contingencyRate = parseFloat(document.getElementById('contingency-rate').value) || 0;
+            const vatRate = parseFloat(document.getElementById('vat-rate').value) || 0;
+            const discountRate = parseFloat(document.getElementById('discount-input')?.value || 0);
+
+            let discountedSubtotal = subtotal * (1 - (Math.min(discountRate, 10) / 100));
+            let contingency = discountedSubtotal * (contingencyRate / 100);
+            let net = discountedSubtotal + contingency;
+            let vat = net * (vatRate / 100);
+            let gross = net + vat;
+
+            document.getElementById('lbl-subtotal').innerText = '£' + discountedSubtotal.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('lbl-contingency-text').innerText = `Contingency (${contingencyRate}%):`;
+            document.getElementById('lbl-contingency').innerText = '£' + contingency.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('lbl-net').innerText = '£' + net.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('lbl-vat').innerText = '£' + vat.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('lbl-gross').innerText = '£' + gross.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        function switchWizardStep(stepName) {
+            document.querySelectorAll('.wizard-step').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen-view').forEach(view => view.style.display = 'none');
+
+            if(stepName === 'builder') {
+                document.querySelectorAll('.wizard-step')[0].classList.add('active');
+                document.getElementById('screen-builder').style.display = 'block';
+            } else if(stepName === 'estimates') {
+                document.querySelectorAll('.wizard-step')[1].classList.add('active');
+                document.getElementById('screen-estimates').style.display = 'block';
+            } else if(stepName === 'rate-card') {
+                document.querySelectorAll('.wizard-step')[2].classList.add('active');
+                document.getElementById('screen-rate-card').style.display = 'block';
+            } else if(stepName === 'raci') {
+                document.querySelectorAll('.wizard-step')[3].classList.add('active');
+                document.getElementById('screen-raci').style.display = 'block';
+            }
+        }
+
+        function setViewport(mode) {
+            const frame = document.getElementById('viewport-frame');
+            const btnDesktop = document.getElementById('btn-desktop');
+            const btnMobile = document.getElementById('btn-mobile');
+            if(mode === 'mobile') {
+                frame.classList.add('mobile-view');
+                btnMobile.classList.add('active');
+                btnDesktop.classList.remove('active');
+            } else {
+                frame.classList.remove('mobile-view');
+                btnDesktop.classList.add('active');
+                btnMobile.classList.remove('active');
+            }
+        }
+
+        function changePersona(persona) {
+            const frame = document.getElementById('viewport-frame');
+            const banner = document.getElementById('readonly-banner');
+            const roleDisplay = document.getElementById('current-persona-display');
+            const bannerRoleName = document.getElementById('banner-role-name');
+
+            if(persona === 'CommercialDirector' || persona === 'DeliveryManager') {
+                frame.classList.remove('read-only-mode');
+                banner.style.display = 'none';
+                roleDisplay.innerText = persona === 'CommercialDirector' ? 'Role: Commercial Director' : 'Role: Delivery Manager';
+            } else if(persona === 'BidViewer') {
+                frame.classList.add('read-only-mode');
+                banner.style.display = 'block';
+                roleDisplay.innerText = 'Role: Bid Reviewer (Read-Only)';
+                bannerRoleName.innerText = 'Bid Reviewer';
+            }
+        }
+
+        function showAlert(msg) {
+            const banner = document.getElementById('action-banner');
+            const msgEl = document.getElementById('action-message');
+            msgEl.innerText = msg;
+            banner.style.display = 'block';
+            setTimeout(() => { banner.style.display = 'none'; }, 4000);
+        }
+
+        function resetState() {
+            changePersona('CommercialDirector');
+            document.getElementById('persona-select').value = 'CommercialDirector';
+            showAlert('State reset.');
+        }
+
+        window.onload = function() {
+            renderBuilderRowsC();
+        };
+    </script>
+</body>
+</html>

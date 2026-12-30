@@ -383,7 +383,7 @@ function Invoke-OpenCodeSupervised {
         $curLen = $outBytes + $errBytes
         if ($curLen -gt $lastLen) {
             if (Test-Path $errLog) { Get-Content $errLog -Tail 5 | ForEach-Object { Write-Host $_ } }
-            if (Test-Path $OutLog) { Get-Content $OutLog -Tail 5 | ForEach-Object { Write-Host $_ } }
+            if (Test-Path $OutLog) { $tLines = @(Get-Content $OutLog -Tail 12); $tLines | Select-Object -Last 5 | ForEach-Object { Write-Host $_ }; $toolLines = @($tLines | Where-Object { $_ -match "^(\u2192|\u2731|Read |Glob )" }); if ($toolLines.Count -ge 6 -and (@($toolLines | Select-Object -Unique).Count -eq 1)) { Write-Host "[LOOP BREAKER] Identical tool call repeated 6x -> aborting immediately!" -ForegroundColor Red; $status = "loop_detected"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break } }
             $lastLen = $curLen; $lastActivity = Get-Date
         } elseif (((Get-Date) - $lastActivity).TotalSeconds -ge 30 -and (((Get-Date) - $lastActivity).TotalSeconds % 30) -lt 2) {
             Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [heartbeat] child running ($([int]((Get-Date) - $start).TotalSeconds)s elapsed)..." -ForegroundColor DarkGray
@@ -523,7 +523,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $supStatus = Invoke-OpenCodeSupervised -Model $runModel -WorkDir $wt -Prompt $agentPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
     if ($supStatus -eq "stop_requested") { Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
     if ($supStatus -eq "idle_stall") { Write-Host "[IDLE WATCHDOG] No output for $($policy.idleTimeoutSeconds)s - resuming in fresh session..." -ForegroundColor Yellow; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "session_resume"; $storiesProcessed--; continue }
-    if ($supStatus -eq "story_timeout") { Write-Host "[TIMEOUT WATCHDOG] Story exceeded $($policy.maxStoryMinutes)m - escalating safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "story_timeout"; continue }
+    if ($supStatus -eq "loop_detected") { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "repeated_tool_loop"; continue }; if ($supStatus -eq "story_timeout") { Write-Host "[TIMEOUT WATCHDOG] Story exceeded $($policy.maxStoryMinutes)m - escalating safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "story_timeout"; continue }
     Get-Content $tmp | Out-File $log -Append -Encoding UTF8
 
     $logRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
@@ -611,6 +611,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

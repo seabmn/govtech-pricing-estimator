@@ -1,4 +1,4 @@
-<div class="rate-card-page">
+﻿<div class="rate-card-page">
   <div class="page-header flex-between">
     <h2 class="govuk-heading-l">{{ state.t('rateCardTitle') }}</h2>
     @if (state.currentPersonaObj().canEditRateCard) {
@@ -15,7 +15,7 @@
       <strong>{{ state.t('rateCardVersion') }}:</strong> 
       <span class="govuk-tag">{{ state.activeRateCardVersion()?.versionLabel || 'v1.0' }}</span>
       @if (state.activeRateCardVersion()?.isLocked) {
-        <span class="govuk-tag govuk-tag--grey ml-2">Locked (Immutable)</span>
+        <span class="govuk-tag govuk-tag--grey govuk-!-margin-left-2" style="white-space: nowrap;">Locked (Immutable)</span>
       }
     </p>
   </div>
@@ -55,3 +55,4 @@
     </table>
   </div>
 </div>
+

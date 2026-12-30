@@ -47,6 +47,12 @@ public class EstimateService : IEstimateService
     {
         ArgumentNullException.ThrowIfNull(dto);
 
+        if (await _repository.TitleExistsAsync(dto.Title, null, cancellationToken))
+        {
+            var suggested = await GetSuggestedTitleAsync(dto.Title, cancellationToken);
+            throw new DuplicateTitleException($"Estimate with title '{dto.Title}' already exists.", suggested);
+        }
+
         var domainAllocations = dto.Allocations.Select(a => 
             new WorkstreamAllocation(
                 a.Workstream,
@@ -91,6 +97,27 @@ public class EstimateService : IEstimateService
         return MapToDto(model);
     }
 
+    private async Task<string> GetSuggestedTitleAsync(string title, CancellationToken cancellationToken)
+    {
+        var existingTitles = await _repository.GetAllAsync(cancellationToken);
+        var similarTitles = existingTitles.Select(e => e.Title)
+            .Where(t => t == title || t.StartsWith(title + " v"))
+            .ToList();
+
+        if (!similarTitles.Any()) return title + " v2";
+
+        var versions = similarTitles
+            .Select(t =>
+            {
+                if (t == title) return 1;
+                var suffix = t.Substring((title + " v").Length);
+                return int.TryParse(suffix, out var v) ? v : 0;
+            })
+            .ToList();
+
+        return $"{title} v{versions.Max() + 1}";
+    }
+
     public async Task<EstimateDto?> UpdateEstimateAsync(Guid id, UpdateEstimateDto dto, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(dto);
@@ -99,6 +126,12 @@ public class EstimateService : IEstimateService
         if (existing == null)
         {
             return null;
+        }
+
+        if (existing.Title != dto.Title && await _repository.TitleExistsAsync(dto.Title, id, cancellationToken))
+        {
+            var suggested = await GetSuggestedTitleAsync(dto.Title, cancellationToken);
+            throw new DuplicateTitleException($"Estimate with title '{dto.Title}' already exists.", suggested);
         }
 
         var domainAllocations = dto.Allocations.Select(a =>

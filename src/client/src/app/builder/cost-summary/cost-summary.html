@@ -86,7 +86,9 @@
     </div>
 
     <div class="summary-actions">
-      <button class="govuk-button btn btn-primary btn-block" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
+      @if (state.currentPersonaObj().canSave) {
+        <button class="govuk-button btn btn-primary btn-block" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
+      }
     </div>
   </div>
 </aside>

@@ -12,12 +12,13 @@ import { PricingStateService } from '../pricing-state.service';
       <div class="govuk-notification-banner" 
            [class.govuk-notification-banner--success]="notification()?.type === 'success'"
            [class.govuk-notification-banner--error]="notification()?.type === 'error'"
+           [class.govuk-notification-banner--warning]="notification()?.type === 'warning'"
            role="alert" 
            aria-labelledby="govuk-notification-banner-title"
            data-module="govuk-notification-banner">
         <div class="govuk-notification-banner__header">
           <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">
-            {{ notification()?.type === 'success' ? state.t('success') : state.t('error') }}
+            {{ notification()?.type === 'success' ? state.t('success') : (notification()?.type === 'warning' ? state.t('warning') : state.t('error')) }}
           </h2>
         </div>
         <div class="govuk-notification-banner__content">

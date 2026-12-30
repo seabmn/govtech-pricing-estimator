@@ -395,9 +395,12 @@ export class PricingStateService {
           this.loadEstimates();
           this.notificationService.show('success', 'estimateUpdated');
         },
-        error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
+        error: (err: { error?: { message?: string; suggestedTitle?: string }; message?: string; name?: string; status?: number }) => {
           this.isSaving.set(false);
-          if (err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0) {
+          if (err?.status === 409 && err.error?.suggestedTitle) {
+            this.estimateTitle.set(err.error.suggestedTitle);
+            this.notificationService.show('warning', this.t('duplicateTitleWarning'), err.error.suggestedTitle);
+          } else if (err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0) {
             this.notificationService.show('error', 'errorTimeout');
           } else {
             this.notificationService.show('error', 'errorUpdating', err.error?.message || err.message);
@@ -412,9 +415,12 @@ export class PricingStateService {
           this.loadEstimates();
           this.notificationService.show('success', 'estimateSaved');
         },
-        error: (err: { error?: { message?: string }; message?: string; name?: string; status?: number }) => {
+        error: (err: { error?: { message?: string; suggestedTitle?: string }; message?: string; name?: string; status?: number }) => {
           this.isSaving.set(false);
-          if (err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0) {
+          if (err?.status === 409 && err.error?.suggestedTitle) {
+            this.estimateTitle.set(err.error.suggestedTitle);
+            this.notificationService.show('warning', this.t('duplicateTitleWarning'), err.error.suggestedTitle);
+          } else if (err?.name === 'TimeoutError' || err?.message?.includes('Timeout') || err?.status === 0) {
             this.notificationService.show('error', 'errorTimeout');
           } else {
             this.notificationService.show('error', 'errorSaving', err.error?.message || err.message);

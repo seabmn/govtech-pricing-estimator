@@ -7,6 +7,7 @@ public interface IEstimateRepository
     Task<Guid> CreateAsync(EstimateDataModel estimate, CancellationToken cancellationToken = default);
     Task UpdateAsync(EstimateDataModel estimate, CancellationToken cancellationToken = default);
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> TitleExistsAsync(string title, Guid? excludeId, CancellationToken cancellationToken = default);
 }
     
 public interface IEstimateService

@@ -319,6 +319,14 @@ function Test-ProviderPreflight {
         }
     }
     $probe = (opencode run -m $Model "Reply with exactly: OK" 2>&1 | Out-String)
+    if ((Get-ProviderErrorClassification -LogText $probe) -eq "daily_rpd") {
+        Write-Host "[PREFLIGHT] $Model hit daily RPD cap -> marking exhausted for today..." -ForegroundColor Yellow
+        Mark-ModelExhaustedToday -Model $Model -Cap ([int]$policy.dailyCapPerModel)
+        $alt = Get-AvailableModel -Config (Get-Content $queuePath -Raw | ConvertFrom-Json) -Policy $policy
+        if (-not $alt) { throw "FAIL-CLOSED: All allowed models exhausted for today." }
+        $probe = (opencode run -m $alt "Reply with exactly: OK" 2>&1 | Out-String)
+        $Model = $alt
+    }
     if ($LASTEXITCODE -ne 0 -or $probe -notmatch "\bOK\b") {
         throw "FAIL-CLOSED: Provider preflight check failed on '$Model'. Check API key / auth.`n$probe"
     }
@@ -607,6 +615,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

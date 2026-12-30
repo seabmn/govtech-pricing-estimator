@@ -1,12 +1,23 @@
 [REWORK REQUIRED]
+### Audit of AB-1000A Deliverables
 
-### Defects Found
+**Defects identified:**
 
-1.  **HTML Encoding (`UI-07`):** The `showcase-shell.html` file uses literal `\u00A3` in the KPI card `<span>` elements (`<span id="kpi-total">\u00A30</span>`). This is interpreted as a JavaScript escape sequence, not as the pound symbol, and will not render correctly in the browser. It must be `&pound;` in HTML.
-2.  **Mobile Reflow (`UI-05`):** The `.mobile-view` CSS rule in `showcase.css` does not collapse the `.header-controls` element (which uses `display: flex`). At 375px, the labels and selects will cause horizontal overflow.
-3.  **Missing Requirements (`UI-08`):**
-    *   The `service-header` is missing the required "custom SVG geometric badge".
-    *   The `showcase.css` is missing "color-tinted phase badges".
+1.  **Visual & Rendered Mobile Reflow (`UI-05`):**
+    *   Requirement: Grids must collapse to `1fr` in `.mobile-view` (`375px`).
+    *   Finding: `specs/design/ab-1000a-mobile.png` shows Workstream A and Workstream B remaining side-by-side, causing horizontal overflow/reflow failure.
 
-### Implementation Notes & Design Rationale
-The core functionality of the estimate builder and drag-and-drop mechanics is implemented correctly. However, the UI must adhere strictly to the GDS standards and the specified design brief for correct rendering and accessibility.
+2.  **Desktop Drag-and-Drop + Mobile Single-Tap Controls (`UI-02`):**
+    *   Requirement: Mobile view must replace drag handles with single-tap controls: `target workstream <select>` + `+ Add`, `-`/`+` day steppers, `Move to <select>`, and `Remove`.
+    *   Finding: `specs/design/showcase-shell.html` and `ab-1000a-mobile.png` only display a `+ Add` button. Steppers, move-to dropdowns, and removal controls are missing.
+
+3.  **Design Grid Architecture (BRAND-BRIEF.md):**
+    *   Requirement: Desktop view (`1280px`) must show a 2×2 Workstream Drop-Zone Grid.
+    *   Finding: `specs/design/ab-1000a-desktop.png` shows only a 1×2 grid (Workstream A and B).
+
+4.  **Accessibility & Completeness:**
+    *   Requirement: Implementation Notes & Design Rationale card at the bottom.
+    *   Status: Present.
+
+**Implementation Notes & Design Rationale:**
+The current implementation fails to meet the core mobile responsiveness requirements defined in the design brief and accessibility standards. The lack of single-tap mobile controls significantly impairs usability for non-desktop users. The workstream grid structure does not match the 2x2 requirement specified for the builder interaction.

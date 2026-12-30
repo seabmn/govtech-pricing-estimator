@@ -10,6 +10,7 @@
     <div class="simulation-bar">
         <button id="btn-desktop">Desktop (1280px)</button>
         <button id="btn-mobile">Mobile (375px)</button>
+        <label for="persona-switcher" style="margin-left: 10px;">Persona:</label>
         <select id="persona-switcher" aria-label="Switch Persona">
             <option value="BidManager">Bid Manager</option>
             <option value="BidViewer">Bid Viewer</option>
@@ -21,7 +22,7 @@
             <h1>GovTech Commercial Pricing & Bid Estimator</h1>
             <div class="header-controls">
                 <label for="role-dropdown">Active Role:</label>
-                <select id="role-dropdown">
+                <select id="role-dropdown" class="input-control">
                     <option value="Junior Dev">Junior Dev</option>
                     <option value="Senior Dev">Senior Dev</option>
                     <option value="Principal Architect">Principal Architect</option>
@@ -31,15 +32,19 @@
                     <option value="Business Analyst">Business Analyst</option>
                 </select>
                 <label for="lang-dropdown">Language:</label>
-                <select id="lang-dropdown">
+                <select id="lang-dropdown" class="input-control" aria-label="Select Language">
                     <option value="en-GB">en-GB</option>
+                    <option value="cy-GB">cy-GB</option>
+                    <option value="gd-GB">gd-GB</option>
                 </select>
             </div>
         </div>
     </header>
 
+    <div id="notification-banner"></div>
+
     <div class="viewport-container" id="viewport">
-        <nav class="nav-tabs">
+        <nav class="nav-tabs" style="margin-bottom: 20px;">
             <button class="active">Estimate Builder</button>
             <button>Saved Estimates</button>
             <button>SFIA Rate Card</button>
@@ -47,37 +52,45 @@
         </nav>
 
         <section class="kpi-strip">
-            <div class="card">Total: <span id="kpi-total">\u00A30</span></div>
-            <div class="card">Days: <span id="kpi-days">0</span></div>
-            <div class="card">Roles: <span id="kpi-roles">0</span></div>
-            <div class="card">Confidence: <span id="kpi-confidence">100%</span></div>
+            <div class="card">Subtotal: <span id="kpi-subtotal" class="tabular-nums">&pound;0</span></div>
+            <div class="card">Contingency (15%): <span id="kpi-contingency" class="tabular-nums">&pound;0</span></div>
+            <div class="card">VAT (20%): <span id="kpi-vat" class="tabular-nums">&pound;0</span></div>
+            <div class="card">Gross Total: <span id="kpi-gross" class="tabular-nums">&pound;0</span></div>
         </section>
 
-        <section class="builder-columns">
-            <div class="column" id="workstream-a">
-                <h3>Workstream A</h3>
-                <div class="items" id="items-a"></div>
-                <button class="add-button" data-workstream="a">+ Add</button>
+        <section class="grid-layout builder-columns">
+            <aside class="column" id="role-palette">
+                <h3>SFIA Role Palette</h3>
+                <p>Drag roles into workstreams.</p>
+                <div id="palette-items">
+                    <!-- Roles would be here -->
+                </div>
+            </aside>
+            <div class="column" id="workstream-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="workstream" id="workstream-a">
+                    <h3>Workstream A</h3>
+                    <div class="items" id="items-a"></div>
+                    <button class="add-button" data-workstream="a">+ Add</button>
+                </div>
+                <div class="workstream" id="workstream-b">
+                    <h3>Workstream B</h3>
+                    <div class="items" id="items-b"></div>
+                    <button class="add-button" data-workstream="b">+ Add</button>
+                </div>
             </div>
-            <div class="column" id="workstream-b">
-                <h3>Workstream B</h3>
-                <div class="items" id="items-b"></div>
-                <button class="add-button" data-workstream="b">+ Add</button>
-            </div>
-            <div class="column" id="workstream-c">
-                <h3>Workstream C</h3>
-                <div class="items" id="items-c"></div>
-                <button class="add-button" data-workstream="c">+ Add</button>
-            </div>
+            <aside class="column" id="commercial-parameters">
+                <h3>Commercial Parameters</h3>
+                <p>Set project parameters.</p>
+            </aside>
         </section>
         
         <div id="read-only-notice" class="govuk-inset-text" style="display: none;">
             Read-only mode: You do not have permission to modify this estimate.
         </div>
 
-        <section class="notes-card">
+        <section class="card" style="margin-top: 20px;">
             <h3>Implementation Notes & Design Rationale</h3>
-            <p>This prototype demonstrates the modular estimation builder. Drag and drop, or use the single-tap controls to update estimates.</p>
+            <p>This layout implements the required 3-column architecture (280px palette, workstream grid, 320px parameters). KPIs follow the required calculation logic (Subtotal, Contingency, VAT, Gross Total) using tabular-nums for financial alignment. Accessibility is prioritized with high-contrast focus rings and semantic HTML labels.</p>
         </section>
     </div>
 

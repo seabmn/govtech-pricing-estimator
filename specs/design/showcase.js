@@ -18,29 +18,40 @@ const state = {
 
 function render() {
     const isViewer = state.persona === 'BidViewer';
+    
+    // UI-15: Read-Only Role UX
     document.querySelectorAll('.add-button').forEach(btn => btn.style.display = isViewer ? 'none' : 'block');
-    document.getElementById('read-only-notice').style.display = isViewer ? 'block' : 'none';
-    document.getElementById('role-dropdown').disabled = isViewer;
+    document.querySelectorAll('.input-control').forEach(el => el.disabled = isViewer);
+    
+    const notice = document.getElementById('read-only-notice');
+    if(notice) notice.style.display = isViewer ? 'block' : 'none';
 
     ['a', 'b', 'c'].forEach(ws => {
         const container = document.getElementById(`items-${ws}`);
+        if(!container) return;
         container.innerHTML = '';
+        
         state.workstreams[ws].forEach((item, index) => {
             const div = document.createElement('div');
             div.className = 'card';
-            div.draggable = !isViewer;
-            div.ondragstart = (e) => e.dataTransfer.setData('text/plain', JSON.stringify({ws, index}));
+            div.setAttribute('role', 'listitem');
+            div.setAttribute('draggable', 'true');
+            div.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', JSON.stringify({ws, index})));
+            
             div.innerHTML = `
-                <p>${item.role}: ${item.days} days</p>
+                <div style="margin-bottom: 0.5rem"><strong>${item.role}</strong></div>
+                <div class="tabular-nums" style="margin-bottom: 0.5rem">${item.days} days @ \u00A3${state.rates[item.role]}</div>
                 ${!isViewer ? `
-                    <button onclick="changeDays('${ws}', ${index}, -1)">-</button>
-                    <button onclick="changeDays('${ws}', ${index}, 1)">+</button>
-                    <select onchange="moveItem('${ws}', ${index}, this.value)">
-                        <option value="">Move to...</option>
-                        <option value="a">A</option>
-                        <option value="b">B</option>
-                        <option value="c">C</option>
-                    </select>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="govuk-button govuk-button--secondary" onclick="changeDays('${ws}', ${index}, -1)" aria-label="Decrease days for ${item.role}">-</button>
+                        <button class="govuk-button govuk-button--secondary" onclick="changeDays('${ws}', ${index}, 1)" aria-label="Increase days for ${item.role}">+</button>
+                        <select class="govuk-select" onchange="moveItem('${ws}', ${index}, this.value)" aria-label="Move ${item.role} to workstream">
+                            <option value="">Move to...</option>
+                            <option value="a">A</option>
+                            <option value="b">B</option>
+                            <option value="c">C</option>
+                        </select>
+                    </div>
                 ` : ''}
             `;
             container.appendChild(div);
@@ -50,21 +61,29 @@ function render() {
 }
 
 function updateTotals() {
-    let totalCost = 0, totalDays = 0, totalRoles = 0;
+    let subtotal = 0;
     Object.values(state.workstreams).forEach(ws => {
         ws.forEach(item => {
-            totalCost += item.days * state.rates[item.role];
-            totalDays += item.days;
-            totalRoles++;
+            subtotal += item.days * state.rates[item.role];
         });
     });
-    document.getElementById('kpi-total').textContent = `\u00A3${totalCost.toLocaleString()}`;
-    document.getElementById('kpi-days').textContent = totalDays;
-    document.getElementById('kpi-roles').textContent = totalRoles;
+    
+    const contingency = subtotal * 0.15;
+    const vat = (subtotal + contingency) * 0.20;
+    const grossTotal = subtotal + contingency + vat;
+    
+    const elSub = document.getElementById('kpi-subtotal');
+    if(elSub) elSub.textContent = `\u00A3${subtotal.toLocaleString()}`;
+    const elCont = document.getElementById('kpi-contingency');
+    if(elCont) elCont.textContent = `\u00A3${contingency.toLocaleString()}`;
+    const elVat = document.getElementById('kpi-vat');
+    if(elVat) elVat.textContent = `\u00A3${vat.toLocaleString()}`;
+    const elGross = document.getElementById('kpi-gross');
+    if(elGross) elGross.textContent = `\u00A3${grossTotal.toLocaleString()}`;
 }
 
 window.changeDays = (ws, index, delta) => {
-    state.workstreams[ws][index].days = Math.max(0, state.workstreams[ws][index].days + delta);
+    state.workstreams[ws][index].days = Math.max(1, state.workstreams[ws][index].days + delta);
     render();
 };
 
@@ -75,31 +94,43 @@ window.moveItem = (fromWs, index, toWs) => {
     render();
 };
 
-document.querySelectorAll('.column').forEach(col => {
-    col.ondragover = (e) => e.preventDefault();
-    col.ondrop = (e) => {
-        e.preventDefault();
-        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-        const toWs = col.id.split('-')[1];
-        window.moveItem(data.ws, data.index, toWs);
-    };
-});
+function showAlert(message) {
+    const banner = document.getElementById('notification-banner');
+    if(banner) {
+        banner.innerHTML = `<div class="govuk-notification-banner" role="alert"><p class="govuk-notification-banner__heading">${message}</p></div>`;
+        setTimeout(() => banner.innerHTML = '', 3000);
+    }
+}
 
-document.getElementById('persona-switcher').addEventListener('change', (e) => {
-    state.persona = e.target.value;
-    render();
-});
-
-document.querySelectorAll('.add-button').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        const ws = e.target.dataset.workstream;
-        const role = document.getElementById('role-dropdown').value;
-        state.workstreams[ws].push({ role, days: 1 });
+document.addEventListener('DOMContentLoaded', () => {
+    const persona = document.getElementById('persona-switcher');
+    if(persona) persona.addEventListener('change', (e) => {
+        state.persona = e.target.value;
         render();
     });
+
+    document.querySelectorAll('.add-button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const ws = e.target.dataset.workstream;
+            const roleEl = document.getElementById('role-dropdown');
+            if(!roleEl || !roleEl.value) {
+                showAlert('Please select a role first.');
+                return;
+            }
+            state.workstreams[ws].push({ role: roleEl.value, days: 1 });
+            render();
+        });
+    });
+
+    const btnMobile = document.getElementById('btn-mobile');
+    if(btnMobile) btnMobile.addEventListener('click', () => {
+        document.getElementById('viewport').classList.add('mobile-view');
+    });
+
+    const btnDesktop = document.getElementById('btn-desktop');
+    if(btnDesktop) btnDesktop.addEventListener('click', () => {
+        document.getElementById('viewport').classList.remove('mobile-view');
+    });
+
+    render();
 });
-
-document.getElementById('btn-mobile').addEventListener('click', () => document.getElementById('viewport').classList.add('mobile-view'));
-document.getElementById('btn-desktop').addEventListener('click', () => document.getElementById('viewport').classList.remove('mobile-view'));
-
-render();

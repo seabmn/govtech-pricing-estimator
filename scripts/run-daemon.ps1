@@ -159,7 +159,7 @@ function Claim-NextPendingStory {
                 $x.status = "pending"
             }
         }
-        $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $unmergedIds = @($cfg.items | Where-Object { $_.status -ne "merged" } | ForEach-Object { $_.id }); $item = $cfg.items | Where-Object { $_.status -eq "pending" -and (-not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) -and (-not ($_.PSObject.Properties["blockedBy"] -and (@($_.blockedBy | Where-Object { $unmergedIds -contains $_ }).Count -gt 0))) } | Sort-Object priority | Select-Object -First 1
+        $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $unmergedIds = @($cfg.items | Where-Object { $_.status -ne "merged" } | ForEach-Object { $_.id }); $item = $cfg.items | Where-Object { $_.status -in @("design_pending","pending") -and (-not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) -and (-not ($_.PSObject.Properties["blockedBy"] -and (@($_.blockedBy | Where-Object { $unmergedIds -contains $_ }).Count -gt 0))) } | Sort-Object priority | Select-Object -First 1
         if (-not $item) { return $null }
         foreach ($i in $cfg.items) {
             if ($i.id -eq $item.id) {
@@ -429,6 +429,21 @@ while ($storiesProcessed -lt $storyLimit) {
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
     $runModel = if ($attempt -ge 2 -and $config.escalationModel) { $config.escalationModel } else { $model }
+    if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
+        Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING DESIGN LEAD ($($nextItem.id)) on $runModel ===" -ForegroundColor Cyan
+        $dPrompt = "Execute the design-lead workflow on $($nextItem.spec): generate 3 distinct interactive Desktop (1280px) + Mobile (375px) HTML concepts (specs/design/concepts/concept-a.html, concept-b.html, concept-c.html) with Builder Implementation Notes & Design Rationale, critique them via ux-critic, and write a comparison summary to specs/design/CONCEPTS-REVIEW.md."
+        $supStatus = Invoke-OpenCodeSupervised -Agent "design-lead" -Model $runModel -WorkDir $PWD.Path -Prompt $dPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
+        Add-QuotaUsage -Model $runModel -EstimatedRequests 12
+        if ((Test-Path "specs\design\concepts\concept-a.html") -and (Test-Path "specs\design\concepts\concept-b.html") -and (Test-Path "specs\design\concepts\concept-c.html")) {
+            git add specs\design\
+            git commit -m "feat(design): generate 3 comparable Desktop/Mobile visual concepts for human selection" -q 2>$null
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "design_concepts_ready"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: Concepts A, B, C ready in specs/design/concepts/ -> READY FOR REVIEW ===" -ForegroundColor Green
+        } else {
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "design_concepts_incomplete"
+        }
+        continue
+    }
     $wt = "E:\dev\worktrees\$($nextItem.id)"
     $dbName = "GovTechEstimator_$($nextItem.id.Replace('-',''))"
     $log = "overnight-logs\$($nextItem.id)-daemon.log"
@@ -558,6 +573,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

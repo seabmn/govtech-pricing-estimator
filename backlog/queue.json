@@ -6,6 +6,19 @@
                ],
     "items":  [
                   {
+                      "id":  "AB-1000-DESIGN",
+                      "priority":  0,
+                      "status":  "design_pending",
+                      "baseBranch":  "master",
+                      "branch":  "master",
+                      "spec":  "specs/design/BRAND-BRIEF.md",
+                      "port":  5000,
+                      "type":  "design",
+                      "needsAiReview":  false,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
                       "id":  "AB-1088",
                       "priority":  1,
                       "status":  "merged",
@@ -58,7 +71,10 @@
                       "port":  5052,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1053",
@@ -70,7 +86,10 @@
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1061",
@@ -94,7 +113,10 @@
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "claimedAtUtc":  "2026-12-29T15:27:54.2685513Z",
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1085",
@@ -156,7 +178,10 @@
                       "port":  5093,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1094",
@@ -182,7 +207,10 @@
                       "claimedAtUtc":  "2026-12-30T18:10:42.5177764Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1054A",
@@ -194,7 +222,10 @@
                       "port":  5054,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1054B",
@@ -206,7 +237,10 @@
                       "port":  5055,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1054C",
@@ -218,7 +252,10 @@
                       "port":  5056,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   },
                   {
                       "id":  "AB-1054D",
@@ -230,7 +267,10 @@
                       "port":  5057,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "blockedBy":  [
+                                        "AB-1000-DESIGN"
+                                    ]
                   }
               ],
     "utilityModel":  "google/gemini-3.5-flash-lite",

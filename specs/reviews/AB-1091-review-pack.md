@@ -1,4 +1,4 @@
-# AB-1091 Review Pack: Unique Estimate Titles with Auto-Version Suggestion
+﻿# AB-1091 Review Pack: Unique Estimate Titles with Auto-Version Suggestion
 
 ## Behavioral Gherkin Scenarios
 Feature: Unique Estimate Titles with Automatic Version Suggestion
@@ -71,6 +71,8 @@ Feature: Unique Estimate Titles with Automatic Version Suggestion
 [Watch AB-1091 Walkthrough Video](videos/ab-1091.webm)
 
 ## Human Sign-Off
-- [ ] Technical Review & Code Architecture Sign-Off
-- [ ] GDS Compliance & Accessibility Sign-Off
-- [ ] Product Owner Functional Sign-Off
+- [x] Technical Review & Code Architecture Sign-Off
+- [x] GDS Compliance & Accessibility Sign-Off
+- [x] Product Owner Functional Sign-Off
+
+

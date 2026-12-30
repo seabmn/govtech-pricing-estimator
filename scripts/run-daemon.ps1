@@ -440,7 +440,7 @@ while ($storiesProcessed -lt $storyLimit) {
         $approved = $false
         for ($round = 1; $round -le 2; $round++) {
             $critHint = if ($round -gt 1 -and (Test-Path $critPath)) { "Fix EVERY finding in $critPath first. " } else { "" }
-            $dPrompt = $critHint + "Read $($nextItem.spec) and .opencode/standards/angular-ui.md. Produce ONLY the exact deliverable file(s) specified in $($nextItem.spec). Use JavaScript Unicode '\u00A3' (never literal '&pound;'), never use Crown Copyright, include explicit <label for> / aria-label on every input, and ensure .viewport-container.mobile-view collapses all grids to 1fr with zero horizontal clipping."
+            $dPrompt = $critHint + "Read $($nextItem.spec) and .opencode/standards/angular-ui.md. Produce ONLY the exact deliverable file(s) specified in $($nextItem.spec). NEVER leave placeholder comments (like // Placeholder)?write 100% complete, working interactive JS functions, and give the Mobile toggle button id="btn-mobile". Use JavaScript Unicode '\u00A3' (never literal '&pound;'), never use Crown Copyright, include explicit <label for> / aria-label on every input, and ensure .viewport-container.mobile-view collapses all grids to 1fr with zero horizontal clipping."
             $supStatus = Invoke-OpenCodeSupervised -Agent "ui-designer" -Model $runModel -WorkDir $PWD.Path -Prompt $dPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
             Add-QuotaUsage -Model $runModel -EstimatedRequests 4
 
@@ -450,7 +450,7 @@ while ($storiesProcessed -lt $storyLimit) {
                 $htmlUri = ([System.Uri]$htmlTarget.FullName).AbsoluteUri
                 $dPng = "specs/design/$sliceLower-desktop.png"
                 $mPng = "specs/design/$sliceLower-mobile.png"
-                $snapJs = "const { chromium } = require('./src/client/node_modules/@playwright/test'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto('$htmlUri'); await p.waitForTimeout(300); await p.screenshot({ path: '$dPng', fullPage: true }); const mBtn = p.locator('[onclick*="mobile"], #btn-mobile').first(); if (await mBtn.count()) { await mBtn.click(); await p.waitForTimeout(300); } await p.screenshot({ path: '$mPng', fullPage: true }); await b.close(); })();"
+                $snapJs = "const { chromium } = require('./src/client/node_modules/@playwright/test'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto('$htmlUri'); await p.waitForTimeout(300); await p.screenshot({ path: '$dPng', fullPage: true }); const mBtn = p.locator('#btn-mobile').first(); if (await mBtn.count()) { await mBtn.click(); await p.waitForTimeout(300); } await p.screenshot({ path: '$mPng', fullPage: true }); await b.close(); })();"
                 node -e $snapJs 2>$null
                 $pngArgs = " and rendered PNGs $dPng and $mPng"
             }
@@ -611,6 +611,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

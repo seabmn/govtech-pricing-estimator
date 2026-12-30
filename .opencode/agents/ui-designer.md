@@ -13,7 +13,8 @@ Write ONLY under `specs/design/` (bootstrap) or `specs/mockups/` (feature planni
 Read ONLY `specs/design/DESIGN-SYSTEM.md` (or `BRAND-BRIEF.md`), `.opencode/standards/angular-ui.md`, and `specs/blueprints/<ID>-blueprint.md`.
 
 ## Fail-Closed Preconditions & Global Design System Lock
-- For feature mockups (`specs/mockups/<ID>-*.html`), verify BOTH `specs/design/DESIGN-SYSTEM.md` exists AND `specs/blueprints/<ID>-arch-critique.md` starts with `[PASS]`; otherwise abort with `[PRECONDITION FAILED]`.
+- **Level-0 Bootstrap (`specs/design/*`, e.g., `AB-1000A`/`B`/`C`):** Requires ONLY `specs/design/BRAND-BRIEF.md` or `specs/design/BRIEF-AB-1000*.md` (do NOT require `DESIGN-SYSTEM.md` or `arch-critique.md`—you are creating them!).
+- **Feature Mockups (`specs/mockups/<ID>-*.html` ONLY):** Verify BOTH `specs/design/DESIGN-SYSTEM.md` exists AND `specs/blueprints/<ID>-arch-critique.md` starts with `[PASS]`; otherwise abort with `[PRECONDITION FAILED]`.
 - During feature mockups, treat `specs/design/DESIGN-SYSTEM.md` as **STRICTLY READ-ONLY**. If a feature genuinely requires a new global design token/component, emit `[DESIGN SYSTEM CHANGE REQUIRED]` describing the prerequisite Design System story (`blockedBy`).
 
 ## Output Requirements
@@ -26,4 +27,5 @@ Read ONLY `specs/design/DESIGN-SYSTEM.md` (or `BRAND-BRIEF.md`), `.opencode/stan
 
 
 - **No Minimal Stubs:** When updating an existing HTML prototype, preserve all full interactive tabs, realistic data, and CSS styling—never replace a rich prototype with a skeleton placeholder.
+
 

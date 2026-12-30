@@ -1,4 +1,4 @@
-# Review Pack: AB-1094 — SFIA Rate Card Layout Polish & 3-Persona Role UX
+﻿# Review Pack: AB-1094 â€” SFIA Rate Card Layout Polish & 3-Persona Role UX
 
 ## Full Specification & Behavioral Gherkin Scenarios
 ```gherkin
@@ -67,10 +67,11 @@
 - **E2E Walkthrough**: Playwright E2E walkthrough executed successfully with 12px captions and 2500ms holds.
 
 ## Walkthrough Video
-[Watch AB-1094 Walkthrough Video](videos/ab-1094.webm)
+[Watch AB-1094 Walkthrough Video](../../reviews/videos/ab-1094.webm)
 
 ## Human Sign-Off
 - [ ] Review Gherkin scenarios and technical implementation contract.
 - [ ] Verify unit tests and build status.
 - [ ] Review live walkthrough execution and video asset.
 - [ ] Final sign-off to merge branch.
+

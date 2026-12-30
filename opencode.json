@@ -38,6 +38,6 @@
                   "edit":  false,
                   "write":  true,
                   "task":  true
-              }
+              },
+    "default_agent":  "orchestrator"
 }
-

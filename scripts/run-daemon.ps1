@@ -531,8 +531,23 @@ while ($storiesProcessed -lt $storyLimit) {
             }
             continue
         }
-        Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "verified"
-        Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) -> READY FOR REVIEW (AI Reviewer: PASS) ===" -ForegroundColor Green
+        if ($baseBranch -like "epic/*") {
+            git checkout $baseBranch -q
+            git merge $nextItem.branch --no-ff -m "Merge $($nextItem.id) into $baseBranch (AI Reviewer: PASS)"
+            if ($LASTEXITCODE -ne 0) {
+                git merge --abort 2>$null
+                Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "epic_merge_conflict"
+                continue
+            }
+            git worktree remove $wt --force 2>$null
+            git branch -D $nextItem.branch 2>$null
+            .\scripts\cleanup-merged.ps1
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "merged" -ModelUsed $runModel -Reason "auto_merged_to_epic"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] AUTO-MERGED: $($nextItem.id) -> $baseBranch (AI Reviewer: PASS) ===" -ForegroundColor Green
+        } else {
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "verified"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] SUCCESS: $($nextItem.id) -> READY FOR REVIEW (AI Reviewer: PASS) ===" -ForegroundColor Green
+        }
     } else {
         $retries = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
         if ($retries -ge 2) {
@@ -543,6 +558,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

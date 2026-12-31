@@ -198,8 +198,46 @@ function Update-QueueItemStatus {
     }
 }
 
+function Get-FullStackCoverage {
+    param([string]$WorkDir, $Profile)
+    $map = @{}
+    if ($Profile.requireDotnet) {
+        $resDir = Join-Path $WorkDir "TestResults"
+        Remove-Item $resDir -Recurse -Force -ErrorAction SilentlyContinue
+        $null = (dotnet test "$WorkDir\tests\Pricing.Tests\Pricing.Tests.csproj" --collect:"XPlat Code Coverage" --results-directory "$resDir" -v quiet 2>&1 | Out-String)
+        $covXml = Get-ChildItem $resDir -Recurse -Filter "coverage.cobertura.xml" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($covXml) {
+            [xml]$xml = Get-Content $covXml.FullName -Raw
+            foreach ($cls in $xml.SelectNodes("//class")) {
+                $k = "[C#] " + (($cls.name -split '\.')[-1])
+                $pct = [Math]::Round([double]$cls.'line-rate' * 100, 1)
+                if (-not $map.ContainsKey($k) -or $pct -gt $map[$k]) { $map[$k] = $pct }
+            }
+        }
+        Remove-Item $resDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if ($Profile.requireClient -and (Test-Path "$WorkDir\src\client\package.json")) {
+        $tsCovDir = "$WorkDir\src\client\coverage"
+        Remove-Item $tsCovDir -Recurse -Force -ErrorAction SilentlyContinue
+        $null = (npm --prefix "$WorkDir\src\client" test -- --watch=false --coverage 2>&1 | Out-String)
+        $covJson = Get-ChildItem $tsCovDir -Recurse -Filter "coverage-final.json" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($covJson) {
+            $j = Get-Content $covJson.FullName -Raw | ConvertFrom-Json
+            foreach ($prop in $j.PSObject.Properties) {
+                $k = "[TS] " + [System.IO.Path]::GetFileName($prop.Name)
+                $sVals = @($prop.Value.s.PSObject.Properties | ForEach-Object { [int]$_.Value })
+                if ($sVals.Count -gt 0) {
+                    $hit = @($sVals | Where-Object { $_ -gt 0 }).Count
+                    $pct = [Math]::Round(($hit / $sVals.Count) * 100, 1)
+                    $map[$k] = $pct
+                }
+            }
+        }
+    }
+    return $map
+}
 function Invoke-AiReviewGate {
-    param([string]$Id, [string]$WtPath, [string]$SpecPath, [string]$Model)
+    param([string]$Id, [string]$WtPath, [string]$SpecPath, [string]$Model, $Profile, [string]$BaseBranch = "master", $BaseCov = $null)
     $idLower = $Id.ToLower()
     $vidPath = "$WtPath\specs\reviews\videos\$idLower.webm"
     $frameDir = "$WtPath\specs\reviews\frames"
@@ -217,7 +255,7 @@ function Invoke-AiReviewGate {
     }
 
     $frameCount = @(Get-ChildItem "$frameDir\$idLower-*.png" -ErrorAction SilentlyContinue).Count
-    $revPrompt = "Use the review-gate agent rules in .opencode/agents/review-gate.md to audit story $Id (spec: $SpecPath). Inspect specs/reviews/$Id-review-pack.md, the production code diff vs master, and all $frameCount extracted video frames in specs/reviews/frames/$idLower-*.png. Write your verdict ([PASS], [REWORK REQUIRED], or [HUMAN DECISION REQUIRED]) and findings to specs/reviews/$Id-ai-review.md."
+    $diffStat = (git -C $WtPath diff --stat $BaseBranch | Out-String).Trim(); $afterCov = Get-FullStackCoverage -WorkDir $WtPath -Profile $Profile; $covLines = @(); if ($BaseCov) { foreach ($k in ($BaseCov.Keys + $afterCov.Keys | Sort-Object -Unique)) { $b = if ($BaseCov.ContainsKey($k)) { $BaseCov[$k] } else { 0.0 }; $a = if ($afterCov.ContainsKey($k)) { $afterCov[$k] } else { 0.0 }; if ($b -ne $a) { $covLines += "${k}: ${b}% -> ${a}%" } } }; $covSummary = if ($covLines.Count -gt 0) { $covLines -join "; " } else { "No per-class/per-file line coverage changes" }; $revPrompt = "Use the review-gate agent rules in .opencode/agents/review-gate.md to audit story $Id (spec: $SpecPath) against base branch $BaseBranch.`nGit diff stat vs $BaseBranch :`n$diffStat`nPer-class & per-file line coverage deltas:`n$covSummary`n Inspect specs/reviews/$Id-review-pack.md, the production code diff vs master, and all $frameCount extracted video frames in specs/reviews/frames/$idLower-*.png. Write your verdict ([PASS], [REWORK REQUIRED], or [HUMAN DECISION REQUIRED]) and findings to specs/reviews/$Id-ai-review.md."
     $revLog = "overnight-logs\$Id-ai-review.log"
     $null = Invoke-OpenCodeSupervised -Agent "review-gate" -Model $Model -WorkDir $WtPath -Prompt $revPrompt -OutLog $revLog -MaxMinutes 5 -IdleSeconds 120
     Add-QuotaUsage -Model $Model -EstimatedRequests 3
@@ -517,7 +555,7 @@ while ($storiesProcessed -lt $storyLimit) {
 
     $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpd_exhausted","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-ai-review.md (if present), specs/reviews/$($nextItem.id)-handoff.md, and specs/reviews/$($nextItem.id)-progress.md first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
 
-    Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
+    $baseCovMap = if ($profile.requireDotnet -or $profile.requireClient) { Get-FullStackCoverage -WorkDir $wt -Profile $profile } else { $null }; Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
     if (Test-StopRequested) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
     $supStatus = Invoke-OpenCodeSupervised -Model $runModel -WorkDir $wt -Prompt $agentPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
@@ -568,7 +606,7 @@ while ($storiesProcessed -lt $storyLimit) {
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_add_failed"; continue }
         git -C $wt commit -m "feat($($nextItem.id)): verified implementation and review pack" -q
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "git_commit_failed"; continue }
-        $aiVerdict = if ($nextItem.PSObject.Properties["needsAiReview"] -and $nextItem.needsAiReview) { Invoke-AiReviewGate -Id $nextItem.id -WtPath $wt -SpecPath $nextItem.spec -Model $runModel } else { "PASS" }
+        $aiVerdict = if ($nextItem.PSObject.Properties["needsAiReview"] -and $nextItem.needsAiReview) { Invoke-AiReviewGate -Id $nextItem.id -WtPath $wt -SpecPath $nextItem.spec -Model $runModel -Profile $profile -BaseBranch $baseBranch -BaseCov $baseCovMap } else { "PASS" }
         if ($aiVerdict -eq "HUMAN_DECISION") {
             Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "human_decision_required"
             Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] ESCALATED: $($nextItem.id) -> HUMAN DECISION REQUIRED (see specs/reviews/$($nextItem.id)-ai-review.md) ===" -ForegroundColor Yellow
@@ -611,6 +649,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

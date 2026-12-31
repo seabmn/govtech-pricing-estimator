@@ -474,9 +474,10 @@ export class PricingStateService {
   }
 
   formatCurrency(amount: number): string {
-    return '\u00A3' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  });
+    return '\u00A3' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+});
   }
 }
+
 
 

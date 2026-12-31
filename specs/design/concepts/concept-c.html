@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept C — Tactile Squad Card-Deck Configurator</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  header{background:#0b0c0c;color:#fff;padding:.9rem 1.25rem;border-bottom:4px solid var(--blue);display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .burger{display:none;background:#1d70b8;color:#fff;border:0;padding:.4rem .75rem;border-radius:4px;font-weight:700;cursor:pointer}
+  .steps{background:#fff;border-bottom:1px solid var(--line);padding:.65rem 1.25rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+  .step-pill{background:#f3f2f1;border:1px solid var(--line);border-radius:6px;padding:.55rem .75rem;text-align:left;font-weight:700;font-size:.82rem;cursor:pointer}
+  .step-pill.active{background:#e8f1fa;border-color:var(--blue);color:var(--blue)}
+  main{padding:1.25rem}
+  .deck{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.25rem}
+  .squad-card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;padding:1rem;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+  .squad-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+  .bar-bg{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-bottom:.85rem}
+  .bar-fill{height:100%;background:var(--blue);transition:width .2s}
+  .chip{border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem;margin-bottom:.5rem;background:#fbfcfd;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .stepper{width:32px;height:32px;border:1px solid var(--ink);background:#f3f2f1;font-weight:700;border-radius:4px;cursor:pointer}
+  .inline-add{display:flex;gap:.4rem;margin-top:.65rem}
+  .inline-add select{flex:1;padding:.4rem;border:2px solid var(--ink);border-radius:4px}
+  .dock{background:#0b0c0c;color:#fff;border-radius:8px;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .frame.mobile .burger{display:inline-block}
+  .frame.mobile .steps{display:none;grid-template-columns:1fr}
+  .frame.mobile .steps.open{display:grid}
+  .frame.mobile .deck,.frame.mobile .dock{grid-template-columns:1fr;flex-direction:column;align-items:stretch}
+</style>
+</head>
+<body>
+<div class="sim-bar">
+  <strong>Concept C — Tactile Squad Card-Deck:</strong>
+  <button id="btn-desktop" class="active" onclick="setVp('desktop')">Desktop (1280px)</button>
+  <button id="btn-mobile" onclick="setVp('mobile')">Mobile (375px)</button>
+</div>
+<div id="frame" class="frame">
+  <header>
+    <strong>GovTech Bid Configurator</strong>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select id="roleSel" aria-label="Active Role" onchange="setRole(this.value)" style="padding:.35rem;border-radius:4px"><option value="CommercialDirector">Commercial Director</option><option value="DeliveryManager">Delivery Manager</option><option value="BidViewer">Bid Reviewer (Read-Only)</option></select>
+      <button class="burger" aria-expanded="false" onclick="const s=document.getElementById('steps');s.classList.toggle('open');this.setAttribute('aria-expanded',s.classList.contains('open'))">&#9776; Menu</button>
+    </div>
+  </header>
+  <nav id="steps" class="steps" aria-label="Bid Stages">
+    <button class="step-pill active">1. Squad &amp; Phases</button>
+    <button class="step-pill">2. Commercial Model</button>
+    <button class="step-pill">3. RACI Governance</button>
+    <button class="step-pill">4. Assurance &amp; Lock</button>
+  </nav>
+  <main>
+    <div id="banner" class="banner" role="alert"><span id="bannerTxt"></span><button class="btn sec" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
+    <div id="roNotice" class="inset" style="display:none"><strong>Read-Only Mode (UI-15):</strong> Bid Reviewer persona cannot modify squad cards.</div>
+    <div id="deck" class="deck"></div>
+    <div class="dock">
+      <div><small style="color:#d0d7de">Subtotal: <span id="dSub" class="num">&pound;0</span> &bull; Contingency (15%): <span id="dCon" class="num">&pound;0</span> &bull; VAT (20%): <span id="dVat" class="num">&pound;0</span></small><div style="font-size:1.35rem;font-weight:800;color:#8ce99a" class="num">Gross Total: <span id="dGro">&pound;0.00</span></div></div>
+      <button class="btn mut" onclick="document.getElementById('bannerTxt').textContent='Estimate saved to SQL Server.';document.getElementById('banner').style.display='flex'">Save &amp; Continue &rarr;</button>
+    </div>
+  </main>
+  <footer>GovTech Commercial Systems Ltd &mdash; Internal Bid &amp; Pricing Tooling (Non-Crown Service)</footer>
+</div>
+<script>
+const ROLES=[['Junior Dev',450],['Senior Dev',650],['Principal Architect',850],['Delivery / Project Manager',750],['UX Designer',600],['QA Tester',500],['Business Analyst',575]];
+const PHASES=['Discovery','Alpha','Beta','Live'];
+let cards=[{id:1,ws:'Discovery',role:'Principal Architect',rate:850,days:10},{id:2,ws:'Alpha',role:'Senior Dev',rate:650,days:20}];
+function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='mobile');document.getElementById('btn-mobile').classList.toggle('active',m==='mobile');document.getElementById('btn-desktop').classList.toggle('active',m!=='mobile')}
+function setRole(r){const ro=r==='BidViewer';document.getElementById('frame').classList.toggle('ro',ro);document.getElementById('roNotice').style.display=ro?'block':'none';render()}
+function render(){
+  const sub=cards.reduce((s,c)=>s+c.days*c.rate,0)||1;
+  document.getElementById('deck').innerHTML=PHASES.map((ws,idx)=>{
+    const list=cards.filter(c=>c.ws===ws),wsSum=list.reduce((s,c)=>s+c.days*c.rate,0),pct=Math.round((wsSum/sub)*100);
+    return `<section class="squad-card"><div class="squad-hdr"><strong>${ws} Squad</strong><span class="tag blue num">\u00A3${wsSum.toLocaleString()} (${pct}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>${list.map(c=>`<div class="chip"><div><strong>${c.role}</strong><div style="font-size:.8rem;color:var(--muted)" class="num">${c.days}d &times; \u00A3${c.rate} = <strong>\u00A3${(c.days*c.rate).toLocaleString()}</strong></div></div><div class="mut" style="display:flex;gap:.3rem"><button class="stepper" aria-label="Decrease days" onclick="x=cards.find(i=>i.id===${c.id});x.days=Math.max(1,x.days-1);render()">-</button><button class="stepper" aria-label="Increase days" onclick="x=cards.find(i=>i.id===${c.id});x.days++;render()">+</button><button class="btn del" aria-label="Remove" onclick="cards=cards.filter(i=>i.id!==${c.id});render()">&times;</button></div></div>`).join('')||'<p style="font-size:.82rem;color:var(--muted)">No roles allocated yet.</p>'}<div class="inline-add mut"><select id="add-${idx}" aria-label="Select role for ${ws}">${ROLES.map(([n,r])=>`<option value="${n}|${r}">${n} (\u00A3${r}/d)</option>`).join('')}</select><button class="btn" onclick="const [n,r]=document.getElementById('add-${idx}').value.split('|');cards.push({id:Date.now()+Math.random(),ws:'${ws}',role:n,rate:Number(r),days:5});render()">+ Add</button></div></section>`;
+  }).join('');
+  const rawSub=cards.reduce((s,c)=>s+c.days*c.rate,0),con=rawSub*.15,net=rawSub+con,vat=net*.2,gro=net+vat;
+  const fmt=v=>'\u00A3'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('dSub').textContent=fmt(rawSub);document.getElementById('dCon').textContent=fmt(con);document.getElementById('dVat').textContent=fmt(vat);document.getElementById('dGro').textContent=fmt(gro);
+}
+render();
+</script>
+</body>
+</html>

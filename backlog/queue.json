@@ -8,7 +8,7 @@
                   {
                       "id":  "AB-1000A",
                       "priority":  0,
-                      "status":  "paused_for_human_design",
+                      "status":  "merged",
                       "baseBranch":  "master",
                       "branch":  "master",
                       "spec":  "specs/design/BRIEF-AB-1000A.md",
@@ -18,12 +18,12 @@
                       "retries":  0,
                       "claimedAtUtc":  "2026-12-30T23:23:48.8150540Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "human_ai_design_session_morning"
+                      "lastReason":  "po_approved_remix"
                   },
                   {
                       "id":  "AB-1000B",
                       "priority":  0,
-                      "status":  "paused_for_human_design",
+                      "status":  "merged",
                       "baseBranch":  "master",
                       "branch":  "master",
                       "spec":  "specs/design/BRIEF-AB-1000B.md",
@@ -34,12 +34,12 @@
                                     ],
                       "needsAiReview":  false,
                       "retries":  0,
-                      "lastReason":  "human_ai_design_session_morning"
+                      "lastReason":  "po_approved_remix"
                   },
                   {
                       "id":  "AB-1000C",
                       "priority":  0,
-                      "status":  "paused_for_human_design",
+                      "status":  "merged",
                       "baseBranch":  "master",
                       "branch":  "master",
                       "spec":  "specs/design/BRIEF-AB-1000C.md",
@@ -50,7 +50,7 @@
                                     ],
                       "needsAiReview":  false,
                       "retries":  0,
-                      "lastReason":  "human_ai_design_session_morning"
+                      "lastReason":  "po_approved_remix"
                   },
                   {
                       "id":  "AB-1088",
@@ -155,14 +155,16 @@
                   {
                       "id":  "AB-1085",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1085-http-and-property-tests",
                       "spec":  "backlog/ready/AB-1085-http-and-property-tests.md",
                       "port":  5085,
                       "needsAiReview":  true,
                       "type":  "backend",
                       "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-31T10:56:10.4409894Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1086",
@@ -179,16 +181,16 @@
                   {
                       "id":  "AB-1075",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "READY FOR REVIEW",
                       "branch":  "feat/AB-1075-azure-bicep-iac",
                       "spec":  "backlog/ready/AB-1075-azure-bicep-iac.md",
                       "port":  5075,
                       "needsAiReview":  true,
-                      "lastModel":  "azure/gpt-41-mini",
                       "type":  "infra",
-                      "claimedAtUtc":  "2026-12-29T14:02:41.8989615Z",
                       "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-31T10:51:01.8562665Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "lastReason":  "verified"
                   },
                   {
                       "id":  "AB-1091",

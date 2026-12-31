@@ -1,4 +1,4 @@
-param location string = resourceGroup().location
+﻿param location string = resourceGroup().location
 param appServiceName string = 'pricing-app-${uniqueString(resourceGroup().id)}'
 param sqlServerName string = 'pricing-sql-${uniqueString(resourceGroup().id)}'
 param sqlDatabaseName string = 'PricingDb'
@@ -58,3 +58,4 @@ resource sqlDatabase 'Microsoft.Sql/servers/databases@2021-11-01' = {
     name: 'Basic'
   }
 }
+

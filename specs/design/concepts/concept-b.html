@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept B — Command Center & Precision Ledger</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .shell{display:grid;grid-template-columns:240px 1fr;min-height:640px}
+  .rail{background:var(--navy);color:#fff;padding:1.25rem 1rem;display:flex;flex-direction:column;gap:1rem}
+  .rail-title{font-weight:700;font-size:1rem;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:.75rem}
+  .rail nav{display:flex;flex-direction:column;gap:.35rem}
+  .rail nav button{background:transparent;color:#d9e2ec;border:0;text-align:left;padding:.6rem .75rem;border-radius:6px;font-weight:600;cursor:pointer}
+  .rail nav button.active{background:var(--blue);color:#fff}
+  .rail label{font-size:.75rem;color:#bcccdc;display:block;margin-bottom:3px}
+  .rail select{width:100%;padding:.4rem;border-radius:4px;border:0;margin-bottom:.65rem}
+  .content{padding:1.5rem;background:var(--bg)}
+  .topbar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .quickbar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem;margin-bottom:1.25rem;display:grid;grid-template-columns:2fr 1.2fr 90px auto;gap:.65rem;align-items:end}
+  .quickbar label{font-size:.8rem;font-weight:700;display:block;margin-bottom:3px}
+  .quickbar select,.quickbar input{width:100%;padding:.45rem;border:2px solid var(--ink);border-radius:4px}
+  .ledger{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:1.25rem}
+  table{width:100%;border-collapse:collapse;text-align:left}
+  th,td{padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+  th{background:#f8fafc;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+  .totals-bar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem 1.25rem;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+  .frame.mobile .shell,.frame.mobile .quickbar,.frame.mobile .totals-bar{grid-template-columns:1fr}
+  .frame.mobile table,.frame.mobile thead,.frame.mobile tbody,.frame.mobile tr,.frame.mobile td{display:block;width:100%}
+  .frame.mobile thead{display:none}
+  .frame.mobile tr{border-bottom:2px solid var(--line);padding:.65rem}
+  .frame.mobile td{border:0;padding:.2rem 0}
+</style>
+</head>
+<body>
+<div class="sim-bar">
+  <strong>Concept B — Command Center &amp; Precision Ledger:</strong>
+  <button id="btn-desktop" class="active" onclick="setVp('desktop')">Desktop (1280px)</button>
+  <button id="btn-mobile" onclick="setVp('mobile')">Mobile (375px)</button>
+</div>
+<div id="frame" class="frame">
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail-title">GovTech Bid Command</div>
+      <nav aria-label="Workspace">
+        <button class="active">Estimate Ledger</button><button>Bid Register (3)</button><button>SFIA Rate Card v1.0</button><button>RACI Assurance</button>
+      </nav>
+      <div style="margin-top:auto">
+        <label for="roleSel">Active Persona</label>
+        <select id="roleSel" onchange="setRole(this.value)"><option value="CommercialDirector">Commercial Director</option><option value="DeliveryManager">Delivery Manager</option><option value="BidViewer">Bid Reviewer (Read-Only)</option></select>
+        <label for="langSel">Language</label>
+        <select id="langSel"><option>English (en-GB)</option><option>Cymraeg (cy-GB)</option><option>G&agrave;idhlig (gd-GB)</option></select>
+      </div>
+    </aside>
+    <div class="content">
+      <div id="banner" class="banner" role="alert"><span id="bannerTxt"></span><button class="btn sec" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
+      <div id="roNotice" class="inset" style="display:none"><strong>Read-Only Mode (UI-15):</strong> Bid Reviewer cannot add, edit, or delete ledger rows.</div>
+      <div class="topbar">
+        <div><span class="tag blue">BETA</span> <strong style="font-size:1.15rem;margin-left:.4rem">NHS Digital Discovery &amp; Alpha</strong></div>
+        <div class="mut" style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn sec" onclick="applySquad()">+ GDS Discovery Squad</button>
+          <button class="btn" onclick="notify('Estimate saved to SQL Server.')">Save Estimate</button>
+        </div>
+      </div>
+      <div class="quickbar mut">
+        <div><label for="qRole">SFIA Role</label><select id="qRole"></select></div>
+        <div><label for="qWs">Workstream</label><select id="qWs"><option>Discovery</option><option>Alpha</option><option>Beta</option><option>Live</option></select></div>
+        <div><label for="qDays">Days</label><input id="qDays" type="number" min="1" value="10"></div>
+        <button class="btn" onclick="addRow()">+ Add Line</button>
+      </div>
+      <div class="ledger">
+        <table>
+          <thead><tr><th>Workstream</th><th>SFIA Role</th><th class="num">Day Rate</th><th class="num">Days</th><th class="num">Line Total</th><th class="mut">Action</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="totals-bar">
+        <div><small style="color:var(--muted)">Subtotal</small><div id="tSub" class="num" style="font-weight:700;font-size:1.15rem">&pound;0.00</div></div>
+        <div><small style="color:var(--muted)">Contingency (15%)</small><div id="tCon" class="num" style="font-weight:700;font-size:1.15rem">&pound;0.00</div></div>
+        <div><small style="color:var(--muted)">VAT (20%)</small><div id="tVat" class="num" style="font-weight:700;font-size:1.15rem">&pound;0.00</div></div>
+        <div><small style="color:var(--muted)">Gross Total</small><div id="tGro" class="num" style="font-weight:800;font-size:1.25rem;color:var(--green)">&pound;0.00</div></div>
+      </div>
+    </div>
+  </div>
+  <footer>GovTech Commercial Systems Ltd &mdash; Internal Bid &amp; Pricing Tooling (Non-Crown Service)</footer>
+</div>
+<script>
+const ROLES=[['Junior Dev',450],['Senior Dev',650],['Principal Architect',850],['Delivery / Project Manager',750],['UX Designer',600],['QA Tester',500],['Business Analyst',575]];
+let lines=[{id:1,ws:'Discovery',role:'Principal Architect',rate:850,days:10},{id:2,ws:'Alpha',role:'Senior Dev',rate:650,days:20}];
+document.getElementById('qRole').innerHTML=ROLES.map(([n,r])=>`<option value="${n}|${r}">${n} (\u00A3${r}/d)</option>`).join('');
+function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='mobile');document.getElementById('btn-mobile').classList.toggle('active',m==='mobile');document.getElementById('btn-desktop').classList.toggle('active',m!=='mobile')}
+function setRole(r){const ro=r==='BidViewer';document.getElementById('frame').classList.toggle('ro',ro);document.getElementById('roNotice').style.display=ro?'block':'none';render()}
+function notify(m){document.getElementById('bannerTxt').textContent=m;document.getElementById('banner').style.display='flex'}
+function addRow(){const [role,rate]=document.getElementById('qRole').value.split('|');const ws=document.getElementById('qWs').value;const days=Math.max(1,Number(document.getElementById('qDays').value)||1);lines.push({id:Date.now()+Math.random(),ws,role,rate:Number(rate),days});render()}
+function applySquad(){lines.push({id:Date.now()+1,ws:'Discovery',role:'Delivery / Project Manager',rate:750,days:15},{id:Date.now()+2,ws:'Discovery',role:'UX Designer',rate:600,days:15});notify('Applied GDS Discovery Squad template.');render()}
+function render(){
+  const ro=document.getElementById('roleSel').value==='BidViewer';
+  document.getElementById('rows').innerHTML=lines.map(l=>`<tr><td><span class="tag blue">${l.ws}</span></td><td><strong>${l.role}</strong></td><td class="num">\u00A3${l.rate.toFixed(2)}</td><td class="num"><input aria-label="Days for ${l.role}" type="number" min="1" value="${l.days}" ${ro?'disabled':''} onchange="lines.find(x=>x.id===${l.id}).days=Math.max(1,Number(this.value)||1);render()" style="width:68px;padding:.3rem;border:2px solid var(--ink);border-radius:4px;text-align:right"></td><td class="num"><strong>\u00A3${(l.days*l.rate).toLocaleString('en-GB',{minimumFractionDigits:2})}</strong></td><td class="mut"><button class="btn del" aria-label="Remove ${l.role}" onclick="lines=lines.filter(x=>x.id!==${l.id});render()">&times;</button></td></tr>`).join('');
+  const sub=lines.reduce((s,l)=>s+l.days*l.rate,0),con=sub*.15,net=sub+con,vat=net*.2,gro=net+vat;
+  const fmt=v=>'\u00A3'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('tSub').textContent=fmt(sub);document.getElementById('tCon').textContent=fmt(con);document.getElementById('tVat').textContent=fmt(vat);document.getElementById('tGro').textContent=fmt(gro);
+}
+render();
+</script>
+</body>
+</html>

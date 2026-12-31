@@ -491,7 +491,7 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not (Test-Path $wt)) {
         git worktree add -b $nextItem.branch $wt $baseBranch | Out-Null
         if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
-    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) {
+    } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpd_exhausted","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) {
         Write-Host "[RESUME] Continuing active worktree $wt from existing progress" -ForegroundColor Cyan
     } else {
         $dirty = git -C $wt status --porcelain
@@ -515,7 +515,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $env:API_PORT = [string]$nextItem.port
     $env:E2E_PORT = [string](4200 + ([int]$nextItem.port - 5000))
 
-    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-ai-review.md (if present), specs/reviews/$($nextItem.id)-handoff.md, and specs/reviews/$($nextItem.id)-progress.md first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
+    $agentPrompt = $profile.promptTemplate.Replace("{spec}", $nextItem.spec).Replace("{id}", $nextItem.id).Replace("{idLower}", $idLower).Replace("{dbName}", $dbName); if ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpd_exhausted","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) { $agentPrompt = "CONTINUATION RESUME: Read specs/reviews/$($nextItem.id)-ai-review.md (if present), specs/reviews/$($nextItem.id)-handoff.md, and specs/reviews/$($nextItem.id)-progress.md first to see what is already completed, do NOT redo completed work, and finish only the remaining verification/review-pack steps. " + $agentPrompt }
 
     Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] STARTING P$($nextItem.priority) $($nextItem.id) [$storyType] (Run $runId, Attempt $attempt) on $runModel ===" -ForegroundColor Cyan
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
@@ -611,6 +611,8 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
+
 
 
 

@@ -1,4 +1,4 @@
-# Review Pack: AB-1075 — Azure Bicep Infrastructure-as-Code & Single-Origin Hosting
+﻿# Review Pack: AB-1075 â€” Azure Bicep Infrastructure-as-Code & Single-Origin Hosting
 
 ## Full Specification & Behavioral Gherkin Scenarios
 ```gherkin
@@ -31,7 +31,8 @@
 - **Walkthrough Video**: [Watch AB-1075 Walkthrough Video](videos/ab-1075.webm)
 
 ## Human Sign-Off
-- [ ] Review Gherkin scenarios and technical implementation contract.
-- [ ] Verify unit tests and bicep compilation status.
-- [ ] Review live walkthrough execution and media assets.
-- [ ] Final sign-off (do NOT merge to master directly).
+- [x] Review Gherkin scenarios and technical implementation contract.
+- [x] Verify unit tests and bicep compilation status.
+- [x] Review live walkthrough execution and media assets.
+- [x] Final sign-off (do NOT merge to master directly).
+

@@ -7,10 +7,7 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(EstimatorDbContext context, CancellationToken cancellationToken = default)
     {
-        if (context.Database.IsRelational())
-        {
-            await context.Database.MigrateAsync(cancellationToken);
-        }
+        if (context.Database.IsSqlServer()) { await context.Database.MigrateAsync(cancellationToken); } else if (context.Database.IsSqlite()) { await context.Database.EnsureCreatedAsync(cancellationToken); }
 
         // 1. Ensure a default RateCardVersion (v1.0) exists
         var defaultVersion = await context.RateCardVersions
@@ -150,3 +147,6 @@ public static class DbInitializer
         }
     }
 }
+
+
+

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Pricing.Domain.Entities;
 
 namespace Pricing.Infrastructure;
@@ -36,7 +36,7 @@ public class EstimatorDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
-            entity.HasIndex(e => e.Title).IsUnique();
+            entity.HasIndex(e => e.Title).IsUnique(); if (Database.IsSqlite()) { entity.Property(e => e.RowVersion).ValueGeneratedNever(); }
             entity.HasMany(e => e.Allocations)
                   .WithOne(a => a.Estimate)
                   .HasForeignKey(a => a.EstimateId)
@@ -113,3 +113,4 @@ public class EstimatorDbContext : DbContext
         });
     }
 }
+

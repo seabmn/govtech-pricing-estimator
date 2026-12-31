@@ -447,3 +447,26 @@ html, body {
   justify-content: center;
   white-space: nowrap;
 }
+
+/* Align builder-actions-bar to 1400px workspace container & prevent select overflow inside role-card */
+.builder-actions-bar {
+  padding-left: max(1.5rem, calc((100% - 1400px) / 2 + 1.5rem)) !important;
+  padding-right: max(1.5rem, calc((100% - 1400px) / 2 + 1.5rem)) !important;
+}
+
+.role-actions-touch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+
+  .touch-ws-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+  }
+
+  .govuk-button {
+    flex: 0 0 auto;
+  }
+}

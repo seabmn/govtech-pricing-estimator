@@ -322,17 +322,17 @@
                   {
                       "id":  "AB-1101",
                       "priority":  1,
-                      "status":  "idea",
+                      "status":  "pending",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1101-editable-draft-rate-cards",
                       "spec":  "backlog/ideas/AB-1101-editable-draft-rate-card-workflow.md",
                       "port":  5071,
                       "type":  "fullstack",
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-31T15:54:05.1436804Z",
+                      "claimedAtUtc":  "2026-12-31T16:04:18.4059396Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "retries":  0,
-                      "lastReason":  ""
+                      "retries":  1,
+                      "lastReason":  "gate_retry"
                   },
                   {
                       "id":  "AB-1100",
@@ -420,6 +420,19 @@
                       "branch":  "feat/AB-1099-audit-snapshot-restore",
                       "spec":  "backlog/ideas/AB-1099-audit-snapshot-restore-and-schema-tolerance.md",
                       "port":  5099,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1102",
+                      "priority":  17,
+                      "status":  "idea",
+                      "baseBranch":  "master",
+                      "branch":  "feat/AB-1102-stakeholder-roadmap-ai-ideation",
+                      "spec":  "backlog/ideas/AB-1102-stakeholder-roadmap-ai-ideation.md",
+                      "port":  5072,
                       "type":  "fullstack",
                       "needsAiReview":  true,
                       "retries":  0,

@@ -55,12 +55,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 .gt-stepper button{width:38px;height:38px;border:2px solid var(--ink);background:var(--sec);font-weight:800;border-radius:4px;cursor:pointer}
 .gt-stepper button:hover{background:var(--sec-dk)}
 
-/* Drag-and-Drop Zones & Cards */
-.gt-drag-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:.75rem;cursor:grab;transition:transform .15s,box-shadow .15s,border-color .15s}
-.gt-drag-card:hover{border-color:var(--blue);box-shadow:0 4px 12px rgba(29,112,184,.12);transform:translateY(-1px)}
-.gt-drop-zone{background:var(--subtle);border:2px dashed #9fb3c8;border-radius:8px;padding:1rem;min-height:130px;transition:background .15s,border-color .15s}
-.gt-drop-zone.active{background:#d2e4f8;border:3px solid var(--blue);box-shadow:0 0 0 4px rgba(29,112,184,.22);transform:scale(1.01)}
-
+/* Drag-and-Drop Zones & Cards (Two-Stage: dragstart illuminates all targets + dims non-targets; dragover intensifies hovered target) */
+.gt-drag-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:.75rem;cursor:grab;transition:transform .15s,box-shadow .15s,border-color .15s,opacity .15s}
+.gt-drag-card:hover{border-color:var(--blue);box-shadow:0 4px 12px rgba(29,112,184,.14);transform:translateY(-1px)}
+body.gt-is-dragging .gt-drag-card:not(.dragging){opacity:.5}
+.gt-drop-zone{background:var(--subtle);border:2px dashed #9fb3c8;border-radius:8px;padding:1rem;min-height:130px;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+body.gt-is-dragging .gt-drop-zone{background:#f0f7ff;border:2px dashed var(--blue);box-shadow:0 0 0 3px rgba(29,112,184,.12)}
+body.gt-is-dragging .gt-drop-zone.active{background:#cbe2fa;border:3px solid var(--blue);box-shadow:0 0 0 5px rgba(29,112,184,.28);transform:scale(1.01)}
 /* Banners, Callouts, Badges, Accordions & Responsive Tables */
 .gt-banner{border:3px solid var(--blue);background:#fff;border-radius:6px;padding:.85rem 1rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem}
 .gt-banner.success{border-color:var(--green);background:#f0fdf4}
@@ -90,4 +91,5 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 .frame.mobile .gt-table thead{display:none}
 .frame.mobile .gt-table tr{border-bottom:2px solid var(--line);padding:.65rem 0}
 .frame.mobile .gt-table td{border:0;padding:.2rem 0}
+
 

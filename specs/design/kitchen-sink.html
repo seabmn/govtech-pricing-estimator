@@ -90,7 +90,7 @@
     <section class="gt-card">
       <h2>4. Drag-and-Drop Zones, Accordions &amp; Responsive Table</h2>
       <div class="gt-grid-2" style="margin-bottom:1rem">
-        <div class="gt-drag-card" draggable="true"><strong>Draggable Role Card: Principal Architect</strong><div style="font-size:.85rem;color:var(--muted)" class="gt-num">&pound;850.00 / day &bull; SFIA Level 6</div></div>
+        <div class="gt-drag-card" draggable="true" ondragstart="this.classList.add('dragging');document.body.classList.add('gt-is-dragging')" ondragend="this.classList.remove('dragging');document.body.classList.remove('gt-is-dragging')"><strong>Draggable Role Card: Principal Architect</strong><div style="font-size:.85rem;color:var(--muted)" class="gt-num">&pound;850.00 / day &bull; SFIA Level 6</div></div>
         <div class="gt-drop-zone" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="event.preventDefault();this.classList.remove('active');this.innerHTML='<strong>Dropped: Principal Architect into Discovery!</strong>'"><strong>Active Workstream Drop Zone</strong><div style="font-size:.85rem;color:var(--muted)">Drag the card on the left here to see active hover highlight</div></div>
       </div>
       <details class="gt-accordion" open><summary>Accordion: Commercial Calculation Rules &amp; Audit Notes <span>&#9662;</span></summary><div class="gt-acc-body">Contingency applies to Subtotal first, Discretionary Discount applies second, and 20% UK VAT applies to Net Total (rounded <code>MidpointRounding.AwayFromZero</code>).</div></details>
@@ -108,4 +108,5 @@
 <script>function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}</script>
 </body>
 </html>
+
 

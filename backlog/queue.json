@@ -174,7 +174,7 @@
                   },
                   {
                       "id":  "AB-1086",
-                      "priority":  3,
+                      "priority":  16,
                       "status":  "idea",
                       "branch":  "feat/AB-1086-code-coverage-gates",
                       "spec":  "backlog/ideas/AB-1086-code-coverage-gates.md",
@@ -182,7 +182,8 @@
                       "needsAiReview":  true,
                       "type":  "backend",
                       "retries":  0,
-                      "lastReason":  ""
+                      "lastReason":  "",
+                      "baseBranch":  "master"
                   },
                   {
                       "id":  "AB-1075",

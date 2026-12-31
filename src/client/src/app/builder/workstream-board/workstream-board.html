@@ -18,7 +18,7 @@
         <h3 class="govuk-heading-m">{{ state.t('discovery') }}</h3>
         <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Discovery')) }} ({{ state.getWorkstreamSharePercent('Discovery') }}%)</span>
       </div>
-      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Discovery').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -82,7 +82,7 @@
         <h3 class="govuk-heading-m">{{ state.t('alpha') }}</h3>
         <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Alpha')) }} ({{ state.getWorkstreamSharePercent('Alpha') }}%)</span>
       </div>
-      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Alpha').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -146,7 +146,7 @@
         <h3 class="govuk-heading-m">{{ state.t('beta') }}</h3>
         <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Beta')) }} ({{ state.getWorkstreamSharePercent('Beta') }}%)</span>
       </div>
-      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Beta').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -210,7 +210,7 @@
         <h3 class="govuk-heading-m">{{ state.t('live') }}</h3>
         <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Live')) }} ({{ state.getWorkstreamSharePercent('Live') }}%)</span>
       </div>
-      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Live').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -263,4 +263,5 @@
 
   </div>
 </section>
+
 

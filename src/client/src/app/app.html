@@ -1,15 +1,19 @@
-<div class="app-container">
-  <!-- GOV.UK Crown Header -->
+﻿<div class="app-container">
   <header class="govuk-header gds-header" role="banner" data-module="govuk-header">
     <div class="govuk-header__container gds-header__container">
       <div class="govuk-header__brand gds-header__brand">
-        <span class="gds-crown" aria-hidden="true">👑</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#1d70b8" aria-hidden="true">
+          <rect width="10" height="10" rx="2"/>
+          <rect x="14" width="10" height="10" rx="2" fill="#00703c"/>
+          <rect y="14" width="10" height="10" rx="2" fill="#ffffff"/>
+          <rect x="14" y="14" width="10" height="10" rx="2"/>
+        </svg>
         <h1 class="govuk-header__title govuk-heading-l gds-header__title">{{ state.t('appTitle') }}</h1>
       </div>
       <div class="gds-header__actions">
         <div class="role-selector">
           <label for="persona-select" class="govuk-label role-label">{{ state.t('activeUserRole') }}</label>
-          <select 
+          <select
             id="persona-select"
             [ngModel]="state.activePersona()"
             (ngModelChange)="state.setActivePersona($event)"
@@ -23,7 +27,7 @@
         </div>
         <div class="language-selector">
           <label for="language-select" class="govuk-label language-label">{{ state.t('selectLanguage') }}</label>
-          <select 
+          <select
             id="language-select"
             [ngModel]="state.currentLocale()"
             (ngModelChange)="setLocale($event)"
@@ -35,11 +39,19 @@
             <option value="gd-GB">{{ state.t('gaelic') }}</option>
           </select>
         </div>
+        <button
+          type="button"
+          class="gt-burger gds-mobile-burger"
+          [attr.aria-expanded]="mobileNavOpen()"
+          aria-controls="primary-nav-list"
+          (click)="toggleMobileNav()"
+        >
+          &#9776; Menu
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- GOV.UK Phase Banner -->
   <div class="govuk-phase-banner gds-phase-banner" role="region" [attr.aria-label]="state.t('betaTag')">
     <div class="govuk-phase-banner__container gds-phase-banner__container">
       <strong class="govuk-tag govuk-phase-banner__tag gds-tag gds-phase-banner__tag">{{ state.t('betaTag') }}</strong>
@@ -49,7 +61,6 @@
     </div>
   </div>
 
-  <!-- Role Restriction Notification Banner -->
   @if (state.restrictionMessage()) {
     <div class="govuk-notification-banner gds-notification-banner" role="region" aria-live="polite" [attr.aria-label]="state.t('activeUserRole')">
       <div class="govuk-notification-banner__container gds-notification-banner__container">
@@ -59,37 +70,39 @@
     </div>
   }
 
-  <!-- Primary Navigation Bar -->
   <nav class="gds-navigation" [attr.aria-label]="state.t('appTitle')">
-    <ul class="gds-navigation__list">
+    <ul id="primary-nav-list" class="gds-navigation__list" [class.open]="mobileNavOpen()">
       <li class="gds-navigation__item">
-        <a 
-          routerLink="/builder" 
-          routerLinkActive="active" 
+        <a
+          routerLink="/builder"
+          routerLinkActive="active"
           #rlaBuilder="routerLinkActive"
           [attr.aria-current]="rlaBuilder.isActive ? 'page' : null"
+          (click)="closeMobileNav()"
           class="gds-navigation__link"
         >
           {{ state.t('navBuilder') }}
         </a>
       </li>
       <li class="gds-navigation__item">
-        <a 
-          routerLink="/estimates" 
-          routerLinkActive="active" 
+        <a
+          routerLink="/estimates"
+          routerLinkActive="active"
           #rlaEst="routerLinkActive"
           [attr.aria-current]="rlaEst.isActive ? 'page' : null"
+          (click)="closeMobileNav()"
           class="gds-navigation__link"
         >
           {{ state.t('navEstimates') }}
         </a>
       </li>
       <li class="gds-navigation__item">
-        <a 
-          routerLink="/rate-card" 
-          routerLinkActive="active" 
+        <a
+          routerLink="/rate-card"
+          routerLinkActive="active"
           #rlaRate="routerLinkActive"
           [attr.aria-current]="rlaRate.isActive ? 'page' : null"
+          (click)="closeMobileNav()"
           class="gds-navigation__link"
         >
           {{ state.t('navRateCard') }}
@@ -98,13 +111,11 @@
     </ul>
   </nav>
 
-  <!-- Routed Page Content -->
   <main class="govuk-main-wrapper gds-main-content">
     <app-notification-banner></app-notification-banner>
     <router-outlet></router-outlet>
   </main>
 
-  <!-- GOV.UK Footer -->
   <footer class="govuk-footer gds-footer" role="contentinfo">
     <div class="govuk-footer__container gds-footer__container">
       <div class="govuk-footer__licence gds-footer__licence">

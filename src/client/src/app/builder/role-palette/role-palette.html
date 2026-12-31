@@ -1,4 +1,4 @@
-<aside class="left-panel" [attr.aria-label]="state.t('rolePalette')">
+﻿<aside class="left-panel" [attr.aria-label]="state.t('rolePalette')">
   <div class="panel-section">
     <h2 class="govuk-heading-m">{{ state.t('rolePalette') }}</h2>
     <p class="panel-hint">{{ state.t('rolePaletteHint') }}</p>
@@ -14,7 +14,7 @@
         <div 
           class="role-card" 
           cdkDrag 
-          [cdkDragData]="role"
+          [cdkDragData]="role" (cdkDragStarted)="state.isDragging.set(true)" (cdkDragEnded)="state.isDragging.set(false)"
           tabindex="0"
           [attr.aria-label]="state.t(role.name)"
         >
@@ -41,9 +41,10 @@
               + {{ state.t('add') }}
             </button>
           </div>
-          <div class="drag-handle" aria-hidden="true">⋮⋮</div>
+          <div class="drag-handle" aria-hidden="true">â‹®â‹®</div>
         </div>
       }
     </div>
   </div>
 </aside>
+

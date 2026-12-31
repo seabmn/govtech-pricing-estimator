@@ -1,22 +1,21 @@
-<div class="builder-view">
-  <!-- Controls bar for title, new, save -->
+﻿<div class="builder-view">
   <div class="builder-actions-bar">
     <div class="title-group">
       <label class="govuk-label" for="estimate-title">{{ state.t('estimateTitle') }}</label>
-      <input 
+      <input
         id="estimate-title"
-        type="text" 
-        [ngModel]="state.estimateTitle()" 
-        (ngModelChange)="state.estimateTitle.set($event)" 
-        [placeholder]="state.t('estimateTitle')" 
+        type="text"
+        [ngModel]="state.estimateTitle()"
+        (ngModelChange)="state.estimateTitle.set($event)"
+        [placeholder]="state.t('estimateTitle')"
         class="govuk-input title-input"
       />
     </div>
     <div class="action-buttons">
       <button class="govuk-button govuk-button--secondary btn btn-secondary" (click)="state.newEstimate()">{{ state.t('newEstimate') }}</button>
       @if (state.currentPersonaObj().canSave) {
-        <button 
-          class="govuk-button btn btn-primary" 
+        <button
+          class="govuk-button btn btn-primary"
           (click)="state.saveEstimate()"
           [disabled]="state.isSaving()"
           data-prevent-double-click="true"
@@ -31,6 +30,26 @@
       }
     </div>
   </div>
+
+  <!-- Top 4 Executive KPI Cards -->
+  <section class="builder-kpi-strip" [attr.aria-label]="state.t('liveCostSummary')">
+    <div class="gt-kpi">
+      <small>{{ state.t('subtotal') }}</small>
+      <div class="gt-num kpi-val">{{ state.formatCurrency(state.subtotal()) }}</div>
+    </div>
+    <div class="gt-kpi">
+      <small>{{ state.t('contingency') }} ({{ state.contingencyPercent() }}%)</small>
+      <div class="gt-num kpi-val">{{ state.formatCurrency(state.contingencyAmount()) }}</div>
+    </div>
+    <div class="gt-kpi">
+      <small>{{ state.t('vat') }} ({{ state.vatPercent() }}%)</small>
+      <div class="gt-num kpi-val">{{ state.formatCurrency(state.vatAmount()) }}</div>
+    </div>
+    <div class="gt-kpi positive">
+      <small>{{ state.t('grossTotal') }}</small>
+      <div class="gt-num kpi-val gross">{{ state.formatCurrency(state.grossTotal()) }}</div>
+    </div>
+  </section>
 
   <!-- Main 3-Column Layout -->
   <div class="main-layout" cdkDropListGroup>

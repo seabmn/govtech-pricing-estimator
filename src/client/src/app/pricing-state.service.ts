@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, inject } from '@angular/core';
+﻿import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
@@ -243,6 +243,7 @@ export class PricingStateService {
   readonly savedEstimates = signal<EstimateDto[]>([]);
   readonly currentEstimateId = signal<string | null>(null);
   readonly isSaving = signal<boolean>(false);
+  readonly isDragging = signal<boolean>(false);
 
   // Computed summary
   readonly subtotal = computed(() => {
@@ -348,6 +349,8 @@ export class PricingStateService {
     );
   }
 
+  getWorkstreamSpend(workstream: string): number { return this.getAllocationsForWorkstream(workstream).reduce((s, a) => s + (Number(a.days) || 0) * Number(a.dayRate), 0); }
+  getWorkstreamSharePercent(workstream: string): number { const sub = this.subtotal(); return sub > 0 ? Math.round((this.getWorkstreamSpend(workstream) / sub) * 100) : 0; }
   getAllocationsForWorkstream(workstream: string) {
     return this.allocations().filter(a => a.workstream === workstream);
   }
@@ -470,6 +473,7 @@ export class PricingStateService {
   }
 
   formatCurrency(amount: number): string {
-    return '£' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return 'Â£' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 }
+

@@ -1,54 +1,31 @@
-$gds-black: #0b0c0c;
-$gds-white: #ffffff;
-$gds-grey-1: #f3f2f1;
-$gds-grey-2: #b1b4b6;
-$gds-blue: #1d70b8;
-$gds-blue-hover: #003078;
-$gds-focus: #ffdd00;
-
-* {
-  box-sizing: border-box;
-}
-
-body, html {
-  margin: 0;
-  padding: 0;
-  font-family: GDS Transport, Arial, sans-serif;
-  background-color: $gds-grey-1;
-  color: $gds-black;
-  height: 100vh;
-}
+﻿@use '../../styles/design-tokens' as *;
 
 .app-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
-
-  @media (max-width: 767px) {
-    height: auto;
-    overflow: visible;
-  }
+  min-height: 100vh;
+  background-color: $gt-color-canvas;
+  color: $gt-color-ink;
+  font-family: $gt-font-sans;
 }
 
-// GDS Header
 .gds-header {
-  background-color: $gds-black;
-  color: $gds-white;
-  border-bottom: 4px solid $gds-blue;
-  padding: 0.75rem 1.5rem;
+  background-color: $gt-color-header-bg;
+  color: #ffffff;
+  border-bottom: 4px solid $gt-color-primary;
+  padding: 0.85rem 1.5rem;
 
   &__container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
 
-    @media (max-width: 767px) {
+    @media (max-width: 767.98px) {
       flex-direction: column;
       align-items: stretch;
-      gap: 1rem;
     }
   }
 
@@ -57,212 +34,166 @@ body, html {
     align-items: center;
     gap: 0.75rem;
 
-    .gds-crown {
-      font-size: 1.25rem;
-    }
-
     .gds-header__title {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
-      color: $gds-white;
-      text-decoration: none;
+      color: #ffffff;
+      margin: 0;
     }
   }
 
   &__actions {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.25rem;
+    flex-wrap: wrap;
 
-    @media (max-width: 767px) {
-      flex-wrap: wrap;
-      gap: 0.75rem;
+    @media (max-width: 767.98px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.65rem;
     }
 
-    .role-selector {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      .role-label {
-        font-size: 0.85rem;
-        color: $gds-grey-2;
-      }
-
-      .role-select {
-        padding: 0.3rem 0.5rem;
-        background: $gds-white;
-        color: $gds-black;
-        border: 2px solid $gds-black;
-        border-radius: 4px;
-        font-size: 0.85rem;
-        cursor: pointer;
-
-        &:focus {
-          outline: 3px solid $gds-focus;
-          outline-offset: 0;
-          background-color: $gds-focus;
-          color: $gds-black;
-        }
-      }
-    }
-
+    .role-selector,
     .language-selector {
       display: flex;
       align-items: center;
       gap: 0.5rem;
 
-      .language-label {
-        font-size: 0.85rem;
-        color: $gds-grey-2;
+      @media (max-width: 767.98px) {
+        justify-content: space-between;
       }
 
-      .language-select {
-        padding: 0.3rem 0.5rem;
-        background: $gds-white;
-        color: $gds-black;
-        border: 2px solid $gds-black;
-        border-radius: 4px;
+      .role-label,
+      .language-label {
         font-size: 0.85rem;
-        cursor: pointer;
+        color: #d0d7de;
+        margin: 0;
+        white-space: nowrap;
+      }
 
-        &:focus {
-          outline: 3px solid $gds-focus;
-          outline-offset: 0;
-          background-color: $gds-focus;
-          color: $gds-black;
-        }
+      .role-select,
+      .language-select {
+        padding: 0.35rem 0.6rem;
+        background: #ffffff;
+        color: $gt-color-ink;
+        border: 2px solid #ffffff;
+        border-radius: $gt-radius-control;
+        font-size: 0.85rem;
+        min-height: 36px;
       }
     }
   }
 }
 
-// Phase Banner
+.gds-mobile-burger {
+  display: none;
+  @media (max-width: 767.98px) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
 .gds-phase-banner {
-  background-color: $gds-white;
-  border-bottom: 1px solid $gds-grey-2;
-  padding: 0.5rem 1.5rem;
+  background-color: #ffffff;
+  border-bottom: 1px solid $gt-color-border;
+  padding: 0.55rem 1.5rem;
 
   &__container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   &__tag {
-    background-color: $gds-blue;
-    color: $gds-white;
-    padding: 0.15rem 0.5rem;
-    font-size: 0.8rem;
+    background-color: $gt-color-primary;
+    color: #ffffff;
+    padding: 0.15rem 0.55rem;
+    border-radius: 3px;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  &__text {
-    color: $gds-black;
+    letter-spacing: 0.05em;
   }
 }
 
-// Navigation Bar
 .gds-navigation {
-  background-color: $gds-white;
-  border-bottom: 1px solid $gds-grey-2;
-  min-height: 48px;
+  background-color: #ffffff;
+  border-bottom: 1px solid $gt-color-border;
 
   &__list {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 0 1.5rem;
     list-style: none;
     display: flex;
-    gap: 2rem;
-    margin-top: 0;
-    margin-bottom: 0;
+    gap: 1.75rem;
 
-    @media (max-width: 767px) {
+    @media (max-width: 767.98px) {
+      display: none;
       flex-direction: column;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-    }
-  }
+      gap: 0.25rem;
+      padding: 0.75rem 1.25rem;
 
-  &__item {
-    display: flex;
-    align-items: center;
+      &.open {
+        display: flex;
+      }
+    }
   }
 
   &__link {
     display: flex;
     align-items: center;
     height: 48px;
-    color: $gds-blue;
+    color: $gt-color-primary;
     font-weight: 700;
     text-decoration: none;
-    font-size: 1rem;
-    position: relative;
+    font-size: 0.95rem;
+    border-bottom: 4px solid transparent;
 
     &:hover {
-      color: $gds-blue-hover;
+      color: $gt-color-primary-hover;
       text-decoration: underline;
     }
 
     &.active {
-      color: $gds-black;
-      border-bottom: 4px solid $gds-blue;
-    }
-
-    &:focus {
-      outline: 3px solid $gds-focus;
-      outline-offset: 0;
-      background-color: $gds-focus;
-      color: $gds-black;
+      color: $gt-color-ink;
+      border-bottom-color: $gt-color-primary;
     }
   }
 }
 
-// Main Content Outlet
 .gds-main-content {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background-color: #f8fafc;
-
-  @media (max-width: 767px) {
-    overflow: visible;
-    height: auto;
-  }
+  background-color: $gt-color-canvas;
+  padding-top: 0;
 }
 
-// GDS Footer
 .gds-footer {
-  background-color: $gds-grey-1;
-  border-top: 1px solid $gds-grey-2;
-  padding: 1.5rem;
+  background-color: $gt-color-secondary;
+  border-top: 1px solid $gt-color-border;
+  padding: 1.25rem 1.5rem;
   font-size: 0.85rem;
-  color: #505a5f;
+  color: $gt-color-muted;
 
   &__container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-
-    @media (max-width: 767px) {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1rem;
-    }
+    gap: 1rem;
+    flex-wrap: wrap;
   }
 
   &__licence-description {
     margin: 0;
-    max-width: 700px;
   }
 
   &__copyright {
@@ -270,67 +201,25 @@ body, html {
   }
 }
 
-// Global button styles
-.btn {
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  border: 2px solid transparent;
-  transition: background 0.2s;
-
-  &.btn-primary {
-    background-color: #00703c;
-    color: white;
-    &:hover {
-      background-color: #005a30;
-    }
-  }
-
-  &.btn-secondary {
-    background-color: #f3f2f1;
-    color: $gds-black;
-    border-color: #0b0c0c;
-    &:hover {
-      background-color: #dbdad9;
-    }
-  }
-
-  &.btn-block {
-    width: 100%;
-  }
-
-  &:focus {
-    outline: 3px solid $gds-focus;
-    outline-offset: 0;
-    background-color: $gds-focus !important;
-    color: $gds-black !important;
-  }
-}
-
-// GDS Notification Banner for Role Restrictions
 .gds-notification-banner {
-  background-color: #d4351c;
-  color: white;
+  background-color: $gt-color-destructive;
+  color: #ffffff;
   padding: 0.75rem 1.5rem;
   font-weight: 700;
 
   &__container {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     gap: 1rem;
-    font-size: 0.95rem;
 
     .gds-notification-banner__title {
-      background: white;
-      color: #d4351c;
+      background: #ffffff;
+      color: $gt-color-destructive;
       padding: 0.1rem 0.5rem;
-      border-radius: 2px;
-      font-size: 0.8rem;
-      text-transform: uppercase;
+      border-radius: 3px;
+      font-size: 0.75rem;
     }
   }
 }

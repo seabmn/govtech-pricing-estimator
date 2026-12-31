@@ -1,4 +1,4 @@
-<section class="center-board" [attr.aria-label]="state.t('workstreamBoard')">
+﻿<section class="center-board" [attr.aria-label]="state.t('workstreamBoard')">
   <div class="board-header">
     <h2 class="govuk-heading-m">{{ state.t('workstreamBoard') }}</h2>
     <p class="board-hint">{{ state.t('workstreamBoardHint') }}</p>
@@ -7,7 +7,7 @@
   <div class="workstreams-grid">
     <!-- Discovery -->
     <div 
-      class="workstream-column" 
+      class="workstream-column" [class.drop-ready]="state.isDragging()" 
       cdkDropList
       id="discoveryList"
       [cdkDropListConnectedTo]="['paletteList', 'alphaList', 'betaList', 'liveList']"
@@ -16,9 +16,9 @@
     >
       <div class="workstream-header">
         <h3 class="govuk-heading-m">{{ state.t('discovery') }}</h3>
-        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Discovery').length }} {{ state.t('items') }}</span>
+        <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Discovery')) }} ({{ state.getWorkstreamSharePercent('Discovery') }}%)</span>
       </div>
-      <div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Discovery').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -40,7 +40,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">Ã—</button>
                   </div>
                 </div>
                 <div class="alloc-details">
@@ -71,7 +71,7 @@
 
     <!-- Alpha -->
     <div 
-      class="workstream-column" 
+      class="workstream-column" [class.drop-ready]="state.isDragging()" 
       cdkDropList
       id="alphaList"
       [cdkDropListConnectedTo]="['paletteList', 'discoveryList', 'betaList', 'liveList']"
@@ -80,9 +80,9 @@
     >
       <div class="workstream-header">
         <h3 class="govuk-heading-m">{{ state.t('alpha') }}</h3>
-        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Alpha').length }} {{ state.t('items') }}</span>
+        <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Alpha')) }} ({{ state.getWorkstreamSharePercent('Alpha') }}%)</span>
       </div>
-      <div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Alpha').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -104,7 +104,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">Ã—</button>
                   </div>
                 </div>
                 <div class="alloc-details">
@@ -135,7 +135,7 @@
 
     <!-- Beta -->
     <div 
-      class="workstream-column" 
+      class="workstream-column" [class.drop-ready]="state.isDragging()" 
       cdkDropList
       id="betaList"
       [cdkDropListConnectedTo]="['paletteList', 'discoveryList', 'alphaList', 'liveList']"
@@ -144,9 +144,9 @@
     >
       <div class="workstream-header">
         <h3 class="govuk-heading-m">{{ state.t('beta') }}</h3>
-        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Beta').length }} {{ state.t('items') }}</span>
+        <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Beta')) }} ({{ state.getWorkstreamSharePercent('Beta') }}%)</span>
       </div>
-      <div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Beta').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -168,7 +168,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">Ã—</button>
                   </div>
                 </div>
                 <div class="alloc-details">
@@ -199,7 +199,7 @@
 
     <!-- Live -->
     <div 
-      class="workstream-column" 
+      class="workstream-column" [class.drop-ready]="state.isDragging()" 
       cdkDropList
       id="liveList"
       [cdkDropListConnectedTo]="['paletteList', 'discoveryList', 'alphaList', 'betaList']"
@@ -208,9 +208,9 @@
     >
       <div class="workstream-header">
         <h3 class="govuk-heading-m">{{ state.t('live') }}</h3>
-        <span class="govuk-tag badge">{{ state.getAllocationsForWorkstream('Live').length }} {{ state.t('items') }}</span>
+        <span class="govuk-tag badge gt-num">{{ state.formatCurrency(state.getWorkstreamSpend('Live')) }} ({{ state.getWorkstreamSharePercent('Live') }}%)</span>
       </div>
-      <div class="workstream-content">
+      <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Live').length === 0) {
           <div class="drop-placeholder">
             <span>{{ state.t('dragRolesHere') }}</span>
@@ -232,7 +232,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">×</button>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">Ã—</button>
                   </div>
                 </div>
                 <div class="alloc-details">
@@ -263,3 +263,4 @@
 
   </div>
 </section>
+

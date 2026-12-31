@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
@@ -15,6 +15,7 @@ import { NotificationComponent } from './notifications/notification.component';
 })
 export class App implements OnInit {
   readonly state = inject(PricingStateService);
+  readonly mobileNavOpen = signal<boolean>(false);
 
   ngOnInit() {
     if (typeof document !== 'undefined') {
@@ -24,6 +25,14 @@ export class App implements OnInit {
     this.state.loadWorkstreams();
     this.state.loadEstimates();
     this.state.loadPersonas();
+  }
+
+  toggleMobileNav() {
+    this.mobileNavOpen.update(v => !v);
+  }
+
+  closeMobileNav() {
+    this.mobileNavOpen.set(false);
   }
 
   setLocale(locale: SupportedLocale) {

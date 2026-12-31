@@ -13,6 +13,16 @@ using Pricing.Infrastructure;
 
 namespace Pricing.Tests;
 
+public class SqliteTestEstimatorDbContext : EstimatorDbContext
+{
+    public SqliteTestEstimatorDbContext(DbContextOptions<EstimatorDbContext> options) : base(options) { }
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Estimate>().Property(e => e.RowVersion).IsRowVersion(false).ValueGeneratedNever();
+    }
+}
+
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private SqliteConnection? _sqliteConnection;
@@ -28,7 +38,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
             _sqliteConnection = new SqliteConnection("DataSource=:memory:");
             _sqliteConnection.Open();
 
-            services.AddDbContext<EstimatorDbContext>((sp, options) =>
+            services.AddDbContext<EstimatorDbContext, SqliteTestEstimatorDbContext>((sp, options) =>
                 options.UseSqlite(_sqliteConnection)
                        .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
         });
@@ -119,3 +129,4 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(created.GrossTotal, fetched.GrossTotal);
     }
 }
+

@@ -89,7 +89,7 @@ public class ArchitectureTests
         Assert.True(failingMethods.Count == 0, $"The following public async methods do not accept a CancellationToken: {string.Join(", ", failingMethods)}");
     }
 
-    [Fact(Skip = "Pending migration")]
+    [Fact]
     public void EstimatorDbContext_HasNoPendingModelChanges()
     {
         var options = new DbContextOptionsBuilder<EstimatorDbContext>()

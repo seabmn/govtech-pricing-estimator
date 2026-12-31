@@ -23,4 +23,20 @@ export class RateCardComponent implements OnInit {
     const label = `v1.${nextNum}`;
     this.state.publishRateCardVersion(label, 5.00);
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateRoleRate(roleName: string, value: any) {
+    const version = this.state.activeRateCardVersion();
+    if (!version) return;
+    const num = Number(value) || 0;
+    const currentRates = { ...(version.rates || {}) };
+    currentRates[roleName] = num;
+    this.state.updateRateCardRates(version.id, currentRates);
+  }
+
+  lockAndPublish() {
+    const version = this.state.activeRateCardVersion();
+    if (!version) return;
+    this.state.lockAndPublishVersion(version.id);
+  }
 }

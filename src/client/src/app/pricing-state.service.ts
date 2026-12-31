@@ -162,6 +162,58 @@ export class PricingStateService {
     });
   }
 
+  updateRateCardRates(id: string, rates: Record<string, number>) {
+    if (!this.currentPersonaObj().canEditRateCard) {
+      const msg = this.t('rateCardEditRestriction');
+      this.restrictionMessage.set(msg);
+      this.notificationService.show('error', msg);
+      return;
+    }
+    this.http.put<RateCardVersionDto>(`/api/rate-card-versions/${id}/rates`, { rates }).subscribe({
+      next: (updated) => {
+        this.loadRateCardVersions();
+        this.activeRateCardVersion.set(updated);
+        this.notificationService.show('success', 'Rates updated successfully');
+      },
+      error: (err: { error?: { message?: string; detail?: string }; status?: number; message?: string }) => {
+        const msg = err.error?.detail || err.error?.message || err.message || 'Error updating rates';
+        if (err?.status === 409) {
+          this.notificationService.show('error', 'Rate card version is locked and immutable.');
+        } else if (err?.status === 403) {
+          this.notificationService.show('error', 'Unauthorized');
+        } else {
+          this.notificationService.show('error', msg);
+        }
+      }
+    });
+  }
+
+  lockAndPublishVersion(id: string) {
+    if (!this.currentPersonaObj().canEditRateCard) {
+      const msg = this.t('rateCardEditRestriction');
+      this.restrictionMessage.set(msg);
+      this.notificationService.show('error', msg);
+      return;
+    }
+    this.http.post<RateCardVersionDto>(`/api/rate-card-versions/${id}/publish`, {}).subscribe({
+      next: (published) => {
+        this.loadRateCardVersions();
+        this.activeRateCardVersion.set(published);
+        this.notificationService.show('success', 'Rate card version locked and published successfully!');
+      },
+      error: (err: { error?: { message?: string; detail?: string }; status?: number; message?: string }) => {
+        const msg = err.error?.detail || err.error?.message || err.message || 'Error publishing rate card';
+        if (err?.status === 400) {
+          this.notificationService.show('error', 'Validation error: Cannot publish rate card with missing or invalid role rates.');
+        } else if (err?.status === 403) {
+          this.notificationService.show('error', 'Unauthorized');
+        } else {
+          this.notificationService.show('error', msg);
+        }
+      }
+    });
+  }
+
   showError(message: string) {
     this.notificationService.show('error', message);
   }

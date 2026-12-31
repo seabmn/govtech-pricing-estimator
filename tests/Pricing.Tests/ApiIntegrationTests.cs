@@ -120,4 +120,43 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.NotNull(fetched);
         Assert.Equal(created.GrossTotal, fetched.GrossTotal);
     }
+
+    [Fact]
+    public async Task RateCard_Workflow_EditDraftPublishAndForbiddenScenarios()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Active-Persona", "CommercialDirector");
+
+        // 1. Publish new draft rate card version
+        var createResponse = await client.PostAsJsonAsync("/api/rate-card-versions", new CreateRateCardVersionDto("v1.X", 5.00m));
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        var draft = await createResponse.Content.ReadFromJsonAsync<RateCardVersionDto>();
+        Assert.NotNull(draft);
+        Assert.False(draft.IsLocked);
+
+        // 2. Update rates on draft
+        var newRates = new Dictionary<string, decimal> { ["Junior Dev"] = 475m };
+        var updateResponse = await client.PutAsJsonAsync($"/api/rate-card-versions/{draft.Id}/rates", new UpdateRateCardRatesDto(newRates));
+        Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
+        var updated = await updateResponse.Content.ReadFromJsonAsync<RateCardVersionDto>();
+        Assert.NotNull(updated);
+        Assert.Equal(475m, updated.Rates["Junior Dev"]);
+
+        // 3. Lock & Publish draft
+        var publishResponse = await client.PostAsync($"/api/rate-card-versions/{draft.Id}/publish", null);
+        Assert.Equal(HttpStatusCode.OK, publishResponse.StatusCode);
+        var published = await publishResponse.Content.ReadFromJsonAsync<RateCardVersionDto>();
+        Assert.NotNull(published);
+        Assert.True(published.IsLocked);
+
+        // 4. Attempt edit on locked rate card -> 409 Conflict
+        var editLockedResponse = await client.PutAsJsonAsync($"/api/rate-card-versions/{draft.Id}/rates", new UpdateRateCardRatesDto(newRates));
+        Assert.Equal(HttpStatusCode.Conflict, editLockedResponse.StatusCode);
+
+        // 5. Unauthorized edit attempt by BidViewer -> 403 Forbidden
+        var forbiddenClient = _factory.CreateClient();
+        forbiddenClient.DefaultRequestHeaders.Add("X-Active-Persona", "BidViewer");
+        var forbidResponse = await forbiddenClient.PutAsJsonAsync($"/api/rate-card-versions/{draft.Id}/rates", new UpdateRateCardRatesDto(newRates));
+        Assert.Equal(HttpStatusCode.Forbidden, forbidResponse.StatusCode);
+    }
 }

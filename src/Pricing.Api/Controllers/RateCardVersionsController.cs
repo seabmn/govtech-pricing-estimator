@@ -46,4 +46,30 @@ public class RateCardVersionsController : ControllerBase
         var created = await _service.PublishRateCardVersionAsync(dto, activePersona, cancellationToken);
         return CreatedAtAction(nameof(GetRateCardVersions), new { id = created.Id }, created);
     }
+
+    [HttpPut("{id:guid}/rates")]
+    public async Task<ActionResult<RateCardVersionDto>> UpdateRates(
+        Guid id,
+        [FromBody] UpdateRateCardRatesDto dto,
+        [FromHeader(Name = "X-Active-Persona")] string? activePersona,
+        CancellationToken cancellationToken)
+    {
+        if (dto?.Rates == null)
+        {
+            return BadRequest();
+        }
+
+        var updated = await _service.UpdateRatesAsync(id, dto.Rates, activePersona, cancellationToken);
+        return Ok(updated);
+    }
+
+    [HttpPost("{id:guid}/publish")]
+    public async Task<ActionResult<RateCardVersionDto>> PublishVersion(
+        Guid id,
+        [FromHeader(Name = "X-Active-Persona")] string? activePersona,
+        CancellationToken cancellationToken)
+    {
+        var published = await _service.PublishVersionAsync(id, activePersona, cancellationToken);
+        return Ok(published);
+    }
 }

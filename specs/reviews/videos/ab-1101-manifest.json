@@ -1,0 +1,11 @@
+{
+    "storyId":  "AB-1101",
+    "runId":  "d879e3673ac54a8897846030a6d67f14",
+    "commitSha":  "13b74f552994704c9c75e96746649a221b55e727",
+    "originalVideoPath":  "E:\\dev\\worktrees\\AB-1101\\specs\\reviews\\videos\\ab-1101-walkthrough-AB-110-0a129-ully-Edit-Publish-Rate-Card-feature-walkthrough\\video.webm",
+    "videoFile":  "specs/reviews/videos/ab-1101.webm",
+    "sha256":  "79adb63437e2a984ec49a457e233a214f25d7379f0a9153cbfb842467ec93516",
+    "sizeBytes":  667009,
+    "e2eExitCode":  0,
+    "verifiedAtUtc":  "2026-12-31T17:17:01.7191995Z"
+}

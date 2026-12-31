@@ -15,6 +15,7 @@ import { PricingStateService } from '../pricing-state.service';
            [class.govuk-notification-banner--warning]="notification()?.type === 'warning'"
            role="alert" 
            aria-labelledby="govuk-notification-banner-title"
+           data-testid="notification-banner"
            data-module="govuk-notification-banner">
         <div class="govuk-notification-banner__header">
           <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">

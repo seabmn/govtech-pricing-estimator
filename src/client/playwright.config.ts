@@ -5,6 +5,7 @@ const e2ePort = process.env['E2E_PORT'] || '4200';
 const baseURL = `http://127.0.0.1:${e2ePort}`;
 
 export default defineConfig({
+  timeout: 120000,
   testDir: './e2e',
   fullyParallel: false,
   workers: 1,

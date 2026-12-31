@@ -1,0 +1,14 @@
+<div class="govuk-main-wrapper">
+    <h1 class="govuk-heading-xl">RACI Matrix</h1>
+    <div *ngFor="let deliverable of [1,2,3,4,5]; let i = index" data-testid="deliverable-row" class="govuk-form-group">
+        <label class="govuk-label" [for]="'role-deliverable-' + i">Deliverable {{i+1}}</label>
+        <select [id]="'role-deliverable-' + i" [name]="'role-deliverable-' + i + '-responsible'" class="govuk-select">
+            <option value="">-- Select Role --</option>
+            <option value="R">R</option>
+            <option value="A">A</option>
+            <option value="C">C</option>
+            <option value="I">I</option>
+        </select>
+    </div>
+    <button (click)="save()" class="govuk-button">Save RACI Matrix</button>
+</div>

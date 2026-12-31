@@ -582,7 +582,7 @@ while ($storiesProcessed -lt $storyLimit) {
 
     if (-not (Test-Path $wt)) {
         git worktree add -b $nextItem.branch $wt $baseBranch | Out-Null
-        if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }
+        if ($LASTEXITCODE -ne 0) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "worktree_add_failed"; continue }; if (-not (Test-Path "$wt\src\client\node_modules") -and (Test-Path "E:\dev\govtech-pricing-estimator\src\client\node_modules")) { cmd /c mklink /J "$wt\src\client\node_modules" "E:\dev\govtech-pricing-estimator\src\client\node_modules" | Out-Null }
     } elseif ($nextItem.PSObject.Properties["lastReason"] -and $nextItem.lastReason -in @("session_resume","rpd_exhausted","rpm_backoff","upstream_5xx","gate_retry","graceful_stop_requested")) {
         Write-Host "[RESUME] Continuing active worktree $wt from existing progress" -ForegroundColor Cyan
     } else {
@@ -703,6 +703,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

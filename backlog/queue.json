@@ -328,6 +328,8 @@
                       "port":  5071,
                       "type":  "fullstack",
                       "needsAiReview":  true,
+                      "claimedAtUtc":  "2026-12-31T15:54:05.1436804Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
                       "retries":  0,
                       "lastReason":  ""
                   },

@@ -189,7 +189,7 @@ function Update-QueueItemStatus {
                 $i.status = $NewStatus
                 if ($ModelUsed) { $i | Add-Member -NotePropertyName "lastModel" -NotePropertyValue $ModelUsed -Force }
                 if ($Retries -ge 0) { $i | Add-Member -NotePropertyName "retries" -NotePropertyValue $Retries -Force }
-                if ($Reason) { $i | Add-Member -NotePropertyName "lastReason" -NotePropertyValue $Reason -Force; Write-StoryHandoff -Id $Id -WtPath "E:\dev\worktrees\$Id" -Status $NewStatus -Reason $Reason -LogFile "overnight-logs\$Id-last.log" }
+                if ($Reason) { $i | Add-Member -NotePropertyName "lastReason" -NotePropertyValue $Reason -Force; if ($NewStatus -ne "merged") { Write-StoryHandoff -Id $Id -WtPath "E:\dev\worktrees\$Id" -Status $NewStatus -Reason $Reason -LogFile "overnight-logs\$Id-last.log" } }
             }
         }
         Write-JsonAtomic -TargetPath $queuePath -Object $q
@@ -262,10 +262,9 @@ function Invoke-AiReviewGate {
     Add-QuotaUsage -Model $Model -EstimatedRequests 3
 
     $aiRevFile = "$WtPath\specs\reviews\$Id-ai-review.md"
-    if (-not (Test-Path $aiRevFile)) { return "PASS" }
-    $revText = Get-Content $aiRevFile -Raw
-    if ($revText -match "^\[HUMAN DECISION REQUIRED\]") { return "HUMAN_DECISION" }
-    if ($revText -match "^\[REWORK REQUIRED\]") { return "REWORK" }
+    $revText = if (Test-Path $aiRevFile) { Get-Content $aiRevFile -Raw } elseif (Test-Path $revLog) { Get-Content $revLog -Raw } else { "" }
+    if ($revText -match "\[HUMAN DECISION REQUIRED\]") { return "HUMAN_DECISION" }
+    if ($revText -match "\[REWORK REQUIRED\]") { return "REWORK" }
     return "PASS"
 }
 function Test-WorktreeGates {
@@ -704,6 +703,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

@@ -1,6 +1,9 @@
 ﻿---
 description: Black-Box QA, GDS/WCAG 2.2, Mobile, i18n, and UX Reviewer Agent (runs before human sign-off)
 mode: all
+permission:
+  write: allow
+  edit: allow
 tools:
   read: true
   glob: true
@@ -32,4 +35,5 @@ Begin line 1 with EXACTLY ONE verdict tag:
 - `[PASS]` — Review pack, Gherkin scenarios, test assertions, GDS/WCAG/mobile/i18n rules, and video frames all pass. Include `## Human Reviewer Focus Notes` (2–3 items for the 30s video watch) and `## Backlog Suggestions (For Product Owner Triage)`.
 - `[REWORK REQUIRED]` — Review pack, test-coverage, or visual/standards violation found. List numbered, concrete remediation steps for the Builder Agent.
 - `[HUMAN DECISION REQUIRED]` — Spec ambiguity requires Product Owner input before spending more tokens. State the exact question and 2–3 concrete options.
+
 

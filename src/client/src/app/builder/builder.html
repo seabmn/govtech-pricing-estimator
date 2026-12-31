@@ -13,6 +13,9 @@
     </div>
     <div class="action-buttons">
       <button class="govuk-button govuk-button--secondary btn btn-secondary" (click)="state.newEstimate()">{{ state.t('newEstimate') }}</button>
+      @if (state.currentEstimateId()) {
+        <button class="govuk-button govuk-button--secondary btn btn-secondary" (click)="state.repriceEstimate(state.currentEstimateId()!)">Clone & Re-price</button>
+      }
       @if (state.currentPersonaObj().canSave) {
         <button
           class="govuk-button btn btn-primary"

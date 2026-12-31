@@ -11,6 +11,7 @@ export interface Persona {
   canSave: boolean;
   canDelete: boolean;
   canEditRateCard: boolean;
+  canRePrice: boolean;
   maxDiscount: number;
 }
 
@@ -78,9 +79,9 @@ export class PricingStateService {
   );
 
   readonly personas = signal<Persona[]>([
-    { code: 'BidViewer', name: 'Bid Reviewer', canSave: false, canDelete: false, canEditRateCard: false, maxDiscount: 0 },
-    { code: 'DeliveryManager', name: 'Delivery Manager', canSave: true, canDelete: false, canEditRateCard: false, maxDiscount: 10 },
-    { code: 'CommercialDirector', name: 'Commercial Director', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 }
+    { code: 'BidViewer', name: 'Bid Reviewer', canSave: false, canDelete: false, canEditRateCard: false, canRePrice: false, maxDiscount: 0 },
+    { code: 'DeliveryManager', name: 'Delivery Manager', canSave: true, canDelete: false, canEditRateCard: false, canRePrice: true, maxDiscount: 10 },
+    { code: 'CommercialDirector', name: 'Commercial Director', canSave: true, canDelete: true, canEditRateCard: true, canRePrice: true, maxDiscount: 100 }
   ]);
 
   readonly restrictionMessage = signal<string | null>(null);
@@ -95,7 +96,7 @@ export class PricingStateService {
 
   readonly currentPersonaObj = computed(() => {
     const code = this.activePersona();
-    return this.personas().find(p => p.code === code) || this.personas().find(p => p.code === 'CommercialDirector') || { code: 'CommercialDirector', canSave: true, canDelete: true, canEditRateCard: true, maxDiscount: 100 };
+    return this.personas().find(p => p.code === code) || this.personas().find(p => p.code === 'CommercialDirector') || { code: 'CommercialDirector', canSave: true, canDelete: true, canEditRateCard: true, canRePrice: true, maxDiscount: 100 };
   });
 
   setDiscountPercent(val: number | string) {
@@ -209,6 +210,33 @@ export class PricingStateService {
           this.notificationService.show('error', 'Unauthorized');
         } else {
           this.notificationService.show('error', msg);
+        }
+      }
+    });
+  }
+
+  repriceEstimate(id: string) {
+    if (!this.currentPersonaObj().canRePrice) {
+      const msg = this.t('repriceRestriction');
+      this.restrictionMessage.set(msg);
+      this.notificationService.show('error', msg);
+      return;
+    }
+    this.http.post<EstimateDto>(`/api/estimates/${id}/reprice-latest`, {}).subscribe({
+      next: (updated) => {
+        this.loadEstimates();
+        this.notificationService.show('success', this.t('repriceSuccess'));
+        if (this.currentEstimateId() === id) {
+          this.loadEstimate(updated);
+        }
+      },
+      error: (err: { status?: number; error?: { message?: string } }) => {
+        if (err?.status === 409) {
+          this.notificationService.show('warning', 'Estimate is already on the latest rate card version.');
+        } else if (err?.status === 403) {
+          this.notificationService.show('error', 'Unauthorized');
+        } else {
+          this.notificationService.show('error', 'Error repricing estimate: ' + (err.error?.message || 'Unknown error'));
         }
       }
     });

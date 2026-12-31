@@ -8,5 +8,6 @@ public class PersonaEntity
     public bool CanSave { get; set; }
     public bool CanDelete { get; set; }
     public bool CanEditRateCard { get; set; }
+    public bool CanRePrice { get; set; }
     public decimal MaxDiscount { get; set; }
 }

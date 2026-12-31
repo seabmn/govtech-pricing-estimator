@@ -53,6 +53,13 @@
                 </button>
                 <button 
                   class="govuk-button btn btn-primary btn-sm" 
+                  (click)="state.repriceEstimate(est.id)"
+                  [attr.aria-label]="'Re-price ' + (est.title || 'Estimate')"
+                >
+                  Clone & Re-price
+                </button>
+                <button 
+                  class="govuk-button btn btn-primary btn-sm" 
                   (click)="state.loadEstimate(est)"
                   [attr.aria-label]="state.t('loadIntoBuilder') + ' ' + (est.title || 'Estimate')"
                 >

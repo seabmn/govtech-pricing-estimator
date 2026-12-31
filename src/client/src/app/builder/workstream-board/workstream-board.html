@@ -21,7 +21,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Discovery').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.t('dragRolesHere') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -29,7 +29,7 @@
               <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                 <div class="alloc-top">
                   <span class="alloc-role">{{ state.t(alloc.role) }}</span>
-                  <div class="alloc-actions-mobile">
+                  @if (state.currentPersonaObj().canSave) { <div class="alloc-actions-mobile">
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
@@ -40,8 +40,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button>
-                  </div>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button></div> }
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
@@ -54,7 +53,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="govuk-input days-input"
+                      [disabled]="!state.currentPersonaObj().canSave" class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>
@@ -85,7 +84,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Alpha').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.t('dragRolesHere') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -93,7 +92,7 @@
               <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                 <div class="alloc-top">
                   <span class="alloc-role">{{ state.t(alloc.role) }}</span>
-                  <div class="alloc-actions-mobile">
+                  @if (state.currentPersonaObj().canSave) { <div class="alloc-actions-mobile">
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
@@ -104,8 +103,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button>
-                  </div>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button></div> }
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
@@ -118,7 +116,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="govuk-input days-input"
+                      [disabled]="!state.currentPersonaObj().canSave" class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>
@@ -149,7 +147,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Beta').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.t('dragRolesHere') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -157,7 +155,7 @@
               <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                 <div class="alloc-top">
                   <span class="alloc-role">{{ state.t(alloc.role) }}</span>
-                  <div class="alloc-actions-mobile">
+                  @if (state.currentPersonaObj().canSave) { <div class="alloc-actions-mobile">
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
@@ -168,8 +166,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button>
-                  </div>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button></div> }
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
@@ -182,7 +179,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="govuk-input days-input"
+                      [disabled]="!state.currentPersonaObj().canSave" class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>
@@ -213,7 +210,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Live').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.t('dragRolesHere') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -221,7 +218,7 @@
               <div class="allocation-row" cdkDrag [cdkDragData]="alloc">
                 <div class="alloc-top">
                   <span class="alloc-role">{{ state.t(alloc.role) }}</span>
-                  <div class="alloc-actions-mobile">
+                  @if (state.currentPersonaObj().canSave) { <div class="alloc-actions-mobile">
                     <select 
                       [ngModel]="alloc.workstream" 
                       (ngModelChange)="state.moveAllocation(alloc.id, $event)"
@@ -232,8 +229,7 @@
                         <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
                       }
                     </select>
-                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button>
-                  </div>
+                    <button class="govuk-button govuk-button--warning btn-delete" (click)="state.removeAllocation(alloc.id)" [attr.title]="state.t('remove')" [attr.aria-label]="state.t('remove')">&times;</button></div> }
                 </div>
                 <div class="alloc-details">
                   <div class="rate-display">{{ state.formatCurrency(alloc.dayRate) }}{{ state.t('daySuffix') }}</div>
@@ -246,7 +242,7 @@
                       step="1"
                       [ngModel]="alloc.days" 
                       (ngModelChange)="state.updateDays(alloc.id, $event)" 
-                      class="govuk-input days-input"
+                      [disabled]="!state.currentPersonaObj().canSave" class="govuk-input days-input"
                       [attr.aria-label]="state.t('days')"
                     />
                   </div>
@@ -263,6 +259,7 @@
 
   </div>
 </section>
+
 
 
 

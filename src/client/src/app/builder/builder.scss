@@ -1,4 +1,4 @@
-.builder-view {
+﻿.builder-view {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -16,7 +16,7 @@
   border-bottom: 1px solid #b1b4b6;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
 
   @media (max-width: 767px) {
     flex-direction: column;
@@ -121,7 +121,7 @@ app-cost-summary {
     .workstream-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
       border-bottom: 1px solid #b1b4b6;
       padding-bottom: 0.5rem;
 
@@ -164,7 +164,7 @@ app-cost-summary {
           .alloc-top {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-end;
 
             .alloc-role {
               font-weight: 700;
@@ -174,7 +174,7 @@ app-cost-summary {
             .alloc-actions-mobile {
               display: flex;
               gap: 0.5rem;
-              align-items: center;
+              align-items: flex-end;
 
               .move-ws-select {
                 padding: 0.2rem 0.4rem;
@@ -192,7 +192,7 @@ app-cost-summary {
           .alloc-details {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-end;
             font-size: 0.9rem;
             gap: 0.5rem;
 
@@ -203,7 +203,7 @@ app-cost-summary {
 
             .days-input-group {
               display: flex;
-              align-items: center;
+              align-items: flex-end;
               gap: 0.3rem;
 
               label {
@@ -255,7 +255,7 @@ app-cost-summary {
       .role-info {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-end;
         cursor: pointer;
 
         .role-name {
@@ -272,7 +272,7 @@ app-cost-summary {
       .role-actions-touch {
         display: flex;
         gap: 0.5rem;
-        align-items: center;
+        align-items: flex-end;
         justify-content: space-between;
 
         .touch-ws-select {
@@ -308,7 +308,7 @@ app-cost-summary {
     .setting-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
 
       label {
         font-size: 0.9rem;
@@ -364,3 +364,4 @@ app-cost-summary {
     margin-top: 1rem;
   }
 }
+

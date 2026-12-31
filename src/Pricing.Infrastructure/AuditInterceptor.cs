@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Pricing.Domain.Entities;
@@ -63,7 +63,7 @@ public class AuditInterceptor : SaveChangesInterceptor
                     Action = "Update",
                     BeforeGrossTotal = beforeTotal,
                     AfterGrossTotal = entry.Entity.GrossTotal,
-                    Summary = $"Updated estimate {entry.Entity.Title}",
+                    Summary = $"Updated '{entry.Entity.Title}': Gross \u00A3{beforeTotal:N2} -> \u00A3{entry.Entity.GrossTotal:N2} ({entry.Entity.Allocations.Count} allocations, Discount {entry.Entity.DiscountPercent:0.##}%)",
                     TimestampUtc = DateTime.UtcNow,
                     CorrelationId = correlationId
                 };
@@ -87,3 +87,4 @@ public class AuditInterceptor : SaveChangesInterceptor
         }
     }
 }
+

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Pricing.Application;
 using Pricing.Domain;
 
@@ -105,41 +105,34 @@ public class SqlEstimateRepository : IEstimateRepository
         }
 
         _context.EstimateAllocations.RemoveRange(existing.Allocations);
-        _context.Estimates.Remove(existing);
-        await _context.SaveChangesAsync(cancellationToken);
 
-        var versionId = estimate.RateCardVersionId != Guid.Empty ? estimate.RateCardVersionId : existing.RateCardVersionId;
+        existing.Title = estimate.Title;
+        existing.Subtotal = estimate.Subtotal;
+        existing.DiscountPercent = estimate.DiscountPercent;
+        existing.DiscountAmount = estimate.DiscountAmount;
+        existing.DiscountedSubtotal = estimate.DiscountedSubtotal;
+        existing.ContingencyPercent = estimate.ContingencyPercent;
+        existing.ContingencyAmount = estimate.ContingencyAmount;
+        existing.NetTotal = estimate.NetTotal;
+        existing.VatPercent = estimate.VatPercent;
+        existing.VatAmount = estimate.VatAmount;
+        existing.GrossTotal = estimate.GrossTotal;
+        existing.UpdatedAt = estimate.UpdatedAt ?? DateTime.UtcNow;
 
-        var entity = new Estimate
+        foreach (var a in estimate.Allocations)
         {
-            Id = estimate.Id,
-            Title = estimate.Title,
-            RateCardVersionId = versionId,
-            Subtotal = estimate.Subtotal,
-            DiscountPercent = estimate.DiscountPercent,
-            DiscountAmount = estimate.DiscountAmount,
-            DiscountedSubtotal = estimate.DiscountedSubtotal,
-            ContingencyPercent = estimate.ContingencyPercent,
-            ContingencyAmount = estimate.ContingencyAmount,
-            NetTotal = estimate.NetTotal,
-            VatPercent = estimate.VatPercent,
-            VatAmount = estimate.VatAmount,
-            GrossTotal = estimate.GrossTotal,
-            CreatedAt = estimate.CreatedAt == default ? DateTime.UtcNow : estimate.CreatedAt,
-            UpdatedAt = estimate.UpdatedAt ?? DateTime.UtcNow,
-            Allocations = estimate.Allocations.Select(a => new EstimateAllocation
+            _context.EstimateAllocations.Add(new EstimateAllocation
             {
                 Id = a.Id == Guid.Empty ? Guid.NewGuid() : a.Id,
-                EstimateId = estimate.Id,
+                EstimateId = existing.Id,
                 Workstream = a.Workstream,
                 Role = a.Role,
                 Days = a.Days,
                 DayRate = ResolveDayRate(a.DayRate, a.Role),
                 TotalCost = a.TotalCost
-            }).ToList()
-        };
+            });
+        }
 
-        _context.Estimates.Add(entity);
         await _context.SaveChangesAsync(cancellationToken);
     }
 
@@ -204,3 +197,5 @@ public class SqlEstimateRepository : IEstimateRepository
         return RoleRates.TryGetRate(role, out var rate) ? rate : 500m;
     }
 }
+
+

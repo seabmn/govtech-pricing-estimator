@@ -47,7 +47,7 @@ html, body {
 
 .main-layout {
   display: grid;
-  grid-template-columns: 280px 1fr 340px;
+  grid-template-columns: 300px 1fr 340px;
   gap: 1.5rem;
   padding: 1.25rem 1.5rem 1.5rem;
   max-width: 1400px;
@@ -434,3 +434,16 @@ html, body {
 
 .govuk-tag { white-space: nowrap; }
 
+
+/* Eliminate govuk-button default margin-bottom: 22px offset inside inline flex rows (+ Add, red x, top bar) */
+.builder-actions-bar .govuk-button,
+.role-actions-touch .govuk-button,
+.alloc-actions-mobile .govuk-button,
+.actions-cell .govuk-button {
+  margin-bottom: 0 !important;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}

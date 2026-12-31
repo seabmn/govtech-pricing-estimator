@@ -160,7 +160,7 @@ function Claim-NextPendingStory {
             }
         }
         $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $unmergedIds = @($cfg.items | Where-Object { $_.status -ne "merged" } | ForEach-Object { $_.id }); $item = $cfg.items | Where-Object { $_.status -in @("idea","design_pending","pending") -and ($_.status -eq "idea" -or -not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) -and (-not ($_.PSObject.Properties["blockedBy"] -and (@($_.blockedBy | Where-Object { $unmergedIds -contains $_ }).Count -gt 0))) } | Sort-Object priority | Select-Object -First 1
-        if (-not $item) { return $null }
+        if (-not $item) { return $null }; $origStatus = $item.status
         foreach ($i in $cfg.items) {
             if ($i.id -eq $item.id) {
                 $i.status = "in_progress"
@@ -168,7 +168,7 @@ function Claim-NextPendingStory {
             }
         }
         Write-JsonAtomic -TargetPath $queuePath -Object $cfg
-        return [PSCustomObject]@{ Config = $cfg; Item = $item }
+        return [PSCustomObject]@{ Config = $cfg; Item = $item; OrigStatus = $origStatus }
     } finally {
         if ($acq) { $mtx.ReleaseMutex() }
         $mtx.Dispose()
@@ -470,8 +470,8 @@ while ($storiesProcessed -lt $storyLimit) {
     $runStartedUtc = [DateTime]::UtcNow
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
-    $runModel = if (($nextItem.status -eq "pending" -or $attempt -ge 2) -and $config.escalationModel) { $config.escalationModel } else { $model }
-    $tmp = "overnight-logs\$($nextItem.id)-last.log";     if ($nextItem.status -eq "idea") {
+    $runModel = if (($claim.OrigStatus -eq "pending" -or $attempt -ge 2) -and $config.escalationModel) { $config.escalationModel } else { $model }
+    $tmp = "overnight-logs\$($nextItem.id)-last.log";     if ($claim.OrigStatus -eq "idea") {
         New-Item -ItemType Directory -Force -Path "backlog\drafts" | Out-Null
         $ideaFile = Get-Item $nextItem.spec
         $draftPath = "backlog/drafts/$($ideaFile.Name)"
@@ -525,7 +525,7 @@ while ($storiesProcessed -lt $storyLimit) {
         }
         continue
     }
-    if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
+    if ($claim.OrigStatus -eq "design_pending" -or $storyType -eq "design") {
         $sliceLower = $nextItem.id.ToLower()
         $critPath = "specs\design\$sliceLower-critique.md"
         Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING DESIGN SLICE $($nextItem.id) (ui-designer -> Playwright PNG -> ux-critic) on $runModel ===" -ForegroundColor Cyan
@@ -703,6 +703,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

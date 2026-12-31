@@ -322,7 +322,7 @@
                   {
                       "id":  "AB-1101",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "idea",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1101-editable-draft-rate-cards",
                       "spec":  "backlog/ideas/AB-1101-editable-draft-rate-card-workflow.md",
@@ -331,8 +331,8 @@
                       "needsAiReview":  true,
                       "claimedAtUtc":  "2026-12-31T16:04:18.4059396Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "retries":  1,
-                      "lastReason":  "gate_retry"
+                      "retries":  0,
+                      "lastReason":  ""
                   },
                   {
                       "id":  "AB-1100",

@@ -159,4 +159,24 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         var forbidResponse = await forbiddenClient.PutAsJsonAsync($"/api/rate-card-versions/{draft.Id}/rates", new UpdateRateCardRatesDto(newRates));
         Assert.Equal(HttpStatusCode.Forbidden, forbidResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task RepriceLatest_Unauthorized_Returns403()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Active-Persona", "BidViewer");
+
+        var response = await client.PostAsync($"/api/estimates/{Guid.NewGuid()}/reprice-latest", null);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RepriceLatest_NonExistentEstimate_Returns404()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Active-Persona", "CommercialDirector");
+
+        var response = await client.PostAsync($"/api/estimates/{Guid.NewGuid()}/reprice-latest", null);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

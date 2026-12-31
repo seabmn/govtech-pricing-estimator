@@ -49,6 +49,7 @@ public class Estimate
 
     public Guid? RateCardVersionId { get; set; }
     public RateCardVersionEntity? RateCardVersion { get; set; }
+    public bool IsLocked { get; set; }
 
     public ICollection<EstimateAllocation> Allocations { get; set; } = new List<EstimateAllocation>();
 }

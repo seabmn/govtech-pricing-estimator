@@ -95,7 +95,13 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     auditPersona: 'Persona',
     auditAction: 'Action',
     auditChangedFields: 'Changed Fields',
-    noSfiaRoles: 'No SFIA roles currently defined'
+    noSfiaRoles: 'No SFIA roles currently defined',
+    cloneAndReprice: 'Clone & Re-Price to Latest Rate Card',
+    alreadyOnLatestRateCard: 'Already on latest rate card',
+    repriceSuccess: 'Estimate successfully repriced to latest rate card version!',
+    previousVsLatestRateCard: 'Previous Rate Card vs. Latest Rate Card Variance',
+    errorRepricing: 'Error repricing estimate: ',
+    repriceRestriction: 'Bid Reviewer role does not have permission to re-price estimates.'
   },
   'cy-GB': {
     appTitle: 'Amcangyfrif Prisio GovTech',
@@ -191,7 +197,13 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     auditPersona: 'Cymeriad',
     auditAction: 'Gweithred',
     auditChangedFields: 'Meysydd a Newidiwyd',
-    noSfiaRoles: "Dim rolau SFIA wedi'u diffinio ar hyn o bryd"
+    noSfiaRoles: "Dim rolau SFIA wedi'u diffinio ar hyn o bryd",
+    cloneAndReprice: "Cl\u00F4n & Ail-Brisio i'r Cerdyn Cyfradd Diweddaraf",
+    alreadyOnLatestRateCard: 'Eisoes ar y cerdyn cyfradd diweddaraf',
+    repriceSuccess: "Wedi ail-brisio'r amcangyfrif yn llwyddiannus i'r fersiwn cerdyn cyfradd diweddaraf!",
+    previousVsLatestRateCard: 'Cerdyn Cyfradd Blaenorol yn erbyn Cerdyn Cyfradd Diweddaraf',
+    errorRepricing: "Gwall wrth ail-brisio'r amcangyfrif: ",
+    repriceRestriction: 'Nid oes gan y r\u00F4l Adolygydd Bid ganiat\u00E1d i ail-brisio amcangyfrifon.'
   },
   'gd-GB': {
     appTitle: 'Measgaiche Pr\u00ECsean GovTech',
@@ -287,7 +299,13 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     auditPersona: 'Pearsa',
     auditAction: 'Gn\u00EComh',
     auditChangedFields: 'Raointean a chaidh atharrachadh',
-    noSfiaRoles: 'Chan eil dreuchdan SFIA air an s\u00F2nrachadh an-dr\u00E0sta'
+    noSfiaRoles: 'Chan eil dreuchdan SFIA air an s\u00F2nrachadh an-dr\u00E0sta',
+    cloneAndReprice: 'Clon & Ath-Phriseachadh gu Cairt Reata As \u00F9ire',
+    alreadyOnLatestRateCard: "Mu thr\u00E0th air a' chairt reata as \u00F9ire",
+    repriceSuccess: 'Chaidh am measgaiche ath-phriseachadh gu soirbheachail gu tionndadh na cairt reata as \u00F9ire!',
+    previousVsLatestRateCard: 'Cairt Reata Roimhe an coimeas ri Cairt Reata As \u00F9ire',
+    errorRepricing: "Mearachd ag ath-phriseachadh a' mheasgaiche: ",
+    repriceRestriction: 'Chan eil cead aig an dreuchd L\u00F9th-sgr\u00F9dair Bid measgaichean a ath-phriseachadh.'
   }
 };
 

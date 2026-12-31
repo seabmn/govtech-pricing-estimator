@@ -1,4 +1,4 @@
-﻿<div class="estimates-page">
+<div class="estimates-page">
   <div class="page-header flex-between">
     <h2 class="govuk-heading-l">{{ state.t('savedEstimates') }}</h2>
     <div class="header-actions flex align-center gap-3">
@@ -50,6 +50,13 @@
                   (click)="loadAudit(est)"
                 >
                   Audit
+                </button>
+                <button 
+                  class="govuk-button btn btn-primary btn-sm" 
+                  (click)="state.repriceEstimate(est.id)"
+                  [attr.aria-label]="'Clone & Re-price ' + (est.title || 'Estimate')"
+                >
+                  Clone & Re-price
                 </button>
                 <button 
                   class="govuk-button btn btn-primary btn-sm" 

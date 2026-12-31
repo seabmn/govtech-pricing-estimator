@@ -100,6 +100,9 @@ namespace Pricing.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("bit");
+
                     b.Property<decimal>("NetTotal")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -195,6 +198,9 @@ namespace Pricing.Infrastructure.Migrations
                     b.Property<bool>("CanEditRateCard")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("CanRePrice")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("CanSave")
                         .HasColumnType("bit");
 
@@ -222,6 +228,7 @@ namespace Pricing.Infrastructure.Migrations
                             Code = "BidViewer",
                             CanDelete = false,
                             CanEditRateCard = false,
+                            CanRePrice = false,
                             CanSave = false,
                             Description = "Read-only access: browse estimates and rate card, inspect estimates, cannot save/delete or edit discounts.",
                             MaxDiscount = 0m,
@@ -232,6 +239,7 @@ namespace Pricing.Infrastructure.Migrations
                             Code = "DeliveryManager",
                             CanDelete = false,
                             CanEditRateCard = false,
+                            CanRePrice = true,
                             CanSave = true,
                             Description = "Can build, save, and edit allocations up to 10% max discount.",
                             MaxDiscount = 10m,
@@ -242,6 +250,7 @@ namespace Pricing.Infrastructure.Migrations
                             Code = "CommercialDirector",
                             CanDelete = true,
                             CanEditRateCard = true,
+                            CanRePrice = true,
                             CanSave = true,
                             Description = "Full access: unrestricted discount %, delete saved estimates, and edit day rates on rate card.",
                             MaxDiscount = 100m,

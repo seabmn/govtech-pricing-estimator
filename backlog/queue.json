@@ -155,7 +155,7 @@
                   {
                       "id":  "AB-1085",
                       "priority":  1,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "merged",
                       "branch":  "feat/AB-1085-http-and-property-tests",
                       "spec":  "backlog/ready/AB-1085-http-and-property-tests.md",
                       "port":  5085,

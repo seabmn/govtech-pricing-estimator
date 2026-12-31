@@ -33,8 +33,9 @@
 
 ## 4. Artifact Links
 - E2E / Walkthrough Asset: [AB-1085 Asset (Webm)](assets/AB-1085.webm)
-- Walkthrough Video: [AB-1085 Walkthrough Video](videos/ab-1085.webm)
+- Walkthrough Video: [AB-1085 Walkthrough Video](../../reviews/videos/ab-1085.webm)
 
 ## Human Sign-Off
 - [x] Restored EstimateServiceTests.cs and removed EnsureCreatedAsync from production Program.cs/DbInitializer.cs (35/35 tests green).
+
 

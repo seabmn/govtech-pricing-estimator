@@ -15,7 +15,7 @@ namespace Pricing.Tests;
 
 public class SqliteTestEstimatorDbContext : EstimatorDbContext
 {
-    public SqliteTestEstimatorDbContext(DbContextOptions<EstimatorDbContext> options) : base(options) { }
+    public SqliteTestEstimatorDbContext(DbContextOptions<SqliteTestEstimatorDbContext> options) : base(options) { }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -129,5 +129,6 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(created.GrossTotal, fetched.GrossTotal);
     }
 }
+
 
 

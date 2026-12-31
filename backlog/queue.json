@@ -351,7 +351,7 @@
                       "baseBranch":  "master",
                       "branch":  "feat/AB-1055-bid-proposal-export",
                       "spec":  "backlog/ideas/AB-1055-bid-proposal-export.md",
-                      "port":  5055,
+                      "port":  5065,
                       "type":  "fullstack",
                       "needsAiReview":  true,
                       "retries":  0,

@@ -38,6 +38,11 @@ public class AuditInterceptor : SaveChangesInterceptor
         var entries = dbContext.ChangeTracker.Entries<Estimate>().ToList();
         foreach (var entry in entries)
         {
+            if (dbContext.Database.IsSqlite() && (entry.State == EntityState.Added || entry.State == EntityState.Modified))
+            {
+                entry.Entity.RowVersion = Guid.NewGuid().ToByteArray();
+            }
+
             if (entry.State == EntityState.Added)
             {
                 var auditEntry = new AuditEntry

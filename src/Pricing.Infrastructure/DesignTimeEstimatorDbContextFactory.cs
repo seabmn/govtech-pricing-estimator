@@ -8,7 +8,7 @@ namespace Pricing.Infrastructure
         public EstimatorDbContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<EstimatorDbContext>();
-            var connectionString = "Server=localhost;Database=GovTechEstimator_AB1094;Trusted_Connection=True;TrustServerCertificate=True";
+            var connectionString = "Server=localhost;Database=GovTechEstimator_AB1085;Trusted_Connection=True;TrustServerCertificate=True";
             optionsBuilder.UseSqlServer(connectionString);
             return new EstimatorDbContext(optionsBuilder.Options);
         }

@@ -5,7 +5,7 @@ namespace Pricing.Infrastructure;
 
 public class EstimatorDbContext : DbContext
 {
-    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator_AB1094;Trusted_Connection=True;TrustServerCertificate=True";
+    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator_AB1085;Trusted_Connection=True;TrustServerCertificate=True";
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
     public DbSet<PersonaEntity> Personas => Set<PersonaEntity>();
@@ -36,6 +36,12 @@ public class EstimatorDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+            if (Database.IsSqlite())
+            {
+                entity.Property(e => e.RowVersion)
+                      .ValueGeneratedOnAdd()
+                      .IsConcurrencyToken();
+            }
             entity.HasIndex(e => e.Title).IsUnique();
             entity.HasMany(e => e.Allocations)
                   .WithOne(a => a.Estimate)

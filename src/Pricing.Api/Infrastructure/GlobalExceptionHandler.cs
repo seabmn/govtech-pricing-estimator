@@ -49,7 +49,8 @@ public class GlobalExceptionHandler : IExceptionHandler
         }
 
         httpContext.Response.StatusCode = statusCode;
-        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+        httpContext.Response.ContentType = "application/problem+json";
+        await httpContext.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(problemDetails), cancellationToken);
         
         return true;
     }

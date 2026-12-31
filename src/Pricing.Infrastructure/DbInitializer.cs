@@ -7,7 +7,7 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(EstimatorDbContext context, CancellationToken cancellationToken = default)
     {
-        if (context.Database.IsRelational())
+        if (context.Database.IsSqlServer())
         {
             await context.Database.MigrateAsync(cancellationToken);
         }
@@ -150,3 +150,4 @@ public static class DbInitializer
         }
     }
 }
+

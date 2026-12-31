@@ -28,11 +28,12 @@
 - **E2E Walkthrough**: `src/client/e2e/ab-1075-walkthrough.spec.ts` created adhering to Playwright guidelines with `data-testid="e2e-caption"` step overlays and 2500ms holds.
 
 ## Walkthrough Video & Assets
-- **Walkthrough Video**: [Watch AB-1075 Walkthrough Video](videos/ab-1075.webm)
+- **Walkthrough Video**: [Watch AB-1075 Walkthrough Video](../../reviews/videos/ab-1075.webm)
 
 ## Human Sign-Off
 - [x] Review Gherkin scenarios and technical implementation contract.
 - [x] Verify unit tests and bicep compilation status.
 - [x] Review live walkthrough execution and media assets.
 - [x] Final sign-off (do NOT merge to master directly).
+
 

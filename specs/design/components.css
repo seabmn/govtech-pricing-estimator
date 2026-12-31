@@ -127,3 +127,36 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 .gt-file-drop{border:2px dashed var(--blue);background:var(--subtle);border-radius:8px;padding:1.25rem;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
 .gt-file-drop:hover,.gt-file-drop.active{background:#cbe2fa;border-style:solid}
 .gt-export-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+
+/* Extended Domain Patterns & AI Co-Pilot Chat / Governance Auditor Sidecar */
+.gt-choice-group{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+.gt-choice-item{display:flex;align-items:flex-start;gap:.6rem;padding:.6rem .75rem;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.gt-choice-item input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+
+.gt-delta-pos{color:var(--green);background:var(--green-tint);padding:.1rem .45rem;border-radius:4px;font-weight:700;font-variant-numeric:tabular-nums}
+.gt-delta-neg{color:var(--red);background:var(--red-tint);padding:.1rem .45rem;border-radius:4px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.gt-stacked-bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#e5e7eb;margin:.5rem 0}
+.gt-stacked-bar>span{height:100%}
+.gt-timeline-row{display:grid;grid-template-columns:160px 1fr 90px;gap:.75rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.gt-timeline-track{height:12px;background:#e5e7eb;border-radius:99px;position:relative;overflow:hidden}
+.gt-timeline-fill{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:99px}
+
+.gt-score-item{display:flex;justify-content:space-between;align-items:center;padding:.65rem .85rem;border:1px solid var(--line);border-radius:6px;margin-bottom:.5rem;background:#fff}
+.gt-score-item.pass{border-left:5px solid var(--green)}
+.gt-score-item.fail{border-left:5px solid var(--red)}
+
+/* AI Chat Sidecar (Local / Gemini / Copilot Studio) & RACI Governance Audit Findings */
+.gt-sidecar{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;padding:1rem;box-shadow:0 4px 16px rgba(11,12,12,.08);text-align:left}
+.gt-chat-thread{display:flex;flex-direction:column;gap:.55rem;max-height:240px;overflow-y:auto;margin:.65rem 0;padding-right:.25rem}
+.gt-chat-user{align-self:flex-end;background:var(--blue);color:#fff;padding:.55rem .8rem;border-radius:10px 10px 2px 10px;font-size:.88rem;max-width:85%}
+.gt-chat-ai{align-self:flex-start;background:var(--subtle);border:1px solid var(--line);color:var(--ink);padding:.65rem .8rem;border-radius:10px 10px 10px 2px;font-size:.88rem;max-width:92%}
+.gt-citation{display:inline-block;margin-top:.4rem;font-size:.75rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:4px;padding:.1rem .45rem}
+.gt-pill-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.gt-pill-action{background:#fff;border:1.5px solid var(--blue);color:var(--blue);padding:.25rem .65rem;border-radius:99px;font-size:.8rem;font-weight:700;cursor:pointer}
+.gt-pill-action:hover{background:var(--blue-tint)}
+.gt-chat-composer{display:flex;gap:.45rem;margin-top:.65rem}
+.gt-chat-composer input{flex:1;padding:.45rem .65rem;border:2px solid var(--ink);border-radius:4px;font-size:.9rem}
+.gt-audit-finding{border-left:6px solid var(--amber);background:var(--amber-tint);padding:.7rem .85rem;border-radius:4px;margin-bottom:.5rem;text-align:left}
+.gt-audit-finding.pass{border-left-color:var(--green);background:var(--green-tint)}
+.frame.mobile .gt-timeline-row,.frame.mobile .gt-chat-composer{grid-template-columns:1fr;flex-direction:column}

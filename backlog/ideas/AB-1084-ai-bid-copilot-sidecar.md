@@ -28,3 +28,7 @@
         When the user asks the Co-Pilot to "Apply a 10% discount"
         Then the API rejects the mutation with HTTP 403 Forbidden ProblemDetails and explains the role restriction
 
+
+## 4. Copilot Studio Production Agent Blueprint (docs/copilot-studio/BID-COPILOT-AGENT-SPEC.md)
+- Include a complete, ready-to-paste **Microsoft Copilot Studio Agent Specification** (docs/copilot-studio/BID-COPILOT-AGENT-SPEC.md) defining: (1) Agent Name & System Instructions/Persona, (2) SharePoint Knowledge Connectors (historical estimates, lessons-learned logs, past RACI matrices, commercial playbooks), (3) Typed MCP Action Tools (POST /mcp from AB-1062), and (4) RBAC & Zero-Arithmetic Guardrails so Copilot Studio delegates all GBP math to PricingCalculator. Render .gt-citation source pills in .gt-chat-ai bubbles.
+

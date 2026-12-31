@@ -29,3 +29,10 @@
 - **File Upload Dropzone (.gt-file-drop):** Supports both accessible <input type="file"> click and drag-and-drop with #CBE2FA active highlight and file-name confirmation badge.
 - **Export Actions (.gt-export-bar):** Use .gt-btn.secondary with leading download glyph (&darr; Export CSV, &darr; Export Markdown)—never primary green CTA.
 
+
+## 6. Extended Domain, AI Chat Co-Pilot & Governance Auditor Recipes
+- **Radio & Checkbox Choice Cards (.gt-choice-group, .gt-choice-item):** For T&M vs. Fixed Price selection (AB-1053) and Commercial Assumptions (AB-1071).
+- **AI Co-Pilot Chat Sidecar (AB-1084 — Local Rules / Gemini QA / Copilot Studio Prod):** .gt-sidecar containing .gt-chat-thread (.gt-chat-user, .gt-chat-ai, .gt-citation SharePoint/rule source pill), .gt-pill-action one-click mutation/audit pills, and .gt-chat-composer (hidden in .ro read-only mode).
+- **AI Governance Audit Findings (AB-1054C):** .gt-audit-finding (amber warning) / .gt-audit-finding.pass (green passed) with left-aligned bulleted findings and spaced .gt-badge pills (UI-16).
+- **Comparison Deltas, Stacked Bars, Timelines & Scorecards:** .gt-delta-pos/.gt-delta-neg (AB-1058), .gt-stacked-bar & .gt-timeline-row (AB-1096, AB-1063, AB-1080), and .gt-score-item.pass/.fail (AB-1077).
+

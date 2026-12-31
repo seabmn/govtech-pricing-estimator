@@ -124,6 +124,36 @@
       </div>
       <nav class="gt-pagination" aria-label="Pagination"><button class="gt-page-btn" data-i18n="prevBtn">&larr; Previous</button><button class="gt-page-btn active" aria-current="page">1</button><button class="gt-page-btn">2</button><button class="gt-page-btn" data-i18n="nextBtn">Next &rarr;</button></nav>
     </section>
+    <section class="gt-card">
+      <h2>5. Extended Domain Components, AI Bid Co-Pilot Chat &amp; RACI Governance Auditor</h2>
+      <div class="gt-grid-2" style="margin-bottom:1rem">
+        <div>
+          <div class="gt-choice-group">
+            <label class="gt-choice-item"><input type="radio" name="cm" checked><div><strong>Fixed Price (15% Contingency)</strong><div class="gt-hint">Supplier carries delivery risk with milestone payment gates</div></div></label>
+            <label class="gt-choice-item"><input type="radio" name="cm"><div><strong>Time &amp; Materials (0% Contingency)</strong><div class="gt-hint">Billed on actual verified SFIA days</div></div></label>
+          </div>
+          <div style="margin-bottom:.65rem"><span class="gt-delta-pos">+3.4% Margin</span> <span class="gt-delta-neg">-&pound;4,250.00 Variance</span></div>
+          <div class="gt-stacked-bar" aria-label="Workstream Spend Distribution"><span style="width:25%;background:#1d70b8" title="Discovery 25%"></span><span style="width:45%;background:#00703c" title="Alpha 45%"></span><span style="width:20%;background:#f47738" title="Beta 20%"></span><span style="width:10%;background:#505a5f" title="Live 10%"></span></div>
+          <div class="gt-timeline-row"><strong>Alpha Phase</strong><div class="gt-timeline-track"><div class="gt-timeline-fill" style="left:20%;width:45%"></div></div><span class="gt-num">30 days</span></div>
+          <div style="margin-top:.85rem">
+            <div class="gt-score-item pass"><span>Gross Margin &ge; 25.0% (28.4%)</span><span class="gt-badge green">PASS</span></div>
+            <div class="gt-audit-finding"><span class="gt-badge amber">RACI Audit Warning</span><strong>Beta GDS Service Assessment</strong> is missing an <em>Accountable (A)</em> owner.</div>
+          </div>
+        </div>
+        <aside class="gt-sidecar" aria-label="AI Bid Co-Pilot Sidecar">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><strong>AI Bid Co-Pilot &amp; Omission Reviewer</strong><span class="gt-badge blue">Copilot Studio / MCP</span></div>
+          <div id="chatThread" class="gt-chat-thread" aria-live="polite">
+            <div class="gt-chat-user">Add 10 Senior Dev days to Alpha and check past lessons learned.</div>
+            <div class="gt-chat-ai">Added <strong>10 Senior Dev days (&pound;6,500.00)</strong> to Alpha via <code>PricingCalculator</code>.<br>Historical check: Similar GDS Beta bids failed assessment without dedicated QA coverage.<br><span class="gt-citation">Source: 2025-GDS-Beta-Lessons-Learned.docx (SharePoint)</span><div class="gt-pill-row gt-mut"><button type="button" class="gt-pill-action" onclick="sendChat('Apply fix: +5 QA Tester days in Beta')">+ Apply: 5 QA Days in Beta</button><button type="button" class="gt-pill-action" onclick="sendChat('Audit RACI governance')">Run RACI Audit</button></div></div>
+          </div>
+          <form class="gt-chat-composer gt-mut" onsubmit="event.preventDefault();const inp=document.getElementById('chatIn');if(inp.value.trim()){sendChat(inp.value.trim());inp.value=''}">
+            <label for="chatIn" style="position:absolute;left:-9999px">Ask AI Bid Co-Pilot</label>
+            <input id="chatIn" type="text" placeholder="e.g. Add 5 UX Designer days to Discovery...">
+            <button type="submit" class="gt-btn primary">Send</button>
+          </form>
+        </aside>
+      </div>
+    </section>
   </main>
   <footer class="gt-footer" data-i18n="footerTxt">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
 </div>
@@ -155,6 +185,7 @@ function showToast(file){
   b.style.display="flex";
   b.focus();
 }
-</script>
+function sendChat(txt){const t=document.getElementById("chatThread");t.insertAdjacentHTML("beforeend",`<div class="gt-chat-user">${txt}</div><div class="gt-chat-ai">Executed via domain service: <strong>${txt}</strong>. Totals recalculated (&pound;28,000.00 Net).<br><span class="gt-citation">Source: PricingCalculator + Historical Bid Archive</span></div>`);t.scrollTop=t.scrollHeight}</script>
 </body>
 </html>
+

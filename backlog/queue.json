@@ -1,8 +1,8 @@
 ﻿{
     "dailyCapPerModel":  450,
     "models":  [
-                   "google/gemini-3.5-flash-lite",
-                   "google/gemini-3.1-flash-lite"
+                   "google/gemini-3.1-flash-lite",
+                   "google/gemini-3.5-flash-lite"
                ],
     "items":  [
                   {
@@ -423,6 +423,6 @@
                       "lastReason":  ""
                   }
               ],
-    "utilityModel":  "google/gemini-3.5-flash-lite",
-    "escalationModel":  "google/gemini-3.1-flash-lite"
+    "utilityModel":  "google/gemini-3.1-flash-lite",
+    "escalationModel":  "google/gemini-3.5-flash-lite"
 }

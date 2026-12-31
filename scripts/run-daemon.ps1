@@ -470,7 +470,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $runStartedUtc = [DateTime]::UtcNow
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
-    $runModel = if ($attempt -ge 2 -and $config.escalationModel) { $config.escalationModel } else { $model }
+    $runModel = if (($nextItem.status -eq "pending" -or $attempt -ge 2) -and $config.escalationModel) { $config.escalationModel } else { $model }
     $tmp = "overnight-logs\$($nextItem.id)-last.log";     if ($nextItem.status -eq "idea") {
         New-Item -ItemType Directory -Force -Path "backlog\drafts" | Out-Null
         $ideaFile = Get-Item $nextItem.spec
@@ -703,6 +703,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

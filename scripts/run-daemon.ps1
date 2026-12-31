@@ -77,7 +77,7 @@ function Get-ProviderErrorClassification {
     if ($LogText -match "PerMinute|RequestsPerMinute|TokensPerMinute|rate limit|Too Many Requests") {
         return "rpm_tpm"
     }
-    if ($LogText -match "Error:.*(500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded|UnknownError|Unexpected server error)") {
+    if ($LogText -match "Error:.*(500 Internal|502 Bad Gateway|503 Service|504 Gateway|UNAVAILABLE|overloaded|high demand|try again later|UnknownError|Unexpected server error)") {
         return "upstream_5xx"
     }
     if ($LogText -match "Error:.*(429|RESOURCE_EXHAUSTED|quota)") {
@@ -704,6 +704,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

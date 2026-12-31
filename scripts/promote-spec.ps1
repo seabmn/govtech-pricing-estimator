@@ -1,6 +1,6 @@
-param([Parameter(Mandatory=$true)][string]$Id, [int]$Priority = 1)
+﻿param([Parameter(Mandatory=$true)][string]$Id, [int]$Priority = 1)
 Set-Location "$PSScriptRoot\.."
-$draft = Get-ChildItem "backlog\drafts\$Id*.md" -ErrorAction SilentlyContinue | Select-Object -First 1
+$draft = Get-ChildItem "backlog\drafts\$Id*.md" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike "*-spec-critique.md" } | Select-Object -First 1
 if (-not $draft) { throw "Draft not found in backlog/drafts/ for $Id" }
 $raw = Get-Content $draft.FullName -Raw
 if ($raw -match "NEEDS HUMAN DECISION") { throw "ABORTED: $Id still has 'NEEDS HUMAN DECISION'. Resolve open questions first." }
@@ -31,3 +31,4 @@ if (-not $found) {
 }
 $q | ConvertTo-Json -Depth 6 | Set-Content -Path "backlog\queue.json" -Encoding UTF8
 Write-Host "[PROMOTED] $Id -> $readyDest (status: pending, priority: $Priority)" -ForegroundColor Green
+

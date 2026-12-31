@@ -112,21 +112,41 @@
   </main>
   <footer class="gt-footer">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
 </div>
-<script>function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}const I18N={
+<script>
+const I18N={
   "en-GB":{t:"GovTech Commercial Pricing & Bid Estimator",b1:"Estimate Builder",b2:"Saved Estimates",b3:"SFIA Rate Card (Admin)",b4:"RACI Assurance",roleLbl:"Active Role",langLbl:"Language",errHdr:"There is a problem",saveBtn:"Save Estimate (CTA)",subLbl:"Subtotal",conLbl:"Contingency (15%)",vatLbl:"VAT (20%)",estTitle:"Estimate Title"},
   "cy-GB":{t:"Amcangyfrif Prisio a Bidio GovTech",b1:"Adeiladwr Amcangyfrif",b2:"Amcangyfrifon a Gadwyd",b3:"Cerdyn Cyfradd SFIA (Gweinyddol)",b4:"Sicrwydd RACI",roleLbl:"R\u00F4l Defnyddiwr",langLbl:"Iaith",errHdr:"Mae yna broblem",saveBtn:"Cadw'r Amcangyfrif",subLbl:"Is-gyfanswm",conLbl:"Wrth gefn (15%)",vatLbl:"TAW (20%)",estTitle:"Teitl yr Amcangyfrif"},
   "gd-GB":{t:"Measgaiche Pr\u00ECsean is Tagraidh GovTech",b1:"Neach-togail Measgaiche",b2:"Measgaichean S\u00E0bhailte",b3:"Cairt Reata SFIA (Rianachd)",b4:"Dearbhadh RACI",roleLbl:"Dreuchd Gn\u00EComhach",langLbl:"C\u00E0nan",errHdr:"Tha duilgheadas ann",saveBtn:"S\u00E0bhail am Measgaiche",subLbl:"Fo-iomlan",conLbl:"C\u00F9l-taic (15%)",vatLbl:"CBL (20%)",estTitle:"Tiotal a' Mheasgaiche"}
 };
+function setVp(m){
+  document.getElementById("frame").classList.toggle("mobile",m==="m");
+  document.getElementById("bMob").classList.toggle("active",m==="m");
+  document.getElementById("bDesk").classList.toggle("active",m!=="m");
+}
 function setLang(l){
   const d=I18N[l]||I18N["en-GB"];
   document.documentElement.lang=l;
   document.querySelector(".gt-brand span").textContent=d.t;
   const btns=document.querySelectorAll("#gNav button");
   btns[0].textContent=d.b1;btns[1].textContent=d.b2;btns[2].textContent=d.b3;btns[3].textContent=d.b4;
-  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k]});
-}function setRole(r){const ro=r==="BidViewer";document.getElementById("frame").classList.toggle("ro",ro);document.getElementById("roBanner").style.display=ro?"block":"none";document.querySelectorAll("main input,main select").forEach(e=>e.disabled=ro)}function showToast(msg){const b=document.getElementById("toastBanner");document.getElementById("toastText").textContent=msg;b.style.display="flex";b.focus()}</script>
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k];});
+}
+function setRole(r){
+  const ro=r==="BidViewer";
+  document.getElementById("frame").classList.toggle("ro",ro);
+  document.getElementById("roBanner").style.display=ro?"block":"none";
+  document.querySelectorAll("main input,main select").forEach(e=>e.disabled=ro);
+}
+function showToast(msg){
+  const b=document.getElementById("toastBanner");
+  document.getElementById("toastText").textContent=msg;
+  b.style.display="flex";
+  b.focus();
+}
+</script>
 </body>
 </html>
+
 
 
 

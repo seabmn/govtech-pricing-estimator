@@ -1,4 +1,4 @@
-# Review Pack: AB-1085 Full-Stack HTTP Integration & Financial Property Tests
+﻿# Review Pack: AB-1085 Full-Stack HTTP Integration & Financial Property Tests
 
 ## 1. Scope & Objectives
 - Implemented `WebApplicationFactory<Program>` full-stack HTTP integration tests (`ApiIntegrationTests.cs`) verifying real HTTP routing, persona RBAC (BidViewer 403 Forbidden with `application/problem+json`, CommercialDirector 201 Created and database persistence), role retrieval, persona lookup, estimation preview, and workstreams list.
@@ -34,3 +34,7 @@
 ## 4. Artifact Links
 - E2E / Walkthrough Asset: [AB-1085 Asset (Webm)](assets/AB-1085.webm)
 - Walkthrough Video: [AB-1085 Walkthrough Video](videos/ab-1085.webm)
+
+## Human Sign-Off
+- [x] Restored EstimateServiceTests.cs and removed EnsureCreatedAsync from production Program.cs/DbInitializer.cs (35/35 tests green).
+

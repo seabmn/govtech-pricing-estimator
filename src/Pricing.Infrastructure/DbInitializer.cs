@@ -9,25 +9,7 @@ public static class DbInitializer
     {
         if (context.Database.IsRelational())
         {
-            if (context.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
-            {
-                await context.Database.EnsureCreatedAsync(cancellationToken);
-            }
-            else
-            {
-                try
-                {
-                    await context.Database.MigrateAsync(cancellationToken);
-                }
-                catch
-                {
-                    await context.Database.EnsureCreatedAsync(cancellationToken);
-                }
-            }
-        }
-        else
-        {
-            await context.Database.EnsureCreatedAsync(cancellationToken);
+            await context.Database.MigrateAsync(cancellationToken);
         }
 
         // 1. Ensure a default RateCardVersion (v1.0) exists
@@ -125,12 +107,11 @@ public static class DbInitializer
             await context.SaveChangesAsync(cancellationToken);
         }
 
-        if (!context.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true && !await context.Estimates.AnyAsync(cancellationToken))
+        if (!await context.Estimates.AnyAsync(cancellationToken))
         {
             var estimate1 = new Estimate
             {
                 Id = Guid.NewGuid(),
-                RowVersion = new byte[8],
                 Title = "GOV.UK Digital Service Standard Discovery & Alpha",
                 RateCardVersionId = defaultVersion.Id,
                 DiscountPercent = 0m,
@@ -149,7 +130,6 @@ public static class DbInitializer
             var estimate2 = new Estimate
             {
                 Id = Guid.NewGuid(),
-                RowVersion = new byte[8],
                 Title = "HMRC Public Service Beta & Live Implementation",
                 RateCardVersionId = defaultVersion.Id,
                 DiscountPercent = 5m,

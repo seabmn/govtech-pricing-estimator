@@ -71,21 +71,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<EstimatorDbContext>();
     if (app.Configuration.GetValue<bool>("Database:AutoMigrateOnStartup"))
     {
-        if (db.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
-        {
-            await db.Database.EnsureCreatedAsync();
-        }
-        else
-        {
-            try
-            {
-                await db.Database.MigrateAsync();
-            }
-            catch
-            {
-                await db.Database.EnsureCreatedAsync();
-            }
-        }
+        await db.Database.MigrateAsync();
     }
     await DbInitializer.SeedAsync(db);
 }

@@ -1,8 +1,12 @@
-﻿param location string = resourceGroup().location
-param appServiceName string = 'pricing-app-${uniqueString(resourceGroup().id)}'
-param sqlServerName string = 'pricing-sql-${uniqueString(resourceGroup().id)}'
-param sqlDatabaseName string = 'PricingDb'
-param appInsightsName string = 'pricing-ai-${uniqueString(resourceGroup().id)}'
+﻿@description('Azure region for UK Public Sector sovereign hosting')
+param location string = 'uksouth'
+param appServicePlanName string = 'asp-govtech-pricing-prod'
+param webAppName string = 'app-govtech-pricing-prod'
+param sqlServerName string = 'sql-govtech-pricing-prod'
+param sqlDatabaseName string = 'GovTechEstimator'
+param appInsightsName string = 'appi-govtech-pricing-prod'
+param entraAdminLogin string
+param entraAdminObjectId string
 
 resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
   name: appInsightsName
@@ -13,49 +17,85 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
   }
 }
 
-resource appServicePlan 'Microsoft.Web/serverfarms@2021-03-01' = {
-  name: 'pricing-asp'
+resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
+  name: sqlServerName
   location: location
-  sku: {
-    name: 'S1'
+  properties: {
+    minimalTlsVersion: '1.2'
+    publicNetworkAccess: 'Enabled'
+    administrators: {
+      administratorType: 'ActiveDirectory'
+      azureADOnlyAuthentication: true
+      login: entraAdminLogin
+      sid: entraAdminObjectId
+      tenantId: subscription().tenantId
+    }
   }
 }
 
-resource appService 'Microsoft.Web/sites@2021-03-01' = {
-  name: appServiceName
+resource allowAzureServices 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = {
+  parent: sqlServer
+  name: 'AllowAllWindowsAzureIps'
+  properties: {
+    startIpAddress: '0.0.0.0'
+    endIpAddress: '0.0.0.0'
+  }
+}
+
+resource sqlDb 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
+  parent: sqlServer
+  name: sqlDatabaseName
+  location: location
+  sku: {
+    name: 'Basic'
+    tier: 'Basic'
+  }
+}
+
+resource appServicePlan 'Microsoft.Web/serverfarms@2023-12-01' = {
+  name: appServicePlanName
+  location: location
+  sku: {
+    name: 'B1'
+    tier: 'Basic'
+  }
+  kind: 'linux'
+  properties: {
+    reserved: true
+  }
+}
+
+resource webApp 'Microsoft.Web/sites@2023-12-01' = {
+  name: webAppName
   location: location
   identity: {
     type: 'SystemAssigned'
   }
   properties: {
     serverFarmId: appServicePlan.id
+    httpsOnly: true
     siteConfig: {
+      linuxFxVersion: 'DOTNETCORE|10.0'
+      alwaysOn: true
+      ftpsState: 'Disabled'
+      minTlsVersion: '1.2'
       appSettings: [
         {
-          name: 'APPINSIGHTS_INSTRUMENTATIONKEY'
-          value: appInsights.properties.InstrumentationKey
+          name: 'ASPNETCORE_ENVIRONMENT'
+          value: 'Production'
+        }
+        {
+          name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+          value: appInsights.properties.ConnectionString
+        }
+        {
+          name: 'ConnectionStrings__DefaultConnection'
+          value: 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainName},1433;Database=${sqlDatabaseName};Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False;'
         }
       ]
     }
   }
 }
 
-resource sqlServer 'Microsoft.Sql/servers@2021-11-01' = {
-  name: sqlServerName
-  location: location
-  properties: {
-    administrators: {
-      azureADOnlyAuthentication: true
-    }
-  }
-}
-
-resource sqlDatabase 'Microsoft.Sql/servers/databases@2021-11-01' = {
-  parent: sqlServer
-  name: sqlDatabaseName
-  location: location
-  sku: {
-    name: 'Basic'
-  }
-}
-
+output webAppUrl string = 'https://${webApp.properties.defaultHostName}'
+output principalId string = webApp.identity.principalId

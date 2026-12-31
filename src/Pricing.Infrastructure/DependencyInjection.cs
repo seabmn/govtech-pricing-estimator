@@ -12,26 +12,11 @@ public static class InfrastructureDependencyInjection
     {
         services.AddHttpContextAccessor();
         services.AddScoped<AuditInterceptor>();
-        
-        var connString = configuration.GetConnectionString("DefaultConnection") 
-            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-
-        var useSqlite = configuration.GetValue<bool>("Database:UseSqlite") || 
-                        connString.Contains("DataSource", StringComparison.OrdinalIgnoreCase) ||
-                        connString.Contains("Data Source", StringComparison.OrdinalIgnoreCase);
-
         services.AddDbContext<EstimatorDbContext>((sp, options) =>
-        {
-            if (useSqlite)
-            {
-                options.UseSqlite(connString);
-            }
-            else
-            {
-                options.UseSqlServer(connString, sqlOptions => sqlOptions.EnableRetryOnFailure());
-            }
-            options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
-        });
+            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection") 
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found."),
+                sqlOptions => sqlOptions.EnableRetryOnFailure())
+            .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IWorkstreamRepository, WorkstreamRepository>();

@@ -32,3 +32,9 @@
 - **Logical Fieldsets & Proportional Input Sizing:** Group 5+ inputs using `<fieldset class="gt-fieldset">` + `<legend class="gt-legend">`, and size short numeric fields proportionally (`.gt-w-5`, `.gt-w-10`, `.gt-w-20`) rather than stretching every input 100% wide.
 - **Summary Lists & Pagination:** Use `.gt-summary-list` (Key / Value / Change link) for assurance/lock reviews and `.gt-pagination` for registers exceeding 10 rows.
 
+
+## 6. Role Security-Trimming, Trilingual Layout & File I/O Rules
+- **Security-Trimming:** Navigation items and action buttons must security-trim dynamically when Active Role changes (BidViewer hides mutating actions and Commercial-Director-only tabs; DeliveryManager hides Publish Rate Card and Delete).
+- **Trilingual Text Expansion (en-GB, cy-GB, gd-GB):** Welsh and Scottish Gaelic labels are ~15–25% longer than English; buttons and nav tabs must wrap or collapse cleanly without clipping.
+- **File Upload & Export:** Use .gt-file-drop for CSV imports (AB-1078) and .gt-btn.secondary (↓ Export CSV / ↓ Export Markdown) for exports (AB-1055).
+

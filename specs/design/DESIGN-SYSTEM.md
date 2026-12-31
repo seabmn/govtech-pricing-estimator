@@ -23,3 +23,9 @@
 - **Proportional Widths:** Add `.gt-w-5` (percentages/days), `.gt-w-10` (dates/codes), or `.gt-w-20` (titles) alongside `.gt-input`.
 - **Summary List & Pagination:** Use `.gt-summary-list` / `.gt-summary-row` and `.gt-pagination` / `.gt-page-btn`.
 
+
+## 5. Security-Trimming, File Upload & Export Recipes
+- **Role Security-Trimming (.ro / UI-15):** Tag mutating buttons/uploads with .gt-mut and Commercial-Director-only nav/actions with .gt-comm-only. When BidViewer is active, hide .gt-mut/.gt-comm-only, disable inputs, and show .gt-inset read-only notice.
+- **File Upload Dropzone (.gt-file-drop):** Supports both accessible <input type="file"> click and drag-and-drop with #CBE2FA active highlight and file-name confirmation badge.
+- **Export Actions (.gt-export-bar):** Use .gt-btn.secondary with leading download glyph (&darr; Export CSV, &darr; Export Markdown)—never primary green CTA.
+

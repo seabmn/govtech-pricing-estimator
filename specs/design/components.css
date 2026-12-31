@@ -118,3 +118,12 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 .gt-pagination{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
 .gt-page-btn{padding:.4rem .75rem;border:1px solid var(--line);background:#fff;color:var(--blue);font-weight:700;border-radius:4px;cursor:pointer;min-height:38px}
 .gt-page-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Role Security-Trimming & Read-Only State (UI-15) */
+.ro .gt-mut{display:none!important}
+.ro .gt-comm-only{display:none!important}
+
+/* File Upload (Click + Drag-and-Drop) & Export Buttons */
+.gt-file-drop{border:2px dashed var(--blue);background:var(--subtle);border-radius:8px;padding:1.25rem;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.gt-file-drop:hover,.gt-file-drop.active{background:#cbe2fa;border-style:solid}
+.gt-export-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}

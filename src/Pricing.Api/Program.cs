@@ -86,6 +86,8 @@ app.UseHttpsRedirection();
 
 app.UseExceptionHandler();
 
+app.UseStaticFiles();
+
 app.Use(async (context, next) =>
 {
     context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
@@ -104,5 +106,7 @@ app.MapControllers();
 
 app.MapHealthChecks("/health/live");
 app.MapHealthChecks("/health/ready");
+
+app.MapFallbackToFile("index.html");
 
 await app.RunAsync();

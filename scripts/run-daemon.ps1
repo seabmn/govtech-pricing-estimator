@@ -5,6 +5,7 @@ param(
     [string]$PolicyPath = "scripts/daemon-policy.json"
 )
 
+$ErrorActionPreference = "Continue"
 Set-Location "$PSScriptRoot\.."
 Start-Service MSSQLSERVER -ErrorAction SilentlyContinue
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
@@ -703,6 +704,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

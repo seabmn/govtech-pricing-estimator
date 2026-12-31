@@ -344,7 +344,7 @@
                   {
                       "id":  "AB-1100",
                       "priority":  2,
-                      "status":  "ESCALATED",
+                      "status":  "pending",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1100-reprice-to-latest-rate-card",
                       "spec":  "backlog/ready/AB-1100-reprice-estimate-to-latest-rate-card.md",
@@ -354,7 +354,7 @@
                       "retries":  0,
                       "lastModel":  "google/gemini-3.1-flash-lite",
                       "claimedAtUtc":  "2026-12-31T18:07:58.1053016Z",
-                      "lastReason":  "story_timeout"
+                      "lastReason":  "session_resume"
                   },
                   {
                       "id":  "AB-1055",

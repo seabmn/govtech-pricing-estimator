@@ -19,7 +19,7 @@ public class SqliteTestEstimatorDbContext : EstimatorDbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<Estimate>().Property(e => e.RowVersion).IsRowVersion(false).ValueGeneratedNever();
+        modelBuilder.Entity<Estimate>().Property(e => e.RowVersion).ValueGeneratedNever();
     }
 }
 
@@ -129,4 +129,5 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(created.GrossTotal, fetched.GrossTotal);
     }
 }
+
 

@@ -1,4 +1,4 @@
-{
+﻿{
     "dailyCapPerModel":  450,
     "models":  [
                    "google/gemini-3.1-flash-lite",
@@ -99,35 +99,38 @@
                   {
                       "id":  "AB-1052",
                       "priority":  3,
-                      "status":  "idea",
+                      "status":  "pending",
                       "branch":  "feat/AB-1052-blended-rates-margin",
-                      "spec":  "backlog/ideas/AB-1052-blended-rates-margin.md",
+                      "spec":  "backlog/ready/AB-1052-blended-rates-margin.md",
                       "port":  5052,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  "",
                       "blockedBy":  [
 
                                     ],
                       "baseBranch":  "epic/AB-1052-commercial-core",
-                      "type":  "fullstack"
+                      "type":  "fullstack",
+                      "claimedAtUtc":  "2026-12-31T17:48:48.3496825Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "lastReason":  "spec_critic_passed"
                   },
                   {
                       "id":  "AB-1053",
                       "priority":  4,
-                      "status":  "idea",
+                      "status":  "pending",
                       "branch":  "feat/AB-1053-tm-vs-fixed-price",
-                      "spec":  "backlog/ideas/AB-1053-tm-vs-fixed-price.md",
+                      "spec":  "backlog/ready/AB-1053-tm-vs-fixed-price.md",
                       "port":  5053,
                       "needsAiReview":  true,
-                      "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  0,
-                      "lastReason":  "",
                       "blockedBy":  [
 
                                     ],
                       "baseBranch":  "epic/AB-1052-commercial-core",
-                      "type":  "fullstack"
+                      "type":  "fullstack",
+                      "claimedAtUtc":  "2026-12-31T17:50:40.7136261Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "lastReason":  "spec_critic_passed"
                   },
                   {
                       "id":  "AB-1061",
@@ -322,7 +325,7 @@
                   {
                       "id":  "AB-1101",
                       "priority":  1,
-                      "status":  "in_progress",
+                      "status":  "merged",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1101-editable-draft-rate-cards",
                       "spec":  "backlog/ready/AB-1101-editable-draft-rate-card-workflow.md",
@@ -331,21 +334,23 @@
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  0,
-                      "lastReason":  "upstream_5xx",
+                      "lastReason":  "auto_merged_to_epic",
                       "claimedAtUtc":  "2026-12-31T17:11:19.0825566Z"
                   },
                   {
                       "id":  "AB-1100",
                       "priority":  2,
-                      "status":  "idea",
+                      "status":  "pending",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1100-reprice-to-latest-rate-card",
-                      "spec":  "backlog/ideas/AB-1100-reprice-estimate-to-latest-rate-card.md",
+                      "spec":  "backlog/ready/AB-1100-reprice-estimate-to-latest-rate-card.md",
                       "port":  5070,
                       "type":  "fullstack",
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-31T17:47:10.8851057Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "lastReason":  "spec_critic_passed"
                   },
                   {
                       "id":  "AB-1055",

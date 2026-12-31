@@ -4,11 +4,11 @@ using Pricing.Api;
 
 namespace Pricing.Tests;
 
-public class SpaFallbackTests : IClassFixture<WebApplicationFactory<Program>>
+public class SpaFallbackTests : IClassFixture<CustomWebApplicationFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly CustomWebApplicationFactory _factory;
 
-    public SpaFallbackTests(WebApplicationFactory<Program> factory)
+    public SpaFallbackTests(CustomWebApplicationFactory factory)
     {
         _factory = factory.WithWebHostBuilder(builder =>
         {
@@ -31,3 +31,4 @@ public class SpaFallbackTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("<app-root></app-root>", html);
     }
 }
+

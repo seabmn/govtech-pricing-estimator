@@ -63,7 +63,7 @@
       <div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1rem">
         <button class="gt-btn gt-mut" data-i18n="saveBtn">Save Estimate (CTA)</button>
         <button class="gt-btn primary gt-mut" data-i18n="priBtn">Primary Action</button>
-        <button class="gt-btn secondary" data-i18n="secBtn">Secondary / Cancel</button>
+        <button class="gt-btn secondary" data-i18n="secBtn">Discard changes</button>
         <button class="gt-btn destructive gt-comm-only" data-i18n="delBtn">Delete Bid</button>
         <button class="gt-btn" disabled data-i18n="savIng">Saving&hellip;</button>
       </div>
@@ -108,7 +108,8 @@
       </div>
       <div class="gt-grid-2" style="margin-bottom:1rem">
         <div class="gt-drag-card" draggable="true" ondragstart="this.classList.add('dragging');document.body.classList.add('gt-is-dragging')" ondragend="this.classList.remove('dragging');document.body.classList.remove('gt-is-dragging')"><strong data-i18n="dragTitle">Draggable Role Card: Principal Architect</strong><div style="font-size:.85rem;color:var(--muted)" class="gt-num">&pound;850.00 / day &bull; SFIA Level 6</div></div>
-        <div class="gt-drop-zone" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="event.preventDefault();this.classList.remove('active');this.querySelector('strong').textContent='Principal Architect -> Discovery!'"><strong data-i18n="dropTitle">Active Workstream Drop Zone</strong><div style="font-size:.85rem;color:var(--muted)" data-i18n="dropHint">Lift the card on the left to illuminate all valid targets, then hover to intensify</div></div>
+        <div class="gt-drop-zone gt-desktop-only" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="event.preventDefault();this.classList.remove('active');this.querySelector('strong').textContent='Principal Architect -> Discovery!'"><strong data-i18n="dropTitle">Active Workstream Drop Zone</strong><div style="font-size:.85rem;color:var(--muted)" data-i18n="dropHint">Lift the card on the left to illuminate all valid targets, then hover to intensify</div></div>
+        <div class="gt-card gt-mobile-only gt-mut" style="margin:0"><label class="gt-label" for="mTargetWs">Mobile Touch Alternative (UI-02): Target Workstream</label><div style="display:flex;gap:.5rem;margin-top:.4rem"><select id="mTargetWs" class="gt-select"><option>Discovery</option><option>Alpha</option><option>Beta</option><option>Live</option></select><button type="button" class="gt-btn" onclick="showToast('Added Principal Architect to '+document.getElementById('mTargetWs').value)">+ Add</button></div></div>
       </div>
       <details class="gt-accordion" open><summary><span data-i18n="accTitle">Accordion: Commercial Calculation Rules &amp; Audit Notes</span><span>&#9662;</span></summary><div class="gt-acc-body" data-i18n="accBody">Contingency applies to Subtotal first, Discretionary Discount applies second, and 20% UK VAT applies to Net Total.</div></details>
       <table class="gt-table">
@@ -185,7 +186,8 @@ function showToast(file){
   b.style.display="flex";
   b.focus();
 }
-function sendChat(txt){const t=document.getElementById("chatThread");t.insertAdjacentHTML("beforeend",`<div class="gt-chat-user">${txt}</div><div class="gt-chat-ai">Executed via domain service: <strong>${txt}</strong>. Totals recalculated (&pound;28,000.00 Net).<br><span class="gt-citation">Source: PricingCalculator + Historical Bid Archive</span></div>`);t.scrollTop=t.scrollHeight}</script>
+function sendChat(txt){const t=document.getElementById("chatThread");t.insertAdjacentHTML("beforeend",`<div class="gt-chat-user">${txt}</div><div class="gt-chat-ai">Executed via domain service: <strong>${txt}</strong>. Totals recalculated (\u00A328,000.00 Net).<br><span class="gt-citation">Source: PricingCalculator + Historical Bid Archive</span></div>`);t.scrollTop=t.scrollHeight}</script>
 </body>
 </html>
+
 

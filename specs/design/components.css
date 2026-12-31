@@ -160,3 +160,9 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 .gt-audit-finding{border-left:6px solid var(--amber);background:var(--amber-tint);padding:.7rem .85rem;border-radius:4px;margin-bottom:.5rem;text-align:left}
 .gt-audit-finding.pass{border-left-color:var(--green);background:var(--green-tint)}
 .frame.mobile .gt-timeline-row,.frame.mobile .gt-chat-composer{grid-template-columns:1fr;flex-direction:column}
+
+.gt-mobile-only{display:none}
+.frame.mobile .gt-desktop-only{display:none!important}
+.frame.mobile .gt-mobile-only{display:block!important}
+@media (max-width:767.98px){.gt-grid-4,.gt-grid-3,.gt-grid-2{grid-template-columns:1fr}.gt-desktop-only{display:none!important}.gt-mobile-only{display:block!important}}
+

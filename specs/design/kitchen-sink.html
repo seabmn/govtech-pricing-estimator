@@ -16,7 +16,7 @@
 </style>
 </head>
 <body>
-<div class="sim">
+<div class="sim" role="region" aria-label="Viewport Switcher">
   <strong>Global Design System Kitchen Sink:</strong>
   <button id="bDesk" class="active" onclick="setVp('d')">Desktop (1280px)</button>
   <button id="bMob" onclick="setVp('m')">Mobile (375px)</button>
@@ -33,14 +33,14 @@
       <button class="gt-burger" aria-expanded="false" data-i18n="menuBtn" onclick="const n=document.getElementById('gNav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">&#9776; Menu</button>
     </div>
   </header>
-  <div class="gt-phase"><span class="gt-badge blue">BETA</span><span data-i18n="phaseTxt">Global Design System v1.0 &mdash; Reusable Component Library</span></div>
+  <div class="gt-phase" role="region" aria-label="Service Phase"><span class="gt-badge blue">BETA</span><span data-i18n="phaseTxt">Global Design System v1.0 &mdash; Reusable Component Library</span></div>
   <nav id="gNav" class="gt-nav" aria-label="Primary">
     <button class="active" data-i18n="nav1">Estimate Builder</button>
     <button data-i18n="nav2">Saved Estimates</button>
     <button class="gt-comm-only" data-i18n="nav3">SFIA Rate Card (Admin)</button>
     <button data-i18n="nav4">RACI Assurance</button>
   </nav>
-  <main>
+  <main><h1 style="font-size:1.5rem;margin-bottom:1rem" data-i18n="appTitle">GovTech Commercial Pricing &amp; Bid Estimator</h1>
     <div id="toastBanner" class="gt-banner success" role="alert" tabindex="-1" style="display:none"><span id="toastText"></span><button class="gt-btn secondary" data-i18n="dismissBtn" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
     <div id="roBanner" class="gt-inset" style="display:none" data-i18n="roTxt">Read-Only Assurance Mode (UI-15): Mutating actions, file uploads, and admin tabs are security-trimmed for Bid Reviewer.</div>
 
@@ -189,5 +189,6 @@ function showToast(file){
 function sendChat(txt){const t=document.getElementById("chatThread");t.insertAdjacentHTML("beforeend",`<div class="gt-chat-user">${txt}</div><div class="gt-chat-ai">Executed via domain service: <strong>${txt}</strong>. Totals recalculated (\u00A328,000.00 Net).<br><span class="gt-citation">Source: PricingCalculator + Historical Bid Archive</span></div>`);t.scrollTop=t.scrollHeight}</script>
 </body>
 </html>
+
 
 

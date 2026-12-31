@@ -69,10 +69,10 @@ body.gt-is-dragging .gt-drop-zone.active{background:#cbe2fa;border:3px solid var
 .gt-banner.error{border-color:var(--red);background:var(--red-tint)}
 .gt-inset{border-left:8px solid #b1b4b6;background:var(--sec);padding:1rem 1.25rem;margin-bottom:1rem;text-align:left}
 .gt-badge{display:inline-block;padding:.15rem .55rem;border-radius:4px;font-size:.75rem;font-weight:700;white-space:nowrap;margin-right:.4rem}
-.gt-badge.blue{background:var(--blue-tint);color:var(--blue)}
-.gt-badge.green{background:var(--green-tint);color:var(--green)}
-.gt-badge.amber{background:var(--amber-tint);color:#b54708}
-.gt-badge.red{background:var(--red-tint);color:var(--red)}
+.gt-badge.blue{background:#d2e2f1;color:#144e81}
+.gt-badge.green{background:#cce2d8;color:#005a30}
+.gt-badge.amber{background:#fff7bf;color:#594d00}
+.gt-badge.red{background:#f6d7d2;color:#942514}
 details.gt-accordion{border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:.65rem}
 details.gt-accordion summary{padding:.8rem 1rem;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.gt-accordion summary:hover{background:var(--subtle)}
@@ -165,4 +165,5 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 .frame.mobile .gt-desktop-only{display:none!important}
 .frame.mobile .gt-mobile-only{display:block!important}
 @media (max-width:767.98px){.gt-grid-4,.gt-grid-3,.gt-grid-2{grid-template-columns:1fr}.gt-desktop-only{display:none!important}.gt-mobile-only{display:block!important}}
+
 

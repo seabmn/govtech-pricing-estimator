@@ -29,19 +29,20 @@ namespace Pricing.Infrastructure.Migrations
                 keyColumn: "Code",
                 keyValue: "CommercialDirector",
                 column: "CanRePrice",
-                value: false);
+                value: true);
 
             migrationBuilder.UpdateData(
                 table: "Personas",
                 keyColumn: "Code",
                 keyValue: "DeliveryManager",
                 column: "CanRePrice",
-                value: false);
+                value: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // [AllowDestructiveMigration] Rollback of added CanRePrice column
             migrationBuilder.DropColumn(
                 name: "CanRePrice",
                 table: "Personas");

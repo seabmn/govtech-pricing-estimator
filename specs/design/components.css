@@ -93,3 +93,28 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 .frame.mobile .gt-table td{border:0;padding:.2rem 0}
 
 
+
+/* GDS Error Summary (Top of Form with Jump Links) */
+.gt-error-summary{border:5px solid var(--red);background:#fff;padding:1.15rem 1.25rem;margin-bottom:1.25rem;text-align:left}
+.gt-error-summary h2{font-size:1.15rem;margin-bottom:.6rem;color:var(--ink)}
+.gt-error-summary ul{padding-left:1.25rem;margin:0}
+.gt-error-summary a{color:var(--red);font-weight:700;text-decoration:underline}
+
+/* Proportional Input Widths & Fieldsets */
+.gt-fieldset{border:0;margin-bottom:1.25rem;padding:0}
+.gt-legend{font-weight:700;font-size:1.05rem;margin-bottom:.75rem;display:block}
+.gt-w-5{max-width:110px}
+.gt-w-10{max-width:210px}
+.gt-w-20{max-width:380px}
+
+/* GDS Summary List (Key / Value / Action) */
+.gt-summary-list{border-top:1px solid var(--line);margin-bottom:1rem}
+.gt-summary-row{display:grid;grid-template-columns:1fr 2fr auto;gap:.75rem;padding:.65rem 0;border-bottom:1px solid var(--line);align-items:center}
+.gt-summary-key{font-weight:700;color:var(--ink)}
+.gt-summary-val{color:var(--muted)}
+.frame.mobile .gt-summary-row{grid-template-columns:1fr;gap:.2rem}
+
+/* Pagination */
+.gt-pagination{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
+.gt-page-btn{padding:.4rem .75rem;border:1px solid var(--line);background:#fff;color:var(--blue);font-weight:700;border-radius:4px;cursor:pointer;min-height:38px}
+.gt-page-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}

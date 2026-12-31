@@ -17,3 +17,9 @@
 ## 3. Design System Escalation Rule (For Feature Specs & AI Builders)
 - Every feature MUST assemble its UI from the components above without inventing ad-hoc CSS.
 - If a new feature requires a component not listed here (e.g., modal dialog, chart, or multi-step wizard), the agent MUST emit **`[DESIGN SYSTEM CHANGE REQUIRED]`** so the component is added to `_design-tokens.scss`, `components.css`, `DESIGN-SYSTEM.md`, and `kitchen-sink.html` **before** implementation begins.
+
+## 4. GDS Error Summary, Summary List & Pagination Recipes
+- **Error Summary:** `<div class="gt-error-summary" role="alert" tabindex="-1"><h2>There is a problem</h2><ul><li><a href="#field-id">Exact inline error message</a></li></ul></div>` (must match inline `.gt-err-msg` text word-for-word).
+- **Proportional Widths:** Add `.gt-w-5` (percentages/days), `.gt-w-10` (dates/codes), or `.gt-w-20` (titles) alongside `.gt-input`.
+- **Summary List & Pagination:** Use `.gt-summary-list` / `.gt-summary-row` and `.gt-pagination` / `.gt-page-btn`.
+

@@ -26,3 +26,9 @@
 - **Component CSS:** `specs/design/components.css`
 - **Component Catalog & Escalation Rule:** `specs/design/DESIGN-SYSTEM.md`
 - **Interactive Kitchen Sink:** `specs/design/kitchen-sink.html`
+
+## 5. GDS Form Validation & Complex Layout Standards
+- **Dual Error Reporting (Mandatory on 5+ Input Forms):** Always render BOTH a top **Error Summary** (`.gt-error-summary` with `role="alert"`, `tabindex="-1"`, and clickable `<a href="#field-id">` jump-links) AND matching **Inline Field Errors** (`.gt-field.error` + `.gt-err-msg` positioned *above* the input, below label/hint).
+- **Logical Fieldsets & Proportional Input Sizing:** Group 5+ inputs using `<fieldset class="gt-fieldset">` + `<legend class="gt-legend">`, and size short numeric fields proportionally (`.gt-w-5`, `.gt-w-10`, `.gt-w-20`) rather than stretching every input 100% wide.
+- **Summary Lists & Pagination:** Use `.gt-summary-list` (Key / Value / Change link) for assurance/lock reviews and `.gt-pagination` for registers exceeding 10 rows.
+

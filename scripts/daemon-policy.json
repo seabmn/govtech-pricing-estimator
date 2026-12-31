@@ -14,27 +14,28 @@
                                        "requireDotnet":  true,
                                        "requireClient":  true,
                                        "requireVideo":  true,
-                                       "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB with burned-in captions at top: 12px and 2500ms holds demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a '## Change & Deletion Rationale' section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
+                                       "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB with burned-in captions at top: 12px and 2500ms holds demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a '## Change & Deletion Rationale' section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
                                    },
                      "infra":  {
                                    "requireDotnet":  false,
                                    "requireClient":  false,
                                    "requireVideo":  false,
-                                   "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Implement and validate all infrastructure/IaC templates cleanly. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
+                                   "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Implement and validate all infrastructure/IaC templates cleanly. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
                                },
                      "backend":  {
                                      "requireDotnet":  true,
                                      "requireClient":  false,
                                      "requireVideo":  false,
-                                     "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Use DB {dbName}. Ensure dotnet build --warnaserror and dotnet test pass with zero warnings. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
+                                     "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Use DB {dbName}. Ensure dotnet build --warnaserror and dotnet test pass with zero warnings. Write specs/reviews/{id}-review-pack.md. Do NOT merge to master."
                                  },
                      "frontend":  {
                                       "requireDotnet":  false,
                                       "requireClient":  true,
                                       "requireVideo":  true,
-                                      "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md and .opencode/standards/*.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB with burned-in captions at top: 12px and 2500ms holds demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a '## Change & Deletion Rationale' section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
+                                      "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB with burned-in captions at top: 12px and 2500ms holds demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a '## Change & Deletion Rationale' section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
                                   }
                  },
     "maxStoryMinutes":  25,
     "idleTimeoutSeconds":  180
 }
+

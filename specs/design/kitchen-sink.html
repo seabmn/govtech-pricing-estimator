@@ -28,15 +28,15 @@
       <span>GovTech Commercial Pricing &amp; Bid Estimator</span>
     </div>
     <div class="gt-header-ctrls">
-      <div><label for="hRole">Active Role</label><select id="hRole" onchange="setRole(this.value)"><option>Commercial Director</option><option>Delivery Manager</option><option>Bid Reviewer (Read-Only)</option></select></div>
-      <div><label for="hLang">Language</label><select id="hLang" onchange="setLang(this.value)"><option value="en-GB">English (en-GB)</option><option value="cy-GB">Cymraeg (cy-GB)</option><option value="gd-GB">G&agrave;idhlig (gd-GB)</option></select></div>
+      <div><label for="hRole" data-i18n="roleLbl">Active Role</label><select id="hRole" onchange="setRole(this.value)"><option>Commercial Director</option><option>Delivery Manager</option><option>Bid Reviewer (Read-Only)</option></select></div>
+      <div><label for="hLang" data-i18n="langLbl">Language</label><select id="hLang" onchange="setLang(this.value)"><option value="en-GB">English (en-GB)</option><option value="cy-GB">Cymraeg (cy-GB)</option><option value="gd-GB">G&agrave;idhlig (gd-GB)</option></select></div>
       <button class="gt-burger" aria-expanded="false" onclick="const n=document.getElementById('gNav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">&#9776; Menu</button>
     </div>
   </header>
   <div class="gt-phase"><span class="gt-badge blue">BETA</span><span>Global Design System v1.0 &mdash; Reusable Component Library</span></div>
   <nav id="gNav" class="gt-nav" aria-label="Primary"><button class="active">Estimate Builder</button><button>Saved Estimates</button><button class="gt-comm-only">SFIA Rate Card (Admin)</button><button>RACI Assurance</button></nav>
   <main><div id="toastBanner" class="gt-banner success" role="alert" style="display:none"><span id="toastText"></span><button class="gt-btn secondary" onclick="this.parentElement.style.display='none'">Dismiss</button></div><div id="roBanner" class="gt-inset" style="display:none"><strong>Read-Only Assurance Mode (UI-15):</strong> Mutating actions, file uploads, and admin tabs are security-trimmed for Bid Reviewer.</div>
-    <div class="gt-error-summary" role="alert" tabindex="-1"><h2 id="err-title">There is a problem</h2><ul><li><a href="#fDisc">Discretionary discount must be 10% or less for Delivery Manager</a></li></ul></div>
+    <div class="gt-error-summary" role="alert" tabindex="-1"><h2 id="err-title" data-i18n="errHdr">There is a problem</h2><ul><li><a href="#fDisc">Discretionary discount must be 10% or less for Delivery Manager</a></li></ul></div>
     <section class="gt-card">
       <h2>1. Dismissible Banners, Callouts &amp; Status Badges</h2>
       <div class="gt-banner success" role="alert"><span><strong>Success:</strong> Estimate saved at 11:20:00.</span><button class="gt-btn secondary" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
@@ -49,16 +49,16 @@
     <section class="gt-card">
       <h2>2. Buttons, Hover States &amp; KPI / Progress Cards</h2>
       <div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1rem">
-        <button class="gt-btn">Save Estimate (CTA)</button>
+        <button class="gt-btn" data-i18n="saveBtn">Save Estimate (CTA)</button>
         <button class="gt-btn primary">Primary Action</button>
         <button class="gt-btn secondary">Secondary / Cancel</button>
         <button class="gt-btn destructive">Delete Bid</button>
         <button class="gt-btn" disabled>Saving&hellip;</button>
       </div>
       <div class="gt-grid-4">
-        <div class="gt-kpi"><small>Subtotal</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;21,500.00</div></div>
-        <div class="gt-kpi"><small>Contingency (15%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;3,225.00</div></div>
-        <div class="gt-kpi"><small>VAT (20%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;4,945.00</div></div>
+        <div class="gt-kpi"><small data-i18n="subLbl">Subtotal</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;21,500.00</div></div>
+        <div class="gt-kpi"><small data-i18n="conLbl">Contingency (15%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;3,225.00</div></div>
+        <div class="gt-kpi"><small data-i18n="vatLbl">VAT (20%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;4,945.00</div></div>
         <div class="gt-kpi positive"><small>Alpha Phase Spend (60%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700;color:var(--green)">&pound;13,000.00</div><div class="gt-bar"><span style="width:60%"></span></div></div>
       </div>
     </section>
@@ -67,7 +67,7 @@
       <h2>3. Form Inputs, Multi-Select, Calendar/Time Pickers &amp; Mobile Steppers</h2>
       <div class="gt-grid-2">
         <div>
-          <div class="gt-field"><label class="gt-label" for="fTitle">Estimate Title</label><span class="gt-hint">Must be unique across active bids</span><input id="fTitle" class="gt-input" value="NHS Digital Alpha Bid"></div>
+          <div class="gt-field"><label class="gt-label" for="fTitle" data-i18n="estTitle">Estimate Title</label><span class="gt-hint">Must be unique across active bids</span><input id="fTitle" class="gt-input" value="NHS Digital Alpha Bid"></div>
           <div class="gt-field error"><label class="gt-label" for="fDisc">Discretionary Discount (%)</label><span class="gt-err-msg">Delivery Manager maximum discount is 10%</span><input id="fDisc" class="gt-input" value="15"></div>
           <div class="gt-field">
             <label class="gt-label" for="fMulti">Multi-Select Risk Factors</label>
@@ -112,9 +112,22 @@
   </main>
   <footer class="gt-footer">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
 </div>
-<script>function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}const I18N={"en-GB":{t:"GovTech Commercial Pricing & Bid Estimator",b1:"Estimate Builder",b2:"Saved Estimates"},"cy-GB":{t:"Amcangyfrif Prisio a Bidio GovTech",b1:"Adeiladwr Amcangyfrif",b2:"Amcangyfrifon a Gadwyd"},"gd-GB":{t:"Measgaiche Prìsean is Tagraidh GovTech",b1:"Neach-togail Measgaiche",b2:"Measgaichean Sàbhailte"}};function setLang(l){const d=I18N[l]||I18N["en-GB"];document.documentElement.lang=l;document.querySelector(".gt-brand span").textContent=d.t;const btns=document.querySelectorAll("#gNav button");btns[0].textContent=d.b1;btns[1].textContent=d.b2}function setRole(r){const ro=r==="BidViewer";document.getElementById("frame").classList.toggle("ro",ro);document.getElementById("roBanner").style.display=ro?"block":"none";document.querySelectorAll("main input,main select").forEach(e=>e.disabled=ro)}function showToast(msg){const b=document.getElementById("toastBanner");document.getElementById("toastText").textContent=msg;b.style.display="flex";b.focus()}</script>
+<script>function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}const I18N={
+  "en-GB":{t:"GovTech Commercial Pricing & Bid Estimator",b1:"Estimate Builder",b2:"Saved Estimates",b3:"SFIA Rate Card (Admin)",b4:"RACI Assurance",roleLbl:"Active Role",langLbl:"Language",errHdr:"There is a problem",saveBtn:"Save Estimate (CTA)",subLbl:"Subtotal",conLbl:"Contingency (15%)",vatLbl:"VAT (20%)",estTitle:"Estimate Title"},
+  "cy-GB":{t:"Amcangyfrif Prisio a Bidio GovTech",b1:"Adeiladwr Amcangyfrif",b2:"Amcangyfrifon a Gadwyd",b3:"Cerdyn Cyfradd SFIA (Gweinyddol)",b4:"Sicrwydd RACI",roleLbl:"R\u00F4l Defnyddiwr",langLbl:"Iaith",errHdr:"Mae yna broblem",saveBtn:"Cadw'r Amcangyfrif",subLbl:"Is-gyfanswm",conLbl:"Wrth gefn (15%)",vatLbl:"TAW (20%)",estTitle:"Teitl yr Amcangyfrif"},
+  "gd-GB":{t:"Measgaiche Pr\u00ECsean is Tagraidh GovTech",b1:"Neach-togail Measgaiche",b2:"Measgaichean S\u00E0bhailte",b3:"Cairt Reata SFIA (Rianachd)",b4:"Dearbhadh RACI",roleLbl:"Dreuchd Gn\u00EComhach",langLbl:"C\u00E0nan",errHdr:"Tha duilgheadas ann",saveBtn:"S\u00E0bhail am Measgaiche",subLbl:"Fo-iomlan",conLbl:"C\u00F9l-taic (15%)",vatLbl:"CBL (20%)",estTitle:"Tiotal a' Mheasgaiche"}
+};
+function setLang(l){
+  const d=I18N[l]||I18N["en-GB"];
+  document.documentElement.lang=l;
+  document.querySelector(".gt-brand span").textContent=d.t;
+  const btns=document.querySelectorAll("#gNav button");
+  btns[0].textContent=d.b1;btns[1].textContent=d.b2;btns[2].textContent=d.b3;btns[3].textContent=d.b4;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k]});
+}function setRole(r){const ro=r==="BidViewer";document.getElementById("frame").classList.toggle("ro",ro);document.getElementById("roBanner").style.display=ro?"block":"none";document.querySelectorAll("main input,main select").forEach(e=>e.disabled=ro)}function showToast(msg){const b=document.getElementById("toastBanner");document.getElementById("toastText").textContent=msg;b.style.display="flex";b.focus()}</script>
 </body>
 </html>
+
 
 
 

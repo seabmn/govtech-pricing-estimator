@@ -420,6 +420,7 @@ function Invoke-OpenCodeSupervised {
         $errBytes = if (Test-Path $errLog) { (Get-Item $errLog).Length } else { 0 }
         $curLen = $outBytes + $errBytes
         if ($curLen -gt $lastLen) {
+        $errTail = if (Test-Path $errLog) { (Get-Content $errLog -Tail 8 | Out-String) } else { "" }; $outTail = if (Test-Path $OutLog) { (Get-Content $OutLog -Tail 8 | Out-String) } else { "" }; if (($errTail + $outTail) -match "RequestsPerDay|generate_content_free_tier_requests|PerDay") { Write-Host "[QUOTA BREAKER] Daily RPD limit hit -> aborting child in 2s!" -ForegroundColor Yellow; $status = "daily_rpd"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
             if (Test-Path $errLog) { Get-Content $errLog -Tail 5 | ForEach-Object { Write-Host $_ } }
             if (Test-Path $OutLog) { $tLines = @(Get-Content $OutLog -Tail 12); $tLines | Select-Object -Last 5 | ForEach-Object { Write-Host $_ }; $toolLines = @($tLines | Where-Object { $_ -match "^(\u2192|\u2731|Read |Glob )" }); if ($toolLines.Count -ge 6 -and (@($toolLines | Select-Object -Unique).Count -eq 1)) { Write-Host "[LOOP BREAKER] Identical tool call repeated 6x -> aborting immediately!" -ForegroundColor Red; $status = "loop_detected"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break } }
             $lastLen = $curLen; $lastActivity = Get-Date
@@ -470,7 +471,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $runStartedUtc = [DateTime]::UtcNow
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
-    $runModel = if (($claim.OrigStatus -eq "pending" -or $attempt -ge 2) -and $config.escalationModel) { $config.escalationModel } else { $model }
+    $isHardTask = ($claim.OrigStatus -eq "pending") -and ($storyType -in @("fullstack","backend") -or $attempt -ge 2); $preferredModel = if ($isHardTask) { "google/gemini-3.5-flash-lite" } else { "google/gemini-3.1-flash-lite" }; $qStateNow = Get-QuotaState; $prefUsed = if ($qStateNow.counts.PSObject.Properties[$preferredModel]) { [int]$qStateNow.counts.$preferredModel } else { 0 }; $runModel = if ($prefUsed -lt [int]$policy.dailyCapPerModel) { $preferredModel } else { $model }
     $tmp = "overnight-logs\$($nextItem.id)-last.log";     if ($claim.OrigStatus -eq "idea") {
         New-Item -ItemType Directory -Force -Path "backlog\drafts" | Out-Null
         $ideaFile = Get-Item $nextItem.spec
@@ -613,6 +614,7 @@ while ($storiesProcessed -lt $storyLimit) {
     $tmp = "overnight-logs\$($nextItem.id)-last.log"
     if (Test-StopRequested) { Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
     $supStatus = Invoke-OpenCodeSupervised -Model $runModel -WorkDir $wt -Prompt $agentPrompt -OutLog $tmp -MaxMinutes ([int]$policy.maxStoryMinutes) -IdleSeconds ([int]$policy.idleTimeoutSeconds)
+    if ($supStatus -eq "daily_rpd") { Mark-ModelExhaustedToday -Model $runModel -Cap ([int]$policy.dailyCapPerModel); Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "rpd_exhausted"; $storiesProcessed--; continue }
     if ($supStatus -eq "stop_requested") { Remove-Item "overnight-logs\STOP" -Force -ErrorAction SilentlyContinue; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "graceful_stop_requested"; break }
     if ($supStatus -eq "idle_stall") { Write-Host "[IDLE WATCHDOG] No output for $($policy.idleTimeoutSeconds)s - resuming in fresh session..." -ForegroundColor Yellow; Update-QueueItemStatus -Id $nextItem.id -NewStatus "pending" -Reason "session_resume"; $storiesProcessed--; continue }
     if ($supStatus -eq "loop_detected") { Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "repeated_tool_loop"; continue }; if ($supStatus -eq "story_timeout") { Write-Host "[TIMEOUT WATCHDOG] Story exceeded $($policy.maxStoryMinutes)m - escalating safely" -ForegroundColor Red; Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "story_timeout"; continue }

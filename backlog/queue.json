@@ -1,8 +1,8 @@
 ﻿{
     "dailyCapPerModel":  450,
     "models":  [
-                   "google/gemini-3.1-flash-lite",
-                   "google/gemini-3.5-flash-lite"
+                   "google/gemini-3.5-flash-lite",
+                   "google/gemini-3.1-flash-lite"
                ],
     "items":  [
                   {
@@ -279,7 +279,7 @@
                   {
                       "id":  "AB-1054B",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "branch":  "feat/AB-1054B-raci-personas-i18n",
                       "spec":  "backlog/ready/AB-1054B-raci-personas-i18n.md",
                       "port":  5055,
@@ -290,9 +290,9 @@
                                     ],
                       "baseBranch":  "epic/AB-1054-raci",
                       "type":  "frontend",
-                      "claimedAtUtc":  "2026-12-31T18:34:09.3635624Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "spec_critic_passed"
+                      "claimedAtUtc":  "2026-12-31T19:33:59.9474320Z",
+                      "lastReason":  "story_timeout"
                   },
                   {
                       "id":  "AB-1054C",
@@ -353,8 +353,8 @@
                       "needsAiReview":  true,
                       "retries":  0,
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "claimedAtUtc":  "2026-12-31T18:07:58.1053016Z",
-                      "lastReason":  "session_resume"
+                      "claimedAtUtc":  "2026-12-31T20:19:55.9133514Z",
+                      "lastReason":  "graceful_stop_requested"
                   },
                   {
                       "id":  "AB-1055",

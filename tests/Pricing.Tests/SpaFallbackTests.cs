@@ -6,7 +6,7 @@ namespace Pricing.Tests;
 
 public class SpaFallbackTests : IClassFixture<CustomWebApplicationFactory>
 {
-    private readonly CustomWebApplicationFactory _factory;
+    private readonly WebApplicationFactory<Program> _factory;
 
     public SpaFallbackTests(CustomWebApplicationFactory factory)
     {
@@ -31,4 +31,5 @@ public class SpaFallbackTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Contains("<app-root></app-root>", html);
     }
 }
+
 

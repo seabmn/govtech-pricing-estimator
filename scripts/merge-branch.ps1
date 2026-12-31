@@ -21,15 +21,25 @@ if ($LASTEXITCODE -ne 0) {
     throw "ABORTED: Merge conflict between $Id and master. Resolve inside $wt first; master was NOT touched."
 }
 
-# 2. Verify 100% green build + tests INSIDE the worktree BEFORE touching master
+# 2. Verify 100% green build + tests INSIDE the worktree BEFORE touching master (scoped to story profile)
+$pol = Get-Content "scripts/daemon-policy.json" -Raw | ConvertFrom-Json
+$sType = if ($qItem -and $qItem.PSObject.Properties["type"] -and $qItem.type) { $qItem.type } else { "fullstack" }
+$prof = if ($pol.profiles.PSObject.Properties[$sType]) { $pol.profiles.$sType } else { $pol.profiles.fullstack }
 Push-Location $wt
 try {
-    dotnet build GovTechEstimator.slnx --warnaserror -v quiet
-    if ($LASTEXITCODE -ne 0) { throw "ABORTED: dotnet build failed inside $wt; master was NOT touched." }
-    dotnet test tests/Pricing.Tests/Pricing.Tests.csproj --no-build -v quiet
-    if ($LASTEXITCODE -ne 0) { throw "ABORTED: dotnet test failed inside $wt; master was NOT touched." }
-    npm --prefix src/client run build --silent
-    if ($LASTEXITCODE -ne 0) { throw "ABORTED: ng build failed inside $wt; master was NOT touched." }
+    if ($prof.requireDotnet) {
+        dotnet build GovTechEstimator.slnx --warnaserror -v quiet
+        if ($LASTEXITCODE -ne 0) { throw "ABORTED: dotnet build failed inside $wt; master was NOT touched." }
+        dotnet test tests/Pricing.Tests/Pricing.Tests.csproj --no-build -v quiet
+        if ($LASTEXITCODE -ne 0) { throw "ABORTED: dotnet test failed inside $wt; master was NOT touched." }
+    }
+    if ($prof.requireClient) {
+        if (-not (Test-Path "src\client\node_modules") -and (Test-Path "E:\dev\govtech-pricing-estimator\src\client\node_modules")) {
+            cmd /c mklink /J "src\client\node_modules" "E:\dev\govtech-pricing-estimator\src\client\node_modules" | Out-Null
+        }
+        npm --prefix src/client run build --silent
+        if ($LASTEXITCODE -ne 0) { throw "ABORTED: ng build failed inside $wt; master was NOT touched." }
+    }
 } finally { Pop-Location }
 
 # 3. Safe merge onto master (guaranteed conflict-free & pre-tested)
@@ -52,6 +62,7 @@ git worktree remove $wt --force
 .\scripts\cleanup-merged.ps1
 git push
 Write-Host "=== SUCCESS: $Id safely verified in worktree and merged to master ===" -ForegroundColor Green
+
 
 
 

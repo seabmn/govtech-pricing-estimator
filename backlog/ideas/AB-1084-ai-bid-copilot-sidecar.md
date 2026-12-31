@@ -32,3 +32,8 @@
 ## 4. Copilot Studio Production Agent Blueprint (docs/copilot-studio/BID-COPILOT-AGENT-SPEC.md)
 - Include a complete, ready-to-paste **Microsoft Copilot Studio Agent Specification** (docs/copilot-studio/BID-COPILOT-AGENT-SPEC.md) defining: (1) Agent Name & System Instructions/Persona, (2) SharePoint Knowledge Connectors (historical estimates, lessons-learned logs, past RACI matrices, commercial playbooks), (3) Typed MCP Action Tools (POST /mcp from AB-1062), and (4) RBAC & Zero-Arithmetic Guardrails so Copilot Studio delegates all GBP math to PricingCalculator. Render .gt-citation source pills in .gt-chat-ai bubbles.
 
+
+## 5. Synthetic Historical Corpus & Local RAG Grounding (samples/)
+- Generate **40 realistic synthetic corporate documents** across evolving 2021–2026 formats (20 in samples/historical-bids/ spanning legacy CSVs, all-in-one Markdown bid packs with embedded RACI tables, and JSON+CSV pairs; 20 in samples/lessons-learned/ covering GDS assessments, contingency erosion, and role-mapping lessons).
+- Implement IBidKnowledgeService (FileSystemBidKnowledgeService) to index and retrieve relevant historical estimates and lessons learned, grounding POST /api/estimates/{id}/copilot/chat (via GEMINI_API_KEY, AZURE_OPENAI_API_KEY, or deterministic offline fallback) with clickable .gt-citation pills.
+

@@ -1,4 +1,4 @@
-<div class="estimates-page">
+﻿<div class="estimates-page">
   <div class="page-header flex-between">
     <h2 class="govuk-heading-l">{{ state.t('savedEstimates') }}</h2>
     <div class="header-actions flex align-center gap-3">
@@ -75,7 +75,7 @@
       
       @if (selectedEstimateId) {
         <div class="govuk-!-margin-top-6 govuk-section-break--visible pt-4" aria-live="polite">
-          <h3 class="govuk-heading-m">{{ state.t('auditHistory') }} — {{ selectedAuditEstimateTitle() }}</h3>
+          <h3 class="govuk-heading-m">{{ state.t('auditHistory') }} &mdash; {{ selectedAuditEstimateTitle() }}</h3>
           @if (auditEntries().length === 0) {
             <div class="govuk-inset-text">
               {{ state.t('noAuditEntries') }}
@@ -107,3 +107,4 @@
     }
   </div>
 </div>
+

@@ -325,7 +325,7 @@
                       "status":  "pending",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1101-editable-draft-rate-cards",
-                      "spec":  "backlog/ready/AB-1101-editable-draft-rate-card-workflow.md",
+                      "spec":  "backlog/ready/AB-1101-spec-critique.md",
                       "port":  5071,
                       "type":  "fullstack",
                       "needsAiReview":  true,

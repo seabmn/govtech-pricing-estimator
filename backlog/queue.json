@@ -260,35 +260,39 @@
                   },
                   {
                       "id":  "AB-1054A",
-                      "priority":  5,
-                      "status":  "idea",
+                      "priority":  1,
+                      "status":  "pending",
                       "branch":  "feat/AB-1054A-raci-core",
-                      "spec":  "backlog/ideas/AB-1054A-raci-core-persistence.md",
+                      "spec":  "backlog/ready/AB-1054A-raci-core-persistence.md",
                       "port":  5054,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  "",
                       "blockedBy":  [
 
                                     ],
                       "baseBranch":  "epic/AB-1054-raci",
-                      "type":  "fullstack"
+                      "type":  "fullstack",
+                      "claimedAtUtc":  "2026-12-31T18:33:22.2199331Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "lastReason":  "spec_critic_passed"
                   },
                   {
                       "id":  "AB-1054B",
-                      "priority":  6,
-                      "status":  "idea",
+                      "priority":  1,
+                      "status":  "pending",
                       "branch":  "feat/AB-1054B-raci-personas-i18n",
-                      "spec":  "backlog/ideas/AB-1054B-raci-personas-i18n.md",
+                      "spec":  "backlog/ready/AB-1054B-raci-personas-i18n.md",
                       "port":  5055,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  "",
                       "blockedBy":  [
 
                                     ],
                       "baseBranch":  "epic/AB-1054-raci",
-                      "type":  "frontend"
+                      "type":  "frontend",
+                      "claimedAtUtc":  "2026-12-31T18:34:09.3635624Z",
+                      "lastModel":  "google/gemini-3.1-flash-lite",
+                      "lastReason":  "spec_critic_passed"
                   },
                   {
                       "id":  "AB-1054C",
@@ -340,7 +344,7 @@
                   {
                       "id":  "AB-1100",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1100-reprice-to-latest-rate-card",
                       "spec":  "backlog/ready/AB-1100-reprice-estimate-to-latest-rate-card.md",
@@ -348,9 +352,9 @@
                       "type":  "fullstack",
                       "needsAiReview":  true,
                       "retries":  0,
-                      "claimedAtUtc":  "2026-12-31T17:47:10.8851057Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "spec_critic_passed"
+                      "claimedAtUtc":  "2026-12-31T18:07:58.1053016Z",
+                      "lastReason":  "story_timeout"
                   },
                   {
                       "id":  "AB-1055",

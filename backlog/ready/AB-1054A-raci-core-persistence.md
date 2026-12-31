@@ -61,7 +61,7 @@
         Given a new estimate with no saved RACI rows
         When opened in "/raci" in locale "<Locale>"
         Then all 5 mandatory GDS deliverables appear
-        And all 4 RACI role columns (R, A, C, I) default to "-- Select Role --" (localized)
+        And all 4 RACI role chip groups (R, A, C, I) default to unassigned with the Single Top Assignment Bar ready (localized)
         And a warning banner is displayed: "RACI matrix unassigned"
         
         Examples:
@@ -78,4 +78,5 @@
 ## Approved Design & Mockup Reference
 - **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
 - **Approved UI Mockup:** specs/mockups/wave2-raci-auditor.html (**Concept 2**: Compact RACI Ledger + Single Top Assignment Bar + Multi-Role R/C/I Chips + Single A + Dynamic /api/roles + Live AI Governance Auditor; NO bulk-fill Accountable; see specs/mockups/MOCKUP-DECISIONS.md)
+
 

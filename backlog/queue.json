@@ -1,4 +1,4 @@
-﻿{
+{
     "dailyCapPerModel":  450,
     "models":  [
                    "google/gemini-3.1-flash-lite",
@@ -322,17 +322,17 @@
                   {
                       "id":  "AB-1101",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "in_progress",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1101-editable-draft-rate-cards",
                       "spec":  "backlog/ready/AB-1101-editable-draft-rate-card-workflow.md",
                       "port":  5071,
                       "type":  "fullstack",
                       "needsAiReview":  true,
-                      "claimedAtUtc":  "2026-12-31T16:45:37.8292921Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  0,
-                      "lastReason":  "session_resume"
+                      "lastReason":  "upstream_5xx",
+                      "claimedAtUtc":  "2026-12-31T17:11:19.0825566Z"
                   },
                   {
                       "id":  "AB-1100",

@@ -10,6 +10,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rolePaletteHint: 'Drag roles into workstreams',
     savedEstimates: 'Saved Estimates',
     noSavedEstimates: 'No saved estimates yet.',
+    noRolesAllocated: 'No roles allocated.',
     workstreamBoard: 'Workstream Board',
     workstreamBoardHint: 'Discovery, Alpha, Beta, Live',
     discovery: 'Discovery',
@@ -105,6 +106,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rolePaletteHint: 'Llusgwch rolau i ffrydiau gwaith',
     savedEstimates: 'Amcangyfrifon a Gadwyd',
     noSavedEstimates: 'Dim amcangyfrifon a gadwyd eto.',
+    noRolesAllocated: 'Dim rolau wedi\u2019u dyrannu.',
     workstreamBoard: 'Bwrdd Ffrydiau Gwaith',
     workstreamBoardHint: 'Darganfod, Alffa, Beta, Byw',
     discovery: 'Darganfod',
@@ -200,6 +202,7 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     rolePaletteHint: 'Tarruing dreuchdan gu sruthannan obrach',
     savedEstimates: 'Measgaichean S\u00E0bhailte',
     noSavedEstimates: 'Chan eil measgaichean s\u00E0bhailte ann fhathast.',
+    noRolesAllocated: 'Chan eil dreuchdan air an riarachadh.',
     workstreamBoard: 'B\u00F2rd Sruth Obraich',
     workstreamBoardHint: 'Lorg, Alpha, Beta, Be\u00F2',
     discovery: 'Lorg',
@@ -287,3 +290,4 @@ export const TRANSLATIONS: Record<SupportedLocale, Record<string, string>> = {
     noSfiaRoles: 'Chan eil dreuchdan SFIA air an s\u00F2nrachadh an-dr\u00E0sta'
   }
 };
+

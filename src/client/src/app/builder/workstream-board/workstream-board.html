@@ -21,7 +21,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Discovery")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Discovery').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noRolesAllocated') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -84,7 +84,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Alpha")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Alpha').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noRolesAllocated') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -147,7 +147,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Beta")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Beta').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noRolesAllocated') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -210,7 +210,7 @@
       <div class="gt-bar"><span [style.width.%]='state.getWorkstreamSharePercent("Live")'></span></div><div class="workstream-content">
         @if (state.getAllocationsForWorkstream('Live').length === 0) {
           <div class="drop-placeholder">
-            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noSavedEstimates') }}</span>
+            <span>{{ state.currentPersonaObj().canSave ? state.t('dragRolesHere') : state.t('noRolesAllocated') }}</span>
           </div>
         } @else {
           <div class="allocations-list">
@@ -259,6 +259,7 @@
 
   </div>
 </section>
+
 
 
 

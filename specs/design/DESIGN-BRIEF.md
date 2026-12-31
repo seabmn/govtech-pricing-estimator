@@ -38,3 +38,10 @@
 - **Trilingual Text Expansion (en-GB, cy-GB, gd-GB):** Welsh and Scottish Gaelic labels are ~15–25% longer than English; buttons and nav tabs must wrap or collapse cleanly without clipping.
 - **File Upload & Export:** Use .gt-file-drop for CSV imports (AB-1078) and .gt-btn.secondary (↓ Export CSV / ↓ Export Markdown) for exports (AB-1055).
 
+
+## 7. Live Angular Integration Lessons (Verified on master)
+- **Container Alignment (1400px):** Top action bars (.builder-actions-bar) must align horizontally with the max-width: 1400px workspace container below rather than stretching edge-to-edge.
+- **Inline Button & Select Reset:** Always override govuk-button default margin-bottom: 22px (margin-bottom: 0 !important; height: 36px; white-space: nowrap) and govuk-select width: 100% (lex: 1 1 auto; min-width: 0; width: auto) inside compact card action rows.
+- **Read-Only Empty States:** When BidViewer is active, replace drag-and-drop hints (Drag roles here) with a dedicated read-only empty message (
+oRolesAllocated).
+

@@ -235,7 +235,7 @@
                   {
                       "id":  "AB-1096",
                       "priority":  1,
-                      "status":  "idea",
+                      "status":  "merged",
                       "branch":  "feat/AB-1096-modern-design-and-drag-polish",
                       "spec":  "backlog/ideas/AB-1096-modern-design-and-drag-polish.md",
                       "port":  5096,
@@ -243,7 +243,7 @@
                       "claimedAtUtc":  "2026-12-30T18:10:42.5177764Z",
                       "lastModel":  "google/gemini-3.5-flash-lite",
                       "retries":  0,
-                      "lastReason":  "",
+                      "lastReason":  "delivered_via_global_design_system",
                       "blockedBy":  [
                                         "AB-1000C"
                                     ]

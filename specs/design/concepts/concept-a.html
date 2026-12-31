@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept A — Editorial Spatial Board</title>
+<style>
+  :root{--bg:#f6f8fa;--card:#fff;--ink:#0b0c0c;--muted:#505a5f;--line:#d0d7de;--blue:#1d70b8;--green:#00703c;--red:#d4351c;--focus:#ffdd00;--font:'Inter','Segoe UI',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.45}
+  :focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
+  .sim-bar{background:#1b2430;color:#fff;padding:.6rem 1.25rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+  .sim-bar button{background:#fff;color:var(--ink);border:0;padding:.35rem .75rem;border-radius:4px;font-weight:600;cursor:pointer}
+  .sim-bar button.active{background:var(--blue);color:#fff}
+  .frame{max-width:1280px;margin:1.25rem auto;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(11,12,12,.07);transition:max-width .25s}
+  .frame.mobile{max-width:375px}
+  header{background:#0b0c0c;color:#fff;padding:1rem 1.5rem;border-bottom:4px solid var(--blue);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.65rem;font-weight:700;font-size:1.05rem}
+  .hdr-ctrls{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+  .hdr-ctrls label{font-size:.8rem;color:#d0d7de;display:block;margin-bottom:2px}
+  .hdr-ctrls select{padding:.35rem .55rem;border-radius:4px;border:2px solid #fff;font-size:.85rem}
+  .phase{background:#fff;border-bottom:1px solid var(--line);padding:.5rem 1.5rem;font-size:.85rem;display:flex;gap:.6rem;align-items:center}
+  .tag{background:var(--blue);color:#fff;font-weight:700;font-size:.72rem;padding:.15rem .45rem;border-radius:3px;white-space:nowrap}
+  nav{background:#fff;border-bottom:1px solid var(--line);padding:0 1.5rem;display:flex;gap:1.25rem;overflow-x:auto}
+  nav button{background:none;border:0;border-bottom:3px solid transparent;padding:.85rem .25rem;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap}
+  nav button.active{color:var(--ink);border-bottom-color:var(--blue)}
+  main{padding:1.5rem}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+  .kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;padding:.9rem 1rem}
+  .kpi.gross{border-top-color:var(--green)}
+  .kpi small{color:var(--muted);display:block;font-size:.8rem}
+  .kpi strong{font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .board{display:grid;grid-template-columns:270px 1fr 300px;gap:1.25rem;align-items:start}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .panel h2{font-size:1.05rem;margin-bottom:.75rem}
+  .role-card{border:1px solid var(--line);border-radius:6px;padding:.7rem;margin-bottom:.65rem;background:#fbfcfd;cursor:grab}
+  .role-top{display:flex;justify-content:space-between;gap:.5rem;font-weight:700;font-size:.9rem;margin-bottom:.45rem}
+  .rate{color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .touch-add{display:none;gap:.4rem;margin-top:.4rem}
+  .touch-add select{flex:1;padding:.35rem;border:2px solid var(--ink);border-radius:4px}
+  .ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .ws{background:#f8fafc;border:2px dashed #9fb3c8;border-radius:8px;padding:.85rem;min-height:175px}
+  .ws.over{background:#eef6ff;border-color:var(--blue)}
+  .ws-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem}
+  .pill{font-size:.72rem;font-weight:700;padding:.15rem .5rem;border-radius:99px;background:#e8f1fa;color:var(--blue);white-space:nowrap}
+  .alloc{background:#fff;border:1px solid var(--line);border-radius:6px;padding:.65rem;margin-bottom:.55rem}
+  .alloc-row{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-top:.4rem;flex-wrap:wrap}
+  .btn{background:var(--green);color:#fff;border:0;padding:.45rem .85rem;border-radius:4px;font-weight:700;cursor:pointer;min-height:36px}
+  .btn.sec{background:#f3f2f1;color:var(--ink);border:1px solid var(--ink)}
+  .btn.del{background:var(--red);padding:.25rem .55rem;min-height:32px}
+  .step{width:34px;height:34px;border:1px solid var(--ink);background:#f3f2f1;font-weight:700;border-radius:4px;cursor:pointer}
+  .inset{border-left:8px solid #b1b4b6;background:#f3f2f1;padding:1rem;margin-bottom:1rem;text-align:left}
+  .banner{border:3px solid var(--green);background:#f0fdf4;padding:.8rem 1rem;margin-bottom:1rem;display:none;justify-content:space-between;align-items:center}
+  .ro .mut{display:none!important}
+  /* Strict Mobile 375px Reflow */
+  .frame.mobile header,.frame.mobile .hdr-ctrls{flex-direction:column;align-items:stretch}
+  .frame.mobile main{padding:.9rem}
+  .frame.mobile .kpis,.frame.mobile .board,.frame.mobile .ws-grid{grid-template-columns:1fr}
+  .frame.mobile .touch-add{display:flex}
+  .frame.mobile .drag-hint{display:none}
+  footer{background:#f3f2f1;border-top:1px solid var(--line);padding:1rem 1.5rem;font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="sim-bar">
+  <strong>Concept A — Editorial Spatial Board:</strong>
+  <button id="btn-desktop" class="active" onclick="setVp('desktop')">Desktop (1280px)</button>
+  <button id="btn-mobile" onclick="setVp('mobile')">Mobile (375px)</button>
+</div>
+<div id="frame" class="frame">
+  <header>
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#1d70b8" aria-hidden="true"><rect width="10" height="10" rx="2"/><rect x="14" width="10" height="10" rx="2" fill="#00703c"/><rect y="14" width="10" height="10" rx="2" fill="#fff"/><rect x="14" y="14" width="10" height="10" rx="2"/></svg>
+      <span>GovTech Commercial Pricing &amp; Bid Estimator</span>
+    </div>
+    <div class="hdr-ctrls">
+      <div><label for="roleSel">Active Role</label><select id="roleSel" onchange="setRole(this.value)"><option value="CommercialDirector">Commercial Director</option><option value="DeliveryManager">Delivery Manager</option><option value="BidViewer">Bid Reviewer (Read-Only)</option></select></div>
+      <div><label for="langSel">Language</label><select id="langSel"><option value="en-GB">English (en-GB)</option><option value="cy-GB">Cymraeg (cy-GB)</option><option value="gd-GB">G&agrave;idhlig (gd-GB)</option></select></div>
+    </div>
+  </header>
+  <div class="phase"><span class="tag">BETA</span><span>Internal public-sector commercial bid modelling &amp; assurance workspace.</span></div>
+  <nav aria-label="Primary">
+    <button class="active">Estimate Builder</button><button>Saved Estimates</button><button>SFIA Rate Card</button><button>RACI Matrix</button>
+  </nav>
+  <main>
+    <div id="banner" class="banner" role="alert"><span id="bannerTxt"></span><button class="btn sec" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
+    <div id="roNotice" class="inset" style="display:none"><strong>Read-Only Mode (UI-15):</strong> Bid Reviewer persona cannot modify allocations, discounts, or saved estimates.</div>
+    <section class="kpis" aria-label="Financial Summary">
+      <div class="kpi"><small>Subtotal</small><strong id="kSub">&pound;0.00</strong></div>
+      <div class="kpi"><small>Contingency (15%)</small><strong id="kCon">&pound;0.00</strong></div>
+      <div class="kpi"><small>VAT (20%)</small><strong id="kVat">&pound;0.00</strong></div>
+      <div class="kpi gross"><small>Gross Total</small><strong id="kGro">&pound;0.00</strong></div>
+    </section>
+    <section class="board">
+      <aside class="panel"><h2>SFIA Role Palette</h2><p class="drag-hint" style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">Drag roles onto a workstream card</p><div id="palette"></div></aside>
+      <div class="panel"><h2>Workstream Board</h2><div id="wsGrid" class="ws-grid"></div></div>
+      <aside class="panel">
+        <h2>Commercial Summary</h2>
+        <label for="discIn" style="font-size:.85rem;font-weight:600;display:block;margin-bottom:.25rem">Discount (%)</label>
+        <input id="discIn" type="number" min="0" max="100" value="0" oninput="render()" style="width:100%;padding:.45rem;border:2px solid var(--ink);border-radius:4px;margin-bottom:1rem">
+        <button class="btn mut" style="width:100%" onclick="notify('Estimate saved to SQL Server.')">Save Estimate</button>
+      </aside>
+    </section>
+  </main>
+  <footer>GovTech Commercial Systems Ltd &mdash; Internal Bid &amp; Pricing Tooling (Non-Crown Service)</footer>
+</div>
+<script>
+const ROLES=[['Junior Dev',450],['Senior Dev',650],['Principal Architect',850],['Delivery / Project Manager',750],['UX Designer',600],['QA Tester',500],['Business Analyst',575]];
+const WS=[['Discovery','Phase 1'],['Alpha','Phase 2'],['Beta','Phase 3'],['Live','Phase 4']];
+let allocs=[{id:1,ws:'Discovery',role:'Principal Architect',days:10,rate:850},{id:2,ws:'Alpha',role:'Senior Dev',days:20,rate:650}];
+function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='mobile');document.getElementById('btn-mobile').classList.toggle('active',m==='mobile');document.getElementById('btn-desktop').classList.toggle('active',m!=='mobile')}
+function setRole(r){const ro=r==='BidViewer';document.getElementById('frame').classList.toggle('ro',ro);document.getElementById('roNotice').style.display=ro?'block':'none';document.getElementById('discIn').disabled=ro;render()}
+function notify(m){document.getElementById('bannerTxt').textContent=m;document.getElementById('banner').style.display='flex'}
+function addRole(role,rate,ws){allocs.push({id:Date.now()+Math.random(),ws,role,days:5,rate});render()}
+function render(){
+  const ro=document.getElementById('roleSel').value==='BidViewer';
+  document.getElementById('palette').innerHTML=ROLES.map(([n,r],i)=>`<div class="role-card" draggable="${!ro}" ondragstart="event.dataTransfer.setData('text/plain','${n}|${r}')"><div class="role-top"><span>${n}</span><span class="rate">\u00A3${r}/d</span></div><div class="touch-add mut"><select id="sel-${i}" aria-label="Target workstream for ${n}">${WS.map(([w])=>`<option>${w}</option>`).join('')}</select><button class="btn" onclick="addRole('${n}',${r},document.getElementById('sel-${i}').value)">+ Add</button></div></div>`).join('');
+  document.getElementById('wsGrid').innerHTML=WS.map(([w,ph])=>{
+    const items=allocs.filter(a=>a.ws===w);
+    return `<div class="ws" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="this.classList.remove('over');const [n,r]=event.dataTransfer.getData('text/plain').split('|');addRole(n,Number(r),'${w}')"><div class="ws-hdr"><strong>${w}</strong><span class="pill">${ph}</span></div>${items.map(a=>`<div class="alloc"><div style="display:flex;justify-content:space-between"><strong>${a.role}</strong><span class="rate">\u00A3${(a.days*a.rate).toLocaleString()}</span></div><div class="alloc-row"><span style="font-size:.8rem">${a.days}d @ \u00A3${a.rate}</span><div class="mut" style="display:flex;gap:.3rem;align-items:center"><button class="step" aria-label="Decrease days" onclick="a=allocs.find(x=>x.id===${a.id});a.days=Math.max(1,a.days-1);render()">-</button><button class="step" aria-label="Increase days" onclick="a=allocs.find(x=>x.id===${a.id});a.days++;render()">+</button><select aria-label="Move to workstream" onchange="allocs.find(x=>x.id===${a.id}).ws=this.value;render()">${WS.map(([t])=>`<option ${t===w?'selected':''}>${t}</option>`).join('')}</select><button class="btn del" aria-label="Remove" onclick="allocs=allocs.filter(x=>x.id!==${a.id});render()">&times;</button></div></div></div>`).join('')||'<p style="font-size:.8rem;color:var(--muted)">Drop or + Add roles here</p>'}</div>`;
+  }).join('');
+  const sub=allocs.reduce((s,a)=>s+a.days*a.rate,0);
+  const disc=Math.min(100,Math.max(0,Number(document.getElementById('discIn').value)||0));
+  const afterDisc=sub*(1-disc/100),con=afterDisc*.15,net=afterDisc+con,vat=net*.2,gro=net+vat;
+  const fmt=v=>'\u00A3'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('kSub').textContent=fmt(sub);document.getElementById('kCon').textContent=fmt(con);document.getElementById('kVat').textContent=fmt(vat);document.getElementById('kGro').textContent=fmt(gro);
+}
+render();
+</script>
+</body>
+</html>

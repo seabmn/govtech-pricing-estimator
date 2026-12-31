@@ -1,17 +1,19 @@
 ﻿# GovTech Commercial Pricing & Bid Estimator — Global Design System (`DESIGN-SYSTEM.md`)
 
-## 1. Visual Foundation & Tokens (`specs/design/_design-tokens.scss`)
-- **Typography:** `'Inter', 'Segoe UI', system-ui, sans-serif`; apply `font-variant-numeric: tabular-nums` to all GBP rates, days, percentages, and totals.
-- **Surfaces & Elevation:** `#F4F6F9` canvas (`$gt-color-canvas`), `#FFFFFF` elevated cards (`8px` radius, `1px solid #D0D7DE`, subtle shadow — zero `1px solid black` wireframe outlines).
-- **GDS Semantic Colours:** `#0B0C0C` header/ink, `#1D70B8` primary accent & active tabs, `#00703C` primary CTA (`Save Estimate`, `+ Add`), `#D4351C` destructive actions, `#FFDD00` `3px` focus ring.
+## 1. Visual Tokens (`specs/design/_design-tokens.scss` & `components.css`)
+- **Typography:** `'Inter', 'Segoe UI', system-ui, sans-serif` (`$gt-font-sans`); apply `.gt-num` (`tabular-nums`) on all currency, percentage, and day columns.
+- **Colour System:** Header `#0B0C0C` (`4px solid #1D70B8` bottom rule), Canvas `#F4F6F9`, Card `#FFFFFF` (`1px solid #D0D7DE`, `8px` radius, `0 2px 8px rgba(11,12,12,0.06)`), Primary `#1D70B8` (hover `#003078`), Positive/CTA `#00703C` (hover `#005A30`), Secondary `#F3F2F1` (hover `#DBDAD9`), Warning `#F47738`, Destructive `#D4351C` (hover `#AA2A16`), Focus `#FFDD00` (`3px solid` outline).
 
-## 2. Chrome, Navigation & Mobile Burger Pattern (`UI-05`, `UI-06`)
-- **Service Header:** `#0B0C0C` bar with `#1D70B8` `4px` bottom border, geometric SVG mark, service title, and single `Active Role` + `Language` (`en-GB`, `cy-GB`, `gd-GB`) dropdowns. Never claim `GOV.UK` crown or `Crown Copyright`.
-- **Responsive Navigation:** Horizontal tabs on Desktop (`>= 768px`); collapses into an accessible **`☰ Menu` toggle button** (`aria-expanded`) on Mobile (`< 768px`) with zero horizontal scrollbar.
+## 2. Reusable Component Catalog (`components.css`)
+| Category | CSS Classes | Rules & Mobile (`375px`) Behaviour |
+|---|---|---|
+| **Chrome & Logo** | `.gt-header`, `.gt-brand`, `.gt-burger`, `.gt-phase`, `.gt-nav`, `.gt-footer` | Custom geometric SVG logo mark; single `Active Role` & `Language` dropdowns in header; horizontal nav collapses to **`☰ Menu`** (`aria-expanded`) below `768px`. Never claim `Crown Copyright`. |
+| **Buttons** | `.gt-btn`, `.gt-btn.primary`, `.gt-btn.secondary`, `.gt-btn.destructive` | Min height `40px`; explicit `:hover` and `3px solid #FFDD00` focus ring; `data-prevent-double-click="true"` on mutating actions. |
+| **Forms & Pickers** | `.gt-field`, `.gt-field.error`, `.gt-input`, `.gt-select`, `.gt-multiselect`, `.gt-stepper` | Visible `<label class="gt-label" for="...">`; supports `<input type="date">` calendar picker, `<input type="time">` time picker, removable multi-select tag chips, and `-`/`+` numeric steppers (`38×38px`). |
+| **Drag-and-Drop** | `.gt-drag-card`, `.gt-drop-zone`, `.gt-drop-zone.active` | Desktop hover lift (`translateY(-1px)`) + `2px dashed #1D70B8` active drop-zone highlight (`#EEF6FF`). Mobile replaces dragging with single-tap `Add / Move / Remove` selectors (`UI-02`). |
+| **Feedback & Disclosure** | `.gt-banner` (`.success`, `.warning`, `.error`), `.gt-inset`, `details.gt-accordion`, `.gt-badge` | Dismissible inline banners (`role="alert"`, never `window.alert()`); left-aligned GDS inset callouts (`UI-16`); native accessible `<details>` accordions; `nowrap` status badges. |
+| **Data & Metrics** | `.gt-kpi`, `.gt-bar`, `.gt-table`, `.gt-grid-4`, `.gt-grid-3`, `.gt-grid-2` | KPI metric cards + phase spend progress bars; tables collapse into stacked mobile cards below `768px`. |
 
-## 3. Approved Remix Layout & Dual-Mode Controls (`UI-02`)
-- **Top 4 KPI Cards:** `Subtotal`, `Contingency`, `VAT`, and `Gross Total` in a 4-column desktop grid (`1fr` stacked on mobile).
-- **3-Column Builder (`270px` Palette | `1fr` 2×2 Workstream Grid | `300px` Commercial Parameters):**
-  - Each Workstream card (`Discovery`, `Alpha`, `Beta`, `Live`) displays a **Phase badge**, **live spend progress bar (`£X (Y%)`)**, and `2px dashed #1D70B8` active drop-zone highlight.
-  - **Desktop (`>= 768px`):** HTML5/CDK drag-and-drop from Role Palette into Workstreams.
-  - **Mobile (`375px`):** Single-column `1fr` stacking; drag handles hidden and replaced with target workstream `<select>` + `+ Add`, `-`/`+` day steppers, `Move to <select>`, and `Remove`.
+## 3. Design System Escalation Rule (For Feature Specs & AI Builders)
+- Every feature MUST assemble its UI from the components above without inventing ad-hoc CSS.
+- If a new feature requires a component not listed here (e.g., modal dialog, chart, or multi-step wizard), the agent MUST emit **`[DESIGN SYSTEM CHANGE REQUIRED]`** so the component is added to `_design-tokens.scss`, `components.css`, `DESIGN-SYSTEM.md`, and `kitchen-sink.html` **before** implementation begins.

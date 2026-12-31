@@ -1,42 +1,39 @@
-﻿// GovTech Commercial Pricing & Bid Estimator — Design Tokens & Mixins
+﻿// GovTech Commercial Pricing & Bid Estimator — Design System Tokens
 $gt-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
-// Brand & GDS High-Contrast Surface Palette (WCAG 2.2 AA >= 4.5:1)
+// Core Brand & Surface Colours (WCAG 2.2 AA >= 4.5:1)
+$gt-color-header-bg: #0b0c0c;
 $gt-color-canvas: #f4f6f9;
 $gt-color-surface: #ffffff;
 $gt-color-surface-subtle: #f8fafc;
-$gt-color-header-bg: #0b0c0c;
 $gt-color-ink: #0b0c0c;
 $gt-color-muted: #505a5f;
 $gt-color-border: #d0d7de;
 
+// Primary, Backup & Semantic Action Colours + Hover States
 $gt-color-primary: #1d70b8;
 $gt-color-primary-hover: #003078;
+$gt-color-primary-tint: #eef6ff;
+
+$gt-color-secondary: #f3f2f1;
+$gt-color-secondary-hover: #dbdad9;
+
 $gt-color-positive: #00703c;
 $gt-color-positive-hover: #005a30;
+$gt-color-positive-tint: #e6f4ea;
+
 $gt-color-warning: #f47738;
+$gt-color-warning-tint: #fef3e8;
+
 $gt-color-destructive: #d4351c;
+$gt-color-destructive-hover: #aa2a16;
+$gt-color-destructive-tint: #fdecea;
+
 $gt-color-focus: #ffdd00;
 
 // Spacing, Radii & Elevation
-$gt-radius-sm: 4px;
+$gt-radius-control: 4px;
 $gt-radius-card: 8px;
 $gt-shadow-card: 0 2px 8px rgba(11, 12, 12, 0.06);
-$gt-shadow-elevated: 0 8px 24px rgba(11, 12, 12, 0.08);
+$gt-shadow-drag: 0 10px 24px rgba(11, 12, 12, 0.16);
 $gt-breakpoint-mobile: 768px;
-
-@mixin gt-card {
-  background: $gt-color-surface;
-  border: 1px solid $gt-color-border;
-  border-radius: $gt-radius-card;
-  box-shadow: $gt-shadow-card;
-}
-
-@mixin gt-focus-ring {
-  outline: 3px solid $gt-color-focus !important;
-  outline-offset: 2px;
-}
-
-@mixin gt-tabular-nums {
-  font-variant-numeric: tabular-nums;
-}

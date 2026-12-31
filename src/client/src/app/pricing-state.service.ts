@@ -203,6 +203,7 @@ export class PricingStateService {
     });
   }
 
+  readonly roleEntries = computed(() => Object.entries(this.roles()).map(([name, rate]) => ({ name, rate })));
   readonly roles = signal<Record<string, number>>({
     'Junior Dev': 450,
     'Senior Dev': 650,
@@ -473,7 +474,9 @@ export class PricingStateService {
   }
 
   formatCurrency(amount: number): string {
-    return 'Â£' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return '\u00A3' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  });
   }
 }
+
 

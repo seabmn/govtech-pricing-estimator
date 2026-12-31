@@ -7,44 +7,48 @@
       cdkDropList
       #paletteList="cdkDropList"
       [cdkDropListConnectedTo]="['discoveryList', 'alphaList', 'betaList', 'liveList']"
-      [cdkDropListData]="state.rolePalette"
+      [cdkDropListData]="state.roleEntries()"
       [cdkDropListEnterPredicate]="state.noReturnPredicate"
     >
-      @for (role of state.rolePalette; track role.name) {
+      @for (role of state.roleEntries(); track role.name) {
         <div 
           class="role-card" 
           cdkDrag 
-          [cdkDragData]="role" (cdkDragStarted)="state.isDragging.set(true)" (cdkDragEnded)="state.isDragging.set(false)"
+          [cdkDragDisabled]="!state.currentPersonaObj().canSave"
+          [cdkDragData]="role"
+          (cdkDragStarted)="state.isDragging.set(true)"
+          (cdkDragEnded)="state.isDragging.set(false)"
           tabindex="0"
           [attr.aria-label]="state.t(role.name)"
         >
-          <button type="button" class="role-info" (click)="state.addRole(role)">
+          <button type="button" class="role-info" [disabled]="!state.currentPersonaObj().canSave" (click)="state.addRole(role)">
             <span class="role-name">{{ state.t(role.name) }}</span>
             <span class="role-rate">{{ state.formatCurrency(role.rate) }}{{ state.t('daySuffix') }}</span>
           </button>
-          <div class="role-actions-touch">
-            <select 
-              [ngModel]="state.selectedTargetWorkstreams()[role.name]" 
-              (ngModelChange)="state.setTargetWorkstream(role.name, $event)"
-              class="govuk-select touch-ws-select"
-              [attr.aria-label]="state.t('selectTargetWorkstream')"
-            >
-              @for (ws of state.workstreams(); track ws) {
-                <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
-              }
-            </select>
-            <button 
-              class="govuk-button btn btn-primary btn-sm" 
-              (click)="state.addRoleToSelectedWorkstream(role)"
-              [attr.aria-label]="state.t('addToWorkstream') + ' ' + state.t(role.name)"
-            >
-              + {{ state.t('add') }}
-            </button>
-          </div>
-          <div class="drag-handle" aria-hidden="true">â‹®â‹®</div>
+          @if (state.currentPersonaObj().canSave) {
+            <div class="role-actions-touch">
+              <select 
+                [ngModel]="state.selectedTargetWorkstreams()[role.name] || 'Discovery'" 
+                (ngModelChange)="state.setTargetWorkstream(role.name, $event)"
+                class="govuk-select touch-ws-select"
+                [attr.aria-label]="state.t('selectTargetWorkstream')"
+              >
+                @for (ws of state.workstreams(); track ws) {
+                  <option [value]="ws">{{ state.t(ws.toLowerCase()) }}</option>
+                }
+              </select>
+              <button 
+                class="govuk-button btn btn-primary btn-sm" 
+                (click)="state.addRoleToSelectedWorkstream(role)"
+                [attr.aria-label]="state.t('addToWorkstream') + ' ' + state.t(role.name)"
+              >
+                + {{ state.t('add') }}
+              </button>
+            </div>
+            <div class="drag-handle" aria-hidden="true">&#8942;&#8942;</div>
+          }
         </div>
       }
     </div>
   </div>
 </aside>
-

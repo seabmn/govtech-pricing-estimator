@@ -1,14 +1,25 @@
 ﻿<div class="rate-card-page">
   <div class="page-header flex-between">
     <h2 class="govuk-heading-l">{{ state.t('rateCardTitle') }}</h2>
-    @if (state.currentPersonaObj().canEditRateCard) {
-      <div class="publish-section">
-        <button class="govuk-button btn btn-primary" (click)="publishNewVersion()">
+    <div class="publish-section flex gap-2">
+      @if (state.currentPersonaObj().canEditRateCard) {
+        @if (state.activeRateCardVersion() && !state.activeRateCardVersion()?.isLocked) {
+          <button class="govuk-button btn btn-secondary" data-prevent-double-click="true" (click)="lockAndPublish()">
+            Lock & Publish Rate Card
+          </button>
+        }
+        <button class="govuk-button btn btn-primary" data-prevent-double-click="true" (click)="publishNewVersion()">
           {{ state.t('publishRateCardVersion') }}
         </button>
-      </div>
-    }
+      }
+    </div>
   </div>
+
+  @if (!state.currentPersonaObj().canEditRateCard) {
+    <div class="govuk-inset-text">
+      {{ state.t('rateCardEditRestriction') }}
+    </div>
+  }
 
   <div class="versions-banner mb-4">
     <p class="govuk-body">
@@ -16,6 +27,8 @@
       <span class="govuk-tag">{{ state.activeRateCardVersion()?.versionLabel || 'v1.0' }}</span>
       @if (state.activeRateCardVersion()?.isLocked) {
         <span class="govuk-tag govuk-tag--grey govuk-!-margin-left-2" style="white-space: nowrap;">Locked (Immutable)</span>
+      } @else {
+        <span class="govuk-tag govuk-tag--green govuk-!-margin-left-2" style="white-space: nowrap;">Draft (Editable)</span>
       }
     </p>
   </div>
@@ -47,7 +60,18 @@
             <td class="govuk-table__cell"><span class="govuk-tag sfia-badge">{{ item.sfiaLevel }}</span></td>
             <td class="govuk-table__cell desc-cell">{{ item.description }}</td>
             <td class="govuk-table__cell text-right text-primary font-bold">
-              {{ state.formatCurrency(item.dayRate) }}{{ state.t('daySuffix') }}
+              @if (!state.activeRateCardVersion()?.isLocked && state.currentPersonaObj().canEditRateCard) {
+                <div class="flex items-center justify-end gap-1">
+                  <span>£</span>
+                  <input type="number" 
+                         class="govuk-input gt-w-5" 
+                         [value]="item.dayRate" 
+                         (change)="updateRoleRate(item.name, $any($event.target).value)"
+                         [attr.aria-label]="item.name + ' Daily Rate'" />
+                </div>
+              } @else {
+                {{ state.formatCurrency(item.dayRate) }}{{ state.t('daySuffix') }}
+              }
             </td>
           </tr>
         }
@@ -55,4 +79,3 @@
     </table>
   </div>
 </div>
-

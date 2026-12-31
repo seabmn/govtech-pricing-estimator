@@ -87,6 +87,67 @@ public class RateCardVersionRepository : IRateCardVersionRepository
         return await _context.Estimates.AnyAsync(e => e.RateCardVersionId == rateCardVersionId, cancellationToken);
     }
 
+    public async Task<RateCardVersionDto> UpdateRatesAsync(Guid id, Dictionary<string, decimal> rates, CancellationToken cancellationToken)
+    {
+        var entity = await _context.RateCardVersions
+            .Include(v => v.RoleRates)
+            .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+
+        if (entity == null)
+        {
+            throw new KeyNotFoundException($"Rate card version {id} not found.");
+        }
+
+        if (entity.IsLocked)
+        {
+            throw new Pricing.Domain.Exceptions.DomainException("Rate card version is locked and immutable.", 409);
+        }
+
+        foreach (var kvp in rates)
+        {
+            var roleRate = entity.RoleRates.FirstOrDefault(r => r.Name.Equals(kvp.Key, StringComparison.OrdinalIgnoreCase));
+            if (roleRate != null)
+            {
+                roleRate.DayRate = kvp.Value;
+            }
+            else
+            {
+                entity.RoleRates.Add(new RoleRateEntity
+                {
+                    RateCardVersionId = entity.Id,
+                    Name = kvp.Key,
+                    DayRate = kvp.Value,
+                    SfiaLevel = "Level 3",
+                    Description = "Custom role rate"
+                });
+            }
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        return MapToDto(entity);
+    }
+
+    public async Task<RateCardVersionDto> PublishVersionAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var entity = await _context.RateCardVersions
+            .Include(v => v.RoleRates)
+            .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+
+        if (entity == null)
+        {
+            throw new KeyNotFoundException($"Rate card version {id} not found.");
+        }
+
+        if (entity.RoleRates == null || !entity.RoleRates.Any() || entity.RoleRates.Any(r => r.DayRate <= 0))
+        {
+            throw new Pricing.Domain.Exceptions.DomainException("Cannot publish rate card with missing or invalid role rates.", 400);
+        }
+
+        entity.IsLocked = true;
+        await _context.SaveChangesAsync(cancellationToken);
+        return MapToDto(entity);
+    }
+
     private static RateCardVersionDto MapToDto(RateCardVersionEntity entity)
     {
         var rates = entity.RoleRates.ToDictionary(r => r.Name, r => r.DayRate, StringComparer.OrdinalIgnoreCase);

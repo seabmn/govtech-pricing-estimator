@@ -148,7 +148,7 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 
 /* AI Chat Sidecar (Local / Gemini / Copilot Studio) & RACI Governance Audit Findings */
 .gt-sidecar{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;padding:1rem;box-shadow:0 4px 16px rgba(11,12,12,.08);text-align:left}
-.gt-chat-thread{display:flex;flex-direction:column;gap:.55rem;max-height:240px;overflow-y:auto;margin:.65rem 0;padding-right:.25rem}
+.gt-chat-thread{display:flex;flex-direction:column;gap:.55rem;max-height:360px;overflow-y:auto;margin:.65rem 0;padding-right:.25rem}
 .gt-chat-user{align-self:flex-end;background:var(--blue);color:#fff;padding:.55rem .8rem;border-radius:10px 10px 2px 10px;font-size:.88rem;max-width:85%}
 .gt-chat-ai{align-self:flex-start;background:var(--subtle);border:1px solid var(--line);color:var(--ink);padding:.65rem .8rem;border-radius:10px 10px 10px 2px;font-size:.88rem;max-width:92%}
 .gt-citation{display:inline-block;margin-top:.4rem;font-size:.75rem;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:4px;padding:.1rem .45rem}
@@ -165,6 +165,7 @@ details.gt-accordion .gt-acc-body{padding:.85rem 1rem;border-top:1px solid var(-
 .frame.mobile .gt-desktop-only{display:none!important}
 .frame.mobile .gt-mobile-only{display:block!important}
 @media (max-width:767.98px){.gt-grid-4,.gt-grid-3,.gt-grid-2{grid-template-columns:1fr}.gt-desktop-only{display:none!important}.gt-mobile-only{display:block!important}}
+
 
 
 

@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AB-1084 AI Bid Co-Pilot — 3 Layout Variants (A / B / C)</title>
+<link rel="stylesheet" href="../design/components.css">
+<style>
+  .sim{background:#1b2430;color:#fff;padding:.6rem 1.25rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+  .sim button{background:#fff;color:#0b0c0c;border:0;padding:.35rem .7rem;border-radius:4px;font-weight:700;cursor:pointer}
+  .sim button.active{background:var(--blue);color:#fff}
+  .frame{max-width:1280px;margin:1.25rem auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(11,12,12,.08);transition:max-width .25s;position:relative}
+  .frame.mobile{max-width:375px}
+  main{padding:1.25rem}
+  .grid-a{display:grid;grid-template-columns:1fr 370px;gap:1.25rem;align-items:start}
+  .grid-c{display:grid;grid-template-columns:340px 1fr;gap:1.25rem;align-items:start}
+  .drawer-wrap{position:relative}
+  .drawer-overlay{position:relative;margin-top:1rem;border:2px solid var(--blue);border-radius:8px;box-shadow:0 12px 32px rgba(11,12,12,.18)}
+  .frame.mobile .grid-a,.frame.mobile .grid-c{grid-template-columns:1fr}
+</style>
+</head>
+<body>
+<div class="sim" role="region" aria-label="AB-1084 Variant Switcher">
+  <strong>AB-1084 AI Co-Pilot Variants:</strong>
+  <button id="vA" class="active" onclick="setVar('A')">Variant A: Persistent /builder Sidecar</button>
+  <button id="vB" onclick="setVar('B')">Variant B: Global Slide-Over Drawer</button>
+  <button id="vC" onclick="setVar('C')">Variant C: Full /copilot Workbench</button>
+  <span style="margin-left:auto"></span>
+  <button id="bDesk" class="active" onclick="setVp('d')">Desktop (1280px)</button>
+  <button id="bMob" onclick="setVp('m')">Mobile (375px)</button>
+</div>
+<div id="frame" class="frame">
+  <header class="gt-header">
+    <div class="gt-brand"><span>GovTech Commercial Pricing &amp; Bid Estimator</span></div>
+    <div class="gt-header-ctrls">
+      <div><label for="rSel">Active Role</label><select id="rSel"><option>Delivery Manager</option><option>Commercial Director</option><option>Bid Reviewer (Read-Only)</option></select></div>
+      <button type="button" class="gt-btn primary" style="min-height:36px" onclick="setVar('B')">Ask Bid Co-Pilot</button>
+    </div>
+  </header>
+  <nav class="gt-nav" aria-label="Primary">
+    <button class="active">Estimate Builder</button>
+    <button>Saved Estimates</button>
+    <button>RACI &amp; Governance</button>
+    <button onclick="setVar('C')">AI Bid Co-Pilot</button>
+  </nav>
+  <main id="host"></main>
+  <footer class="gt-footer">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
+</div>
+<script>
+let variant='A';
+function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}
+function setVar(v){variant=v;['A','B','C'].forEach(k=>document.getElementById('v'+k).classList.toggle('active',k===v));render()}
+const chatWidget=`<aside class="gt-sidecar" aria-label="AI Bid Co-Pilot">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap">
+    <strong>AI Bid Co-Pilot &amp; Omission Reviewer</strong>
+    <span class="gt-badge blue">Local RAG / Copilot Studio</span>
+  </div>
+  <div class="gt-chat-thread">
+    <div class="gt-chat-user">Audit this Alpha squad against past GDS lessons learned.</div>
+    <div class="gt-chat-ai">2 of 3 similar GDS Alpha bids failed initial service assessment due to 0 User Researcher days.<br><span class="gt-citation">Source: 2025-GDS-Alpha-Lessons-Learned.md</span>
+      <div class="gt-pill-row"><button type="button" class="gt-pill-action">+ Apply: 10d User Researcher</button><button type="button" class="gt-pill-action">+ Apply: 8d QA Tester</button></div>
+    </div>
+  </div>
+  <form class="gt-chat-composer" onsubmit="event.preventDefault()">
+    <label for="cInp" style="position:absolute;left:-9999px">Ask Co-Pilot</label>
+    <input id="cInp" type="text" placeholder="e.g. Add 5 Senior Dev days to Beta...">
+    <button type="submit" class="gt-btn primary">Send</button>
+  </form>
+</aside>`;
+
+function render(){
+  const workspace=`<div class="gt-card">
+    <h2 style="font-size:1.05rem;margin-bottom:.75rem">Estimate Builder Workspace (&pound;36,915.00 Gross)</h2>
+    <div class="gt-grid-2" style="margin-bottom:.75rem">
+      <div class="gt-kpi"><small>Discovery</small><div class="gt-num"><strong>&pound;19,750.00 (42%)</strong></div><div class="gt-bar"><span style="width:42%"></span></div></div>
+      <div class="gt-kpi"><small>Alpha</small><div class="gt-num"><strong>&pound;27,000.00 (58%)</strong></div><div class="gt-bar"><span style="width:58%"></span></div></div>
+    </div>
+    <div class="gt-inset">4-column builder workspace (Role Palette + 2x2 Workstreams + Cost Summary) remains active here.</div>
+  </div>`;
+
+  if(variant==='A'){
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Variant A &mdash; Persistent Right-Hand Co-Pilot Sidecar on /builder</h1><div class="grid-a">${workspace}${chatWidget}</div>`;
+  } else if(variant==='B'){
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Variant B &mdash; Full-Width Workspace + Slide-Over Co-Pilot Drawer (Available on Every Page)</h1>
+      <div class="drawer-wrap">${workspace}<div class="drawer-overlay">${chatWidget}</div></div>`;
+  } else {
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Variant C &mdash; Dedicated /copilot Workbench + Historical Lessons-Learned Explorer</h1>
+      <div class="grid-c">
+        <section class="gt-card">
+          <h2 style="font-size:1rem;margin-bottom:.65rem">Grounded Corporate Archive (40 Docs)</h2>
+          <div class="gt-score-item pass"><span>2025-GDS-Alpha-Lessons.md</span><span class="gt-badge green">MATCH</span></div>
+          <div class="gt-score-item pass"><span>2024-DEFRA-Beta-Retro.md</span><span class="gt-badge green">MATCH</span></div>
+          <div class="gt-score-item pass"><span>2023-HMRC-MTD-Estimate.csv</span><span class="gt-badge blue">CSV</span></div>
+        </section>
+        ${chatWidget}
+      </div>`;
+  }
+}
+render();
+</script>
+</body>
+</html>

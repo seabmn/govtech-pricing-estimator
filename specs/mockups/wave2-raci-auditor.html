@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wave 2 RACI Concepts (1 / 2 / 3) — Zero Dropdown Clutter</title>
+<link rel="stylesheet" href="../design/components.css">
+<style>
+  .sim{background:#1b2430;color:#fff;padding:.6rem 1.25rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+  .sim button{background:#fff;color:#0b0c0c;border:0;padding:.35rem .7rem;border-radius:4px;font-weight:700;cursor:pointer}
+  .sim button.active{background:var(--blue);color:#fff}
+  .frame{max-width:1280px;margin:1.25rem auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(11,12,12,.08);transition:max-width .25s}
+  .frame.mobile{max-width:375px}
+  main{padding:1.25rem}
+  .ro .gt-mut{display:none!important}
+  /* Crisp R / A / C / I Toggle Pills */
+  .raci-pill{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:32px;padding:0 .55rem;border-radius:6px;font-weight:800;font-size:.82rem;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;transition:all .12s}
+  .raci-pill:hover{border-color:var(--blue);color:var(--ink)}
+  .raci-pill.R{background:#d2e2f1;border-color:#144e81;color:#144e81}
+  .raci-pill.A{background:#f6d7d2;border-color:#942514;color:#942514}
+  .raci-pill.C{background:#fff7bf;border-color:#594d00;color:#594d00}
+  .raci-pill.I{background:#cce2d8;border-color:#005a30;color:#005a30}
+  .seg{display:inline-flex;gap:3px;background:var(--subtle);padding:3px;border-radius:7px;border:1px solid var(--line)}
+  .seg button{min-width:28px;height:28px;border:0;border-radius:5px;font-weight:700;font-size:.78rem;background:transparent;color:var(--muted);cursor:pointer}
+  .seg button.on-R{background:#144e81;color:#fff}
+  .seg button.on-A{background:#942514;color:#fff}
+  .seg button.on-C{background:#594d00;color:#fff}
+  .seg button.on-I{background:#005a30;color:#fff}
+  .role-toggle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem;margin-top:.65rem}
+  .role-toggle-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--subtle)}
+</style>
+</head>
+<body>
+<div class="sim" role="region" aria-label="RACI Concept Switcher">
+  <strong>Wave 2 RACI Concepts (Zero Dropdown Clutter):</strong>
+  <button id="v1" class="active" onclick="setVar(1)">1. True RACI Toggle Grid (Click R/A/C/I)</button>
+  <button id="v2" onclick="setVar(2)">2. Compact Ledger + Single Top Assign Bar</button>
+  <button id="v3" onclick="setVar(3)">3. Expandable Deliverable Pill Cards</button>
+  <span style="margin-left:auto"></span>
+  <button id="bDesk" class="active" onclick="setVp('d')">Desktop (1280px)</button>
+  <button id="bMob" onclick="setVp('m')">Mobile (375px)</button>
+</div>
+<div id="frame" class="frame">
+  <header class="gt-header">
+    <div class="gt-brand"><span>GovTech Commercial Pricing &amp; Bid Estimator</span></div>
+    <div class="gt-header-ctrls">
+      <div><label for="rSel">Active Role</label><select id="rSel" onchange="setRole(this.value)"><option value="DeliveryManager">Delivery Manager</option><option value="CommercialDirector">Commercial Director</option><option value="BidViewer">Bid Reviewer (Read-Only)</option></select></div>
+    </div>
+  </header>
+  <nav class="gt-nav" aria-label="Primary">
+    <button>Estimate Builder</button>
+    <button>Saved Estimates</button>
+    <button>SFIA Rate Card</button>
+    <button class="active">RACI &amp; Governance</button>
+  </nav>
+  <main>
+    <div id="roNote" class="gt-inset" style="display:none"><strong>Read-Only Mode (UI-15):</strong> Bid Reviewer cannot toggle RACI assignments or reorder deliverables.</div>
+    <div id="host"></div>
+  </main>
+  <footer class="gt-footer">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
+</div>
+<script>
+let ROLES=['Principal Architect','Delivery / Project Manager','Senior Dev','UX Designer','QA Tester','Business Analyst'];
+let variant=1;
+// assignments[delivId][role] = '' | 'R' | 'A' | 'C' | 'I'
+let delivs=[
+  {id:1,name:'Discovery Findings Report',map:{'UX Designer':'R','Business Analyst':'R','Delivery / Project Manager':'A','Principal Architect':'C','Senior Dev':'I'}},
+  {id:2,name:'DPIA & Security Accreditation',map:{'Principal Architect':'A','Delivery / Project Manager':'R','Business Analyst':'C'}},
+  {id:3,name:'Beta GDS Service Assessment',map:{'Senior Dev':'R','QA Tester':'C'}}
+];
+const CYCLE=['','R','A','C','I'];
+function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}
+function setRole(r){const ro=r==='BidViewer';document.getElementById('frame').classList.toggle('ro',ro);document.getElementById('roNote').style.display=ro?'block':'none';render()}
+function setVar(v){variant=v;[1,2,3].forEach(k=>document.getElementById('v'+k).classList.toggle('active',k===v));render()}
+function moveRow(idx,dir){const j=idx+dir;if(j<0||j>=delivs.length)return;[delivs[idx],delivs[j]]=[delivs[j],delivs[idx]];render()}
+function setAssign(dId,role,val){
+  const d=delivs.find(x=>x.id===dId);if(!d)return;
+  if(val==='A'){Object.keys(d.map).forEach(k=>{if(d.map[k]==='A')d.map[k]='';});}
+  d.map[role]=val;render();
+}
+function cycleAssign(dId,role){
+  const d=delivs.find(x=>x.id===dId);if(!d)return;
+  const cur=d.map[role]||'';
+  const nxt=CYCLE[(CYCLE.indexOf(cur)+1)%CYCLE.length];
+  setAssign(dId,role,nxt);
+}
+function quickAssign(){
+  const dId=Number(document.getElementById('qDeliv').value);
+  const role=document.getElementById('qRole').value;
+  const code=document.getElementById('qCode').value;
+  if(dId&&role)setAssign(dId,role,code);
+}
+function auditPanel(){
+  const issues=delivs.filter(d=>!Object.values(d.map).includes('A'));
+  return `<section class="gt-card"><h2 style="font-size:1.05rem;margin-bottom:.65rem">RACI &amp; AI Governance Audit</h2>`+
+    (issues.length
+      ? issues.map(i=>`<div class="gt-audit-finding"><span class="gt-badge amber">Warning</span><strong>${i.name}</strong> has no <em>Accountable (A)</em> owner (1..1 required).</div>`).join('')
+      : `<div class="gt-audit-finding pass"><span class="gt-badge green">Passed</span>All deliverables satisfy <strong>1..1 Accountable (A)</strong> and <strong>1..* Responsible (R)</strong> governance rules.</div>`)+
+    `</section>`;
+}
+function render(){
+  const ro=document.getElementById('rSel').value==='BidViewer';
+  const headerBar=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+    <div><label class="gt-label" for="estSel">Select Estimate</label><select id="estSel" class="gt-select gt-w-20"><option>GOV.UK Digital Service Standard Discovery &amp; Alpha &mdash; \u00A336,915.00</option></select></div>
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <span class="raci-pill R">R</span><span style="font-size:.8rem">Responsible</span>
+      <span class="raci-pill A">A</span><span style="font-size:.8rem">Accountable (1)</span>
+      <span class="raci-pill C">C</span><span style="font-size:.8rem">Consulted</span>
+      <span class="raci-pill I">I</span><span style="font-size:.8rem">Informed</span>
+      <button type="button" class="gt-btn gt-mut" style="margin-left:.5rem">Save RACI Matrix</button>
+    </div>
+  </div>`;
+
+  if(variant===1){
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Concept 1 &mdash; True RACI Toggle Grid (Click Cell to Cycle &mdash; / R / A / C / I)</h1>
+      <div class="gt-card">${headerBar}
+        <div style="overflow-x:auto"><table class="gt-table">
+          <thead><tr><th>Order</th><th>GDS Deliverable</th>${ROLES.map(r=>`<th style="text-align:center;min-width:110px">${r}</th>`).join('')}</tr></thead>
+          <tbody>${delivs.map((d,idx)=>`<tr>
+            <td class="gt-mut" style="white-space:nowrap"><button class="gt-btn secondary" style="padding:.2rem .45rem;min-height:30px" onclick="moveRow(${idx},-1)">&uarr;</button> <button class="gt-btn secondary" style="padding:.2rem .45rem;min-height:30px" onclick="moveRow(${idx},1)">&darr;</button></td>
+            <td style="min-width:210px"><strong>${d.name}</strong></td>
+            ${ROLES.map(r=>{const v=d.map[r]||'';return `<td style="text-align:center"><button type="button" class="raci-pill ${v}" ${ro?'disabled':''} aria-label="${d.name} - ${r}: ${v||'Unassigned'}" onclick="cycleAssign(${d.id},'${r}')">${v||'&mdash;'}</button></td>`;}).join('')}
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>${auditPanel()}`;
+  } else if(variant===2){
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Concept 2 &mdash; Compact RACI Ledger + Single Top Assignment Bar</h1>
+      <div class="gt-card">${headerBar}
+        <div class="gt-mut" style="display:flex;gap:.5rem;align-items:flex-end;flex-wrap:wrap;background:var(--subtle);padding:.75rem;border-radius:6px;border:1px solid var(--line);margin-bottom:1rem">
+          <div><label class="gt-label" for="qDeliv">Deliverable</label><select id="qDeliv" class="gt-select">${delivs.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+          <div><label class="gt-label" for="qRole">SFIA Role</label><select id="qRole" class="gt-select">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select></div>
+          <div><label class="gt-label" for="qCode">RACI Role</label><select id="qCode" class="gt-select"><option value="R">R &mdash; Responsible</option><option value="A">A &mdash; Accountable</option><option value="C">C &mdash; Consulted</option><option value="I">I &mdash; Informed</option></select></div>
+          <button type="button" class="gt-btn primary" onclick="quickAssign()">Assign</button>
+        </div>
+        <table class="gt-table">
+          <thead><tr><th>Order</th><th>GDS Deliverable</th><th>Assigned Roles (Click &times; to Remove)</th></tr></thead>
+          <tbody>${delivs.map((d,idx)=>{
+            const entries=Object.entries(d.map).filter(([,v])=>v);
+            return `<tr>
+              <td class="gt-mut" style="white-space:nowrap"><button class="gt-btn secondary" style="padding:.2rem .45rem;min-height:30px" onclick="moveRow(${idx},-1)">&uarr;</button> <button class="gt-btn secondary" style="padding:.2rem .45rem;min-height:30px" onclick="moveRow(${idx},1)">&darr;</button></td>
+              <td style="min-width:220px"><strong>${d.name}</strong></td>
+              <td><div style="display:flex;gap:.4rem;flex-wrap:wrap">${entries.map(([r,v])=>`<span class="gt-chip"><span class="raci-pill ${v}" style="min-width:22px;height:22px;font-size:.72rem;margin-right:4px">${v}</span>${r}${!ro?` <button type="button" onclick="setAssign(${d.id},'${r}','')">&times;</button>`:''}</span>`).join('')||'<span class="gt-hint">No roles assigned</span>'}</div></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>${auditPanel()}`;
+  } else {
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Concept 3 &mdash; Expandable Deliverable Pill Cards (Zero Dropdowns)</h1>
+      <div class="gt-card">${headerBar}</div>
+      ${delivs.map((d,idx)=>`<details class="gt-accordion" ${idx<2?'open':''}>
+        <summary><span><strong>${idx+1}. ${d.name}</strong></span><span style="display:flex;gap:.3rem">${Object.entries(d.map).filter(([,v])=>v).map(([r,v])=>`<span class="raci-pill ${v}" style="height:24px;font-size:.72rem">${v}: ${r.split(' ')[0]}</span>`).join('')}</span></summary>
+        <div class="gt-acc-body">
+          <div class="role-toggle-grid">${ROLES.map(r=>{const v=d.map[r]||'';return `<div class="role-toggle-row"><strong style="font-size:.88rem">${r}</strong><div class="seg">${['R','A','C','I'].map(code=>`<button type="button" class="${v===code?'on-'+code:''}" ${ro?'disabled':''} onclick="setAssign(${d.id},'${r}',${v===code?"''":"'"+code+"'"})">${code}</button>`).join('')}</div></div>`;}).join('')}</div>
+        </div>
+      </details>`).join('')}
+      ${auditPanel()}`;
+  }
+}
+render();
+</script>
+</body>
+</html>

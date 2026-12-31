@@ -15,3 +15,8 @@
         Given all 5 mandatory GDS deliverables have an Accountable (A) owner and all assigned roles have >0 allocated days
         When the user clicks "Run RACI & AI Audit"
         Then the audit panel displays Status Passed with zero governance warnings
+
+## Approved Design & Mockup Reference
+- **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
+- **Approved UI Mockup:** specs/mockups/wave2-raci-auditor.html (**Concept 2**: Compact RACI Ledger + Single Top Assignment Bar + Multi-Role R/C/I Chips + Single A + Dynamic /api/roles + Live AI Governance Auditor; NO bulk-fill Accountable; see specs/mockups/MOCKUP-DECISIONS.md)
+

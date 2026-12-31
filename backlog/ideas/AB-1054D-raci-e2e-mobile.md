@@ -37,3 +37,8 @@
       Then the workstreams are collapsed into a single-column stacked layout
       And horizontal scroll is disabled (scrollWidth <= innerWidth)
 
+
+## Approved Design & Mockup Reference
+- **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
+- **Approved UI Mockup:** specs/mockups/wave2-raci-auditor.html (**Concept 2**: Compact RACI Ledger + Single Top Assignment Bar + Multi-Role R/C/I Chips + Single A + Dynamic /api/roles + Live AI Governance Auditor; NO bulk-fill Accountable; see specs/mockups/MOCKUP-DECISIONS.md)
+

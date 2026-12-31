@@ -29,3 +29,8 @@
       Scenario: BidViewer cannot persist blended rate overrides (403 Forbidden / UI-15)
         Given the active persona is "BidViewer"
         Then mutating margin sandbox save actions are hidden and rejected with HTTP 403 Forbidden on direct API calls
+
+## Approved Design & Mockup Reference
+- **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
+- **Approved UI Mockup:** specs/mockups/wave1-commercial-margin.html (**Variant B**: Expandable Phase Accordions + Optional Payment Milestones Toggle + Grand Summary Footer; see specs/mockups/MOCKUP-DECISIONS.md)
+

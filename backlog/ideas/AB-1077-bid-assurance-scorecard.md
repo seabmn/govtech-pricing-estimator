@@ -17,3 +17,8 @@
         When the user opens "/assure"
         Then both rules display Red/Amber findings with direct navigation links to fix each issue
 
+
+## Approved Design & Mockup Reference
+- **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
+- **Approved UI Mockups:** specs/mockups/wave3-compare-assure-copilot.html (/compare + /assure) and specs/mockups/ab1084-copilot-variants.html (**Variant B** Global Slide-Over Drawer + **Variant C** Matched Archive Sources; see specs/mockups/MOCKUP-DECISIONS.md)
+

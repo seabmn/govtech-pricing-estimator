@@ -21,3 +21,8 @@
 - **Video**: `specs/reviews/videos/ab-1053.webm` (single self-contained walkthrough video for AB-1053 only).
 - **Review Pack**: `specs/reviews/AB-1053-review-pack.md` containing `git diff --stat master`, 3-Outcome test proof, and working relative links to all 3 media artifacts.
 
+
+## Approved Design & Mockup Reference
+- **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
+- **Approved UI Mockup:** specs/mockups/wave1-commercial-margin.html (**Variant B**: Expandable Phase Accordions + Optional Payment Milestones Toggle + Grand Summary Footer; see specs/mockups/MOCKUP-DECISIONS.md)
+

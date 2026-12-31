@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wave 1 Concepts (A / B / C) — Commercial Model, Margin Sandbox & Phase Milestones</title>
+<link rel="stylesheet" href="../design/components.css">
+<style>
+  .sim{background:#1b2430;color:#fff;padding:.6rem 1.25rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+  .sim button{background:#fff;color:#0b0c0c;border:0;padding:.35rem .7rem;border-radius:4px;font-weight:700;cursor:pointer}
+  .sim button.active{background:var(--blue);color:#fff}
+  .frame{max-width:1280px;margin:1.25rem auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(11,12,12,.08);transition:max-width .25s}
+  .frame.mobile{max-width:375px}
+  main{padding:1.25rem}
+  .ro .gt-mut{display:none!important}
+  .grand-bar{background:#0b0c0c;color:#fff;border-radius:8px;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="sim" role="region" aria-label="Variant Switcher">
+  <strong>Wave 1 Concepts:</strong>
+  <button id="vA" class="active" onclick="setVar('A')">Variant A: /builder Sidebar</button>
+  <button id="vB" onclick="setVar('B')">Variant B: Phase Accordions + Milestones</button>
+  <button id="vC" onclick="setVar('C')">Variant C: /commercial Strategy Matrix</button>
+  <span style="margin-left:auto"></span>
+  <button id="bDesk" class="active" onclick="setVp('d')">Desktop (1280px)</button>
+  <button id="bMob" onclick="setVp('m')">Mobile (375px)</button>
+</div>
+<div id="frame" class="frame">
+  <header class="gt-header">
+    <div class="gt-brand"><span>GovTech Commercial Pricing &amp; Bid Estimator</span></div>
+    <div class="gt-header-ctrls">
+      <div><label for="rSel">Active Role</label><select id="rSel" onchange="setRole(this.value)"><option value="CommercialDirector">Commercial Director</option><option value="DeliveryManager">Delivery Manager</option><option value="BidViewer">Bid Reviewer (Read-Only)</option></select></div>
+    </div>
+  </header>
+  <main>
+    <div id="roNote" class="gt-inset" style="display:none"><strong>Read-Only Mode (UI-15):</strong> Internal Supplier Cost, Margin Sandbox, and Commercial Model controls are restricted for Bid Reviewer.</div>
+    <div id="viewHost"></div>
+  </main>
+</div>
+<script>
+const PHASES=[
+  {name:'Discovery',days:15,sell:11250,cost:7000,milestone:'M1: Discovery Sign-Off',pct:20},
+  {name:'Alpha',days:30,sell:19500,cost:12600,milestone:'M2: Alpha Prototype Gate',pct:30},
+  {name:'Beta',days:40,sell:26000,cost:16800,milestone:'M3: GDS Beta Assessment',pct:35},
+  {name:'Live',days:15,sell:9750,cost:6300,milestone:'M4: Live Service Handover',pct:15}
+];
+let variant='A', model='FixedPrice', riskPct=15, discPct=0, swapped=false;
+const fmt=v=>'\u00A3'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}
+function setRole(r){const ro=r==='BidViewer';document.getElementById('frame').classList.toggle('ro',ro);document.getElementById('roNote').style.display=ro?'block':'none';render()}
+function setVar(v){variant=v;['A','B','C'].forEach(k=>document.getElementById('v'+k).classList.toggle('active',k===v));render()}
+function render(){
+  const ro=document.getElementById('rSel').value==='BidViewer';
+  const baseSell=PHASES.reduce((s,p)=>s+p.sell,0)-(swapped?2000:0);
+  const baseCost=PHASES.reduce((s,p)=>s+p.cost,0)-(swapped?1400:0);
+  const conPct=model==='FixedPrice'?riskPct:0;
+  const con=baseSell*(conPct/100), net=(baseSell+con)*(1-discPct/100), vat=net*0.2, gro=net+vat;
+  const margin=net-baseCost, marginPct=net>0?(margin/net)*100:0, low=marginPct<25;
+
+  const controls=`<div class="gt-choice-group">
+    <label class="gt-choice-item"><input type="radio" name="m" ${model==='FixedPrice'?'checked':''} ${ro?'disabled':''} onchange="model='FixedPrice';render()"><div><strong>Fixed Price (${riskPct}% Risk Buffer)</strong><div class="gt-hint">Supplier carries delivery risk; milestone-gated billing</div></div></label>
+    <label class="gt-choice-item"><input type="radio" name="m" ${model==='TimeAndMaterials'?'checked':''} ${ro?'disabled':''} onchange="model='TimeAndMaterials';render()"><div><strong>Time &amp; Materials (0% Buffer)</strong><div class="gt-hint">Monthly actual SFIA days billed in arrears</div></div></label>
+  </div>
+  <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem">
+    <label class="gt-label" for="dIn" style="margin:0">Discount %:</label>
+    <input id="dIn" type="number" min="0" max="100" value="${discPct}" ${ro?'disabled':''} onchange="discPct=Number(this.value)||0;render()" class="gt-input gt-w-5 gt-num">
+    ${model==='FixedPrice'?`<label class="gt-label" for="rkIn" style="margin:0">Risk Buffer %:</label><select id="rkIn" class="gt-select gt-w-10" ${ro?'disabled':''} onchange="riskPct=Number(this.value);render()"><option value="10" ${riskPct===10?'selected':''}>10% Standard</option><option value="15" ${riskPct===15?'selected':''}>15% SC/DV Clearance</option><option value="25" ${riskPct===25?'selected':''}>25% Legacy + SC/DV</option></select>`:''}
+  </div>`;
+
+  const warnBanner=low?`<div class="gt-banner warning" role="alert"><span><strong>Margin Alert:</strong> Gross Margin (${marginPct.toFixed(2)}%) is below 25.00% target.</span><button type="button" class="gt-btn secondary gt-mut" onclick="swapped=!swapped;render()">${swapped?'Undo Swap':'Simulate Senior -> Junior Swap'}</button></div>`:'';
+
+  if(variant==='A'){
+    document.getElementById('viewHost').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Variant A &mdash; Integrated /builder Right-Panel Commercial &amp; Margin Drawer</h1>
+    <div style="max-width:460px" class="gt-card">${warnBanner}${controls}
+      <div class="gt-summary-list">
+        <div class="gt-summary-row"><div class="gt-summary-key">Base Sell Price</div><div class="gt-summary-val gt-num">${fmt(baseSell)}</div><span></span></div>
+        <div class="gt-summary-row"><div class="gt-summary-key">Contingency (${conPct}%)</div><div class="gt-summary-val gt-num">${fmt(con)}</div><span></span></div>
+        <div class="gt-summary-row"><div class="gt-summary-key">Net Revenue</div><div class="gt-summary-val gt-num">${fmt(net)}</div><span></span></div>
+        ${!ro?`<div class="gt-summary-row"><div class="gt-summary-key">Internal Supplier Cost</div><div class="gt-summary-val gt-num">${fmt(baseCost)}</div><span></span></div>
+        <div class="gt-summary-row"><div class="gt-summary-key">Gross Margin</div><div class="gt-summary-val gt-num">${fmt(margin)} (${marginPct.toFixed(2)}%)</div><span class="gt-badge ${low?'red':'green'}">${low?'BELOW 25%':'HEALTHY'}</span></div>`:''}
+        <div class="gt-summary-row"><div class="gt-summary-key">Gross Total (inc. VAT)</div><div class="gt-summary-val gt-num" style="font-weight:800;color:var(--green)">${fmt(gro)}</div><span></span></div>
+      </div>
+    </div>`;
+  } else if(variant==='B'){
+    document.getElementById('viewHost').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Variant B &mdash; Expandable Phase Accordions + Payment Milestones + Grand Summary</h1>
+    <div class="gt-card">${warnBanner}${controls}</div>
+    ${PHASES.map((p,i)=>{
+      const pNet=(p.sell*(1+conPct/100))*(1-discPct/100), pMar=pNet-p.cost, pMarPct=(pMar/pNet)*100, mAmt=net*(p.pct/100);
+      return `<details class="gt-accordion" ${i<2?'open':''}><summary><span><strong>${p.name} Phase</strong> (${p.days}d) &bull; ${p.milestone} (${p.pct}% = ${fmt(mAmt)})</span><span class="gt-badge ${pMarPct<25?'red':'green'}">${pMarPct.toFixed(1)}% Margin</span></summary>
+        <div class="gt-acc-body"><div class="gt-grid-4">
+          <div class="gt-kpi"><small>Phase Base Sell</small><div class="gt-num"><strong>${fmt(p.sell)}</strong></div></div>
+          <div class="gt-kpi"><small>Phase Net Revenue</small><div class="gt-num"><strong>${fmt(pNet)}</strong></div></div>
+          ${!ro?`<div class="gt-kpi"><small>Internal Cost</small><div class="gt-num"><strong>${fmt(p.cost)}</strong></div></div><div class="gt-kpi positive"><small>Phase Margin</small><div class="gt-num"><strong>${fmt(pMar)} (${pMarPct.toFixed(1)}%)</strong></div></div>`:''}
+        </div></div></details>`;
+    }).join('')}
+    <div class="grand-bar"><div><small style="color:#d0d7de">Net Revenue: ${fmt(net)} &bull; VAT (20%): ${fmt(vat)} ${!ro?`&bull; Margin: ${fmt(margin)} (${marginPct.toFixed(2)}%)`:''}</small><div style="font-size:1.3rem;font-weight:800;color:#8ce99a" class="gt-num">Grand Gross Total: ${fmt(gro)}</div></div><span class="gt-badge blue">4 Payment Milestones = 100%</span></div>`;
+  } else {
+    document.getElementById('viewHost').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Variant C &mdash; Full /commercial Strategy &amp; Milestone Matrix</h1>
+    <div class="gt-card">${warnBanner}${controls}
+      <table class="gt-table"><thead><tr><th>Phase</th><th>Payment Milestone</th><th class="gt-num">Milestone %</th><th class="gt-num">Milestone Value</th>${!ro?'<th class="gt-num">Internal Cost</th><th class="gt-num">Margin %</th>':''}</tr></thead>
+      <tbody>${PHASES.map(p=>{
+        const pNet=(p.sell*(1+conPct/100))*(1-discPct/100), pMarPct=((pNet-p.cost)/pNet)*100;
+        return `<tr><td><strong>${p.name}</strong></td><td>${p.milestone}</td><td class="gt-num">${p.pct}%</td><td class="gt-num"><strong>${fmt(net*(p.pct/100))}</strong></td>${!ro?`<td class="gt-num">${fmt(p.cost)}</td><td class="gt-num"><span class="gt-badge ${pMarPct<25?'red':'green'}">${pMarPct.toFixed(1)}%</span></td>`:''}</tr>`;
+      }).join('')}</tbody></table>
+    </div>`;
+  }
+}
+render();
+</script>
+</body>
+</html>

@@ -98,7 +98,7 @@
                   },
                   {
                       "id":  "AB-1052",
-                      "priority":  6,
+                      "priority":  3,
                       "status":  "idea",
                       "branch":  "feat/AB-1052-blended-rates-margin",
                       "spec":  "backlog/ideas/AB-1052-blended-rates-margin.md",
@@ -107,12 +107,14 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000C"
-                                    ]
+
+                                    ],
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "type":  "fullstack"
                   },
                   {
                       "id":  "AB-1053",
-                      "priority":  7,
+                      "priority":  4,
                       "status":  "idea",
                       "branch":  "feat/AB-1053-tm-vs-fixed-price",
                       "spec":  "backlog/ideas/AB-1053-tm-vs-fixed-price.md",
@@ -122,8 +124,10 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000C"
-                                    ]
+
+                                    ],
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "type":  "fullstack"
                   },
                   {
                       "id":  "AB-1061",
@@ -138,7 +142,7 @@
                   },
                   {
                       "id":  "AB-1063",
-                      "priority":  8,
+                      "priority":  15,
                       "status":  "idea",
                       "branch":  "feat/AB-1063-phases-schedules-milestones",
                       "spec":  "backlog/ideas/AB-1063-phases-schedules-milestones.md",
@@ -149,8 +153,10 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000C"
-                                    ]
+
+                                    ],
+                      "baseBranch":  "master",
+                      "type":  "fullstack"
                   },
                   {
                       "id":  "AB-1085",
@@ -208,15 +214,15 @@
                   {
                       "id":  "AB-1093",
                       "priority":  2,
-                      "status":  "idea",
+                      "status":  "merged",
                       "branch":  "feat/AB-1093-multi-role-raci",
                       "spec":  "backlog/ideas/AB-1093-multi-role-raci.md",
                       "port":  5093,
                       "needsAiReview":  true,
                       "retries":  0,
-                      "lastReason":  "",
+                      "lastReason":  "folded_into_AB-1054A_and_AB-1054C",
                       "blockedBy":  [
-                                        "AB-1000C"
+
                                     ]
                   },
                   {
@@ -245,14 +251,13 @@
                       "retries":  0,
                       "lastReason":  "delivered_via_global_design_system",
                       "blockedBy":  [
-                                        "AB-1000C"
+
                                     ]
                   },
                   {
                       "id":  "AB-1054A",
-                      "priority":  2,
+                      "priority":  5,
                       "status":  "idea",
-                      "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054A-raci-core",
                       "spec":  "backlog/ideas/AB-1054A-raci-core-persistence.md",
                       "port":  5054,
@@ -260,14 +265,15 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000C"
-                                    ]
+
+                                    ],
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "type":  "fullstack"
                   },
                   {
                       "id":  "AB-1054B",
-                      "priority":  3,
+                      "priority":  6,
                       "status":  "idea",
-                      "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054B-raci-personas-i18n",
                       "spec":  "backlog/ideas/AB-1054B-raci-personas-i18n.md",
                       "port":  5055,
@@ -275,14 +281,15 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000C"
-                                    ]
+
+                                    ],
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "type":  "frontend"
                   },
                   {
                       "id":  "AB-1054C",
-                      "priority":  4,
+                      "priority":  7,
                       "status":  "idea",
-                      "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054C-raci-auditor",
                       "spec":  "backlog/ideas/AB-1054C-raci-governance-auditor.md",
                       "port":  5056,
@@ -290,14 +297,15 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000C"
-                                    ]
+
+                                    ],
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "type":  "fullstack"
                   },
                   {
                       "id":  "AB-1054D",
-                      "priority":  5,
+                      "priority":  8,
                       "status":  "idea",
-                      "baseBranch":  "epic/AB-1054-raci",
                       "branch":  "feat/AB-1054D-raci-e2e-mobile",
                       "spec":  "backlog/ideas/AB-1054D-raci-e2e-mobile.md",
                       "port":  5057,
@@ -305,8 +313,114 @@
                       "retries":  0,
                       "lastReason":  "",
                       "blockedBy":  [
-                                        "AB-1000C"
-                                    ]
+
+                                    ],
+                      "baseBranch":  "epic/AB-1054-raci",
+                      "type":  "frontend"
+                  },
+                  {
+                      "id":  "AB-1101",
+                      "priority":  1,
+                      "status":  "idea",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1101-editable-draft-rate-cards",
+                      "spec":  "backlog/ideas/AB-1101-editable-draft-rate-card-workflow.md",
+                      "port":  5071,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1100",
+                      "priority":  2,
+                      "status":  "idea",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1100-reprice-to-latest-rate-card",
+                      "spec":  "backlog/ideas/AB-1100-reprice-estimate-to-latest-rate-card.md",
+                      "port":  5070,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1055",
+                      "priority":  9,
+                      "status":  "idea",
+                      "baseBranch":  "master",
+                      "branch":  "feat/AB-1055-bid-proposal-export",
+                      "spec":  "backlog/ideas/AB-1055-bid-proposal-export.md",
+                      "port":  5055,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1058",
+                      "priority":  10,
+                      "status":  "idea",
+                      "baseBranch":  "master",
+                      "branch":  "feat/AB-1058-bid-comparison",
+                      "spec":  "backlog/ideas/AB-1058-bid-comparison.md",
+                      "port":  5058,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1077",
+                      "priority":  11,
+                      "status":  "idea",
+                      "baseBranch":  "master",
+                      "branch":  "feat/AB-1077-bid-assurance-scorecard",
+                      "spec":  "backlog/ideas/AB-1077-bid-assurance-scorecard.md",
+                      "port":  5077,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1062",
+                      "priority":  12,
+                      "status":  "idea",
+                      "baseBranch":  "epic/AB-1084-copilot",
+                      "branch":  "feat/AB-1062-mcp-copilot-studio-server",
+                      "spec":  "backlog/ideas/AB-1062-mcp-copilot-studio-server.md",
+                      "port":  5062,
+                      "type":  "backend",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1084",
+                      "priority":  13,
+                      "status":  "idea",
+                      "baseBranch":  "epic/AB-1084-copilot",
+                      "branch":  "feat/AB-1084-ai-bid-copilot-sidecar",
+                      "spec":  "backlog/ideas/AB-1084-ai-bid-copilot-sidecar.md",
+                      "port":  5084,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1099",
+                      "priority":  14,
+                      "status":  "idea",
+                      "baseBranch":  "master",
+                      "branch":  "feat/AB-1099-audit-snapshot-restore",
+                      "spec":  "backlog/ideas/AB-1099-audit-snapshot-restore-and-schema-tolerance.md",
+                      "port":  5099,
+                      "type":  "fullstack",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "lastReason":  ""
                   }
               ],
     "utilityModel":  "google/gemini-3.5-flash-lite",

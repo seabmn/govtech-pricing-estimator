@@ -44,3 +44,8 @@
         When the user attempts PUT "/api/estimates/E-001/raci"
         Then the API returns HTTP 403 Forbidden with RFC 7807 ProblemDetails
         And the UI displays a clear red GOV.UK warning banner: "You do not have permission to modify this RACI matrix."
+
+## Approved Design & Mockup Reference
+- **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
+- **Approved UI Mockup:** specs/mockups/wave2-raci-auditor.html (**Concept 2**: Compact RACI Ledger + Single Top Assignment Bar + Multi-Role R/C/I Chips + Single A + Dynamic /api/roles + Live AI Governance Auditor; NO bulk-fill Accountable; see specs/mockups/MOCKUP-DECISIONS.md)
+

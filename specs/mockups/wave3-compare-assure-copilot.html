@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wave 3 Concepts — /compare (AB-1058), /assure (AB-1077) & AI Bid Co-Pilot (AB-1084)</title>
+<link rel="stylesheet" href="../design/components.css">
+<style>
+  .sim{background:#1b2430;color:#fff;padding:.6rem 1.25rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.85rem}
+  .sim button{background:#fff;color:#0b0c0c;border:0;padding:.35rem .7rem;border-radius:4px;font-weight:700;cursor:pointer}
+  .sim button.active{background:var(--blue);color:#fff}
+  .frame{max-width:1280px;margin:1.25rem auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(11,12,12,.08);transition:max-width .25s}
+  .frame.mobile{max-width:375px}
+  main{padding:1.25rem}
+  .ro .gt-mut{display:none!important}
+  .split-copilot{display:grid;grid-template-columns:1fr 380px;gap:1.25rem;align-items:start}
+  .frame.mobile .split-copilot{grid-template-columns:1fr} .mob-lbl{display:none} .frame.mobile .mob-lbl{display:inline;color:var(--muted);font-weight:600;margin-right:4px} .mob-lbl{display:none} .frame.mobile .mob-lbl{display:inline;color:var(--muted);font-weight:600;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="sim" role="region" aria-label="Wave 3 Screen Switcher">
+  <strong>Wave 3 Boss Demo Screens:</strong>
+  <button id="vA" class="active" onclick="setVar('A')">1. /compare (AB-1058)</button>
+  <button id="vB" onclick="setVar('B')">2. /assure Scorecard (AB-1077)</button>
+  <button id="vC" onclick="setVar('C')">3. AI Bid Co-Pilot Sidecar (AB-1084)</button>
+  <span style="margin-left:auto"></span>
+  <button id="bDesk" class="active" onclick="setVp('d')">Desktop (1280px)</button>
+  <button id="bMob" onclick="setVp('m')">Mobile (375px)</button>
+</div>
+<div id="frame" class="frame">
+  <header class="gt-header">
+    <div class="gt-brand"><span>GovTech Commercial Pricing &amp; Bid Estimator</span></div>
+    <div class="gt-header-ctrls">
+      <div><label for="rSel">Active Role</label><select id="rSel" onchange="setRole(this.value)"><option value="CommercialDirector">Commercial Director</option><option value="DeliveryManager">Delivery Manager</option><option value="BidViewer">Bid Reviewer (Read-Only)</option></select></div>
+      <button class="gt-burger" aria-expanded="false" onclick="const n=document.getElementById('wNav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">&#9776; Menu</button>
+    </div>
+  </header>
+  <nav id="wNav" class="gt-nav" aria-label="Primary">
+    <button onclick="setVar('C')">Estimate Builder + Co-Pilot</button>
+    <button onclick="setVar('A')">Compare Bids (/compare)</button>
+    <button onclick="setVar('B')">Bid Assurance (/assure)</button>
+  </nav>
+  <main>
+    <div id="roNote" class="gt-inset" style="display:none"><strong>Read-Only Mode (UI-15):</strong> Internal cost/margin comparisons and AI Co-Pilot mutations are restricted for Bid Reviewer.</div>
+    <div id="host"></div>
+  </main>
+  <footer class="gt-footer">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
+</div>
+<script>
+let view='A';
+function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}
+function setRole(r){const ro=r==='BidViewer';document.getElementById('frame').classList.toggle('ro',ro);document.getElementById('roNote').style.display=ro?'block':'none';render()}
+function setVar(v){view=v;['A','B','C'].forEach(k=>document.getElementById('v'+k).classList.toggle('active',k===v));render()}
+function askCopilot(q){
+  const t=document.getElementById('cThread');if(!t)return;
+  t.insertAdjacentHTML('beforeend',`<div class="gt-chat-user">${q}</div><div class="gt-chat-ai">Executed via <code>PricingCalculator</code>: <strong>${q}</strong>. Updated Gross Total: <strong>\u00A342,360.00</strong> (Gross Margin: <strong>31.4%</strong>).<br><span class="gt-citation">Source: 2024-DEFRA-Alpha-Retro.md (Historical Corpus)</span></div>`);
+  t.scrollTop=t.scrollHeight;
+}
+function render(){
+  const ro=document.getElementById('rSel').value==='BidViewer';
+  if(view==='A'){
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Side-by-Side Bid Option Comparison (/compare &mdash; AB-1058)</h1>
+    <div class="gt-card">
+      <div class="gt-grid-2" style="margin-bottom:1rem">
+        <div><label class="gt-label" for="optA">Option A (Baseline)</label><select id="optA" class="gt-select"><option>Option A: Fixed Price Senior Squad (v1.0)</option></select></div>
+        <div><label class="gt-label" for="optB">Option B (Challenger)</label><select id="optB" class="gt-select"><option>Option B: Blended Junior/Senior Squad (v1.2)</option></select></div>
+      </div>
+      <table class="gt-table">
+        <thead><tr><th>Commercial Metric</th><th class="gt-num">Option A</th><th class="gt-num">Option B</th><th class="gt-num">Variance (B vs A)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Commercial Model</strong></td><td><span class="mob-lbl">Option A:</span>Fixed Price (15%)</td><td><span class="mob-lbl">Option B:</span>Fixed Price (15%)</td><td><span class="gt-badge blue">Unchanged</span></td></tr>
+          <tr><td><strong>Total Allocated Days</strong></td><td class="gt-num"><span class="mob-lbl">Option A:</span>100 days</td><td class="gt-num"><span class="mob-lbl">Option B:</span>110 days</td><td><span class="gt-delta-pos">+10 days capacity</span></td></tr>
+          <tr><td><strong>Subtotal (Base Sell)</strong></td><td class="gt-num"><span class="mob-lbl">Option A:</span>\u00A366,500.00</td><td class="gt-num"><span class="mob-lbl">Option B:</span>\u00A358,200.00</td><td><span class="gt-delta-pos">-\u00A38,300.00 (-12.5%)</span></td></tr>
+          ${!ro?`<tr><td><strong>Internal Supplier Cost</strong></td><td class="gt-num"><span class="mob-lbl">Option A:</span>\u00A342,700.00</td><td class="gt-num"><span class="mob-lbl">Option B:</span>\u00A335,100.00</td><td><span class="gt-delta-pos">-\u00A37,600.00</span></td></tr>
+          <tr><td><strong>Gross Margin %</strong></td><td class="gt-num"><span class="mob-lbl">Option A:</span>44.16%</td><td class="gt-num"><span class="mob-lbl">Option B:</span>47.55%</td><td><span class="gt-delta-pos">+3.39% Margin</span></td></tr>`:''}
+          <tr><td><strong>Gross Total (inc. VAT)</strong></td><td class="gt-num"><span class="mob-lbl">Option A:</span><strong>\u00A391,770.00</strong></td><td class="gt-num"><span class="mob-lbl">Option B:</span><strong>\u00A380,316.00</strong></td><td><span class="gt-delta-pos">-\u00A311,454.00 Saving</span></td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  } else if(view==='B'){
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Automated 8-Rule Bid Assurance Scorecard (/assure &mdash; AB-1077)</h1>
+    <div class="gt-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
+        <div><strong>GOV.UK Digital Service Standard Discovery &amp; Alpha</strong><div class="gt-hint">Evaluated against 8 deterministic commercial &amp; GDS governance gates</div></div>
+        <span class="gt-badge amber">6 / 8 CHECKS PASSED (2 ACTIONS)</span>
+      </div>
+      <div class="gt-score-item pass"><span>1. Gross Margin meets &ge; 25.00% Commercial Floor (35.4%)</span><span class="gt-badge green">PASS</span></div>
+      <div class="gt-score-item pass"><span>2. Fixed-Price Risk Contingency Buffer &ge; 15.00% (15.0%)</span><span class="gt-badge green">PASS</span></div>
+      <div class="gt-score-item pass"><span>3. Active SFIA Rate Card Baseline Verified (v1.0)</span><span class="gt-badge green">PASS</span></div>
+      <div class="gt-score-item fail"><span>4. RACI Matrix: Beta GDS Service Assessment missing Accountable (A)</span><a href="#" onclick="setVar('C');return false" style="color:var(--red);font-weight:700">Fix in /raci &rarr;</a></div>
+      <div class="gt-score-item fail"><span>5. GDS Service Standard: User Researcher &amp; QA Tester coverage check</span><a href="#" onclick="setVar('C');return false" style="color:var(--red);font-weight:700">Fix in Co-Pilot &rarr;</a></div>
+      <div class="gt-score-item pass"><span>6. Discretionary Discount within Active Persona Limit (0% &le; 10%)</span><span class="gt-badge green">PASS</span></div>
+    </div>`;
+  } else {
+    document.getElementById('host').innerHTML=`<h1 style="font-size:1.3rem;margin-bottom:1rem">Estimate Builder + AI Bid Co-Pilot Sidecar (AB-1084 &mdash; Historical RAG + Copilot Studio Ready)</h1>
+    <div class="split-copilot">
+      <div class="gt-card">
+        <div class="gt-grid-2" style="margin-bottom:1rem">
+          <div class="gt-kpi"><small>Net Total</small><div class="gt-num"><strong>\u00A330,762.50</strong></div></div>
+          <div class="gt-kpi positive"><small>Gross Total (inc. VAT)</small><div class="gt-num" style="color:var(--green)"><strong>\u00A336,915.00</strong></div></div>
+        </div>
+        <div class="gt-inset"><strong>Live Squad Summary:</strong> Discovery (10d Principal Architect, 15d Delivery Manager) &bull; Alpha (40d Senior Dev, 60d Junior Dev). Ask the Co-Pilot on the right to add roles, audit omissions, or query past lessons learned.</div>
+      </div>
+      <aside class="gt-sidecar" aria-label="AI Bid Co-Pilot">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap">
+          <strong>AI Bid Co-Pilot</strong>
+          <span class="gt-badge blue">Local RAG / Copilot Studio</span>
+        </div>
+        <div id="cThread" class="gt-chat-thread" aria-live="polite">
+          <div class="gt-chat-user">Check this Alpha bid against past GDS lessons learned.</div>
+          <div class="gt-chat-ai">Based on 3 similar GDS Alpha bids in your archive, bids without dedicated <strong>User Researcher</strong> and <strong>QA Tester</strong> days faced rework in Beta.<br><span class="gt-citation">Source: 2025-GDS-Alpha-Lessons-Learned.md</span>
+            <div class="gt-pill-row gt-mut">
+              <button type="button" class="gt-pill-action" onclick="askCopilot('Add 10 User Researcher days to Alpha')">+ Add 10d User Researcher</button>
+              <button type="button" class="gt-pill-action" onclick="askCopilot('Add 8 QA Tester days to Alpha')">+ Add 8d QA Tester</button>
+            </div>
+          </div>
+        </div>
+        <form class="gt-chat-composer gt-mut" onsubmit="event.preventDefault();const i=document.getElementById('cpIn');if(i.value.trim()){askCopilot(i.value.trim());i.value=''}">
+          <label for="cpIn" style="position:absolute;left:-9999px">Ask AI Bid Co-Pilot</label>
+          <input id="cpIn" type="text" placeholder="e.g. Add 5 Senior Dev days to Beta...">
+          <button type="submit" class="gt-btn primary">Send</button>
+        </form>
+      </aside>
+    </div>`;
+  }
+}
+render();
+</script>
+</body>
+</html>
+
+

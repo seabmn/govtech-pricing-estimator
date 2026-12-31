@@ -37,3 +37,8 @@
 - Generate **40 realistic synthetic corporate documents** across evolving 2021–2026 formats (20 in samples/historical-bids/ spanning legacy CSVs, all-in-one Markdown bid packs with embedded RACI tables, and JSON+CSV pairs; 20 in samples/lessons-learned/ covering GDS assessments, contingency erosion, and role-mapping lessons).
 - Implement IBidKnowledgeService (FileSystemBidKnowledgeService) to index and retrieve relevant historical estimates and lessons learned, grounding POST /api/estimates/{id}/copilot/chat (via GEMINI_API_KEY, AZURE_OPENAI_API_KEY, or deterministic offline fallback) with clickable .gt-citation pills.
 
+
+## Approved Design & Mockup Reference
+- **Global Design System:** specs/design/DESIGN-SYSTEM.md (_design-tokens.scss + components.css)
+- **Approved UI Mockups:** specs/mockups/wave3-compare-assure-copilot.html (/compare + /assure) and specs/mockups/ab1084-copilot-variants.html (**Variant B** Global Slide-Over Drawer + **Variant C** Matched Archive Sources; see specs/mockups/MOCKUP-DECISIONS.md)
+

@@ -162,7 +162,8 @@
                       "needsAiReview":  true,
                       "type":  "backend",
                       "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-31T08:00:07.3278874Z",
+                      "lastReason":  "session_resume"
                   },
                   {
                       "id":  "AB-1086",
@@ -186,9 +187,9 @@
                       "needsAiReview":  true,
                       "lastModel":  "azure/gpt-41-mini",
                       "type":  "infra",
-                      "claimedAtUtc":  "2026-12-29T14:02:41.8989615Z",
                       "retries":  0,
-                      "lastReason":  ""
+                      "claimedAtUtc":  "2026-12-31T08:00:07.2127195Z",
+                      "lastReason":  "rpd_exhausted"
                   },
                   {
                       "id":  "AB-1091",

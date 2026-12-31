@@ -15,7 +15,26 @@ namespace Pricing.Tests;
 
 public class SqliteTestEstimatorDbContext : EstimatorDbContext
 {
-    public SqliteTestEstimatorDbContext(DbContextOptions<SqliteTestEstimatorDbContext> options) : base(options) { }
+    public SqliteTestEstimatorDbContext(DbContextOptions<SqliteTestEstimatorDbContext> options)
+        : base(new DbContextOptionsBuilder<EstimatorDbContext>().Options)
+    {
+        _options = options;
+    }
+
+    private readonly DbContextOptions<SqliteTestEstimatorDbContext> _options;
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            var sqliteExt = _options.FindExtension<Microsoft.EntityFrameworkCore.Sqlite.Infrastructure.Internal.SqliteOptionsExtension>();
+            if (sqliteExt?.Connection != null)
+            {
+                optionsBuilder.UseSqlite(sqliteExt.Connection);
+            }
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -38,9 +57,10 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
             _sqliteConnection = new SqliteConnection("DataSource=:memory:");
             _sqliteConnection.Open();
 
-            services.AddDbContext<EstimatorDbContext, SqliteTestEstimatorDbContext>((sp, options) =>
+            services.AddDbContext<SqliteTestEstimatorDbContext>((sp, options) =>
                 options.UseSqlite(_sqliteConnection)
                        .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+            services.AddScoped<EstimatorDbContext>(sp => sp.GetRequiredService<SqliteTestEstimatorDbContext>());
         });
     }
 
@@ -129,6 +149,3 @@ public class ApiIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(created.GrossTotal, fetched.GrossTotal);
     }
 }
-
-
-

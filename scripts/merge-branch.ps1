@@ -7,7 +7,7 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { $env:Path += ";C:\Pr
 
 $wt = "E:\dev\worktrees\$Id"
 if (-not (Test-Path $wt)) { throw "Worktree not found: $wt" }
-$packFile = "specs/reviews/$Id-review-pack.md"
+$packFile = "$wt/specs/reviews/$Id-review-pack.md"
 if (-not (Test-Path $packFile)) { throw "ABORTED: Missing $packFile. Review and sign off first." }
 if ((Get-Content $packFile -Raw) -match "- \[ \]") { throw "ABORTED: Unchecked human sign-off checkboxes remain in $packFile. Watch the .webm video and tick all boxes (- [x]) before merging." }
 $branch = git -C $wt rev-parse --abbrev-ref HEAD
@@ -62,6 +62,7 @@ git worktree remove $wt --force
 .\scripts\cleanup-merged.ps1
 git push
 Write-Host "=== SUCCESS: $Id safely verified in worktree and merged to master ===" -ForegroundColor Green
+
 
 
 

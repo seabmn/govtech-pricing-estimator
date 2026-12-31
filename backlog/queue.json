@@ -181,7 +181,7 @@
                   {
                       "id":  "AB-1075",
                       "priority":  1,
-                      "status":  "READY FOR REVIEW",
+                      "status":  "merged",
                       "branch":  "feat/AB-1075-azure-bicep-iac",
                       "spec":  "backlog/ready/AB-1075-azure-bicep-iac.md",
                       "port":  5075,

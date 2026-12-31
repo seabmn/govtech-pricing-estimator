@@ -296,7 +296,7 @@
     {
       "id": "AB-1100",
       "priority": 2,
-      "status": "pending",
+      "status": "merged",
       "baseBranch": "epic/AB-1052-commercial-core",
       "branch": "feat/AB-1100-reprice-to-latest-rate-card",
       "spec": "backlog/ready/AB-1100-reprice-estimate-to-latest-rate-card.md",
@@ -306,7 +306,7 @@
       "claimedAtUtc": "2026-12-31T20:57:26.8694197Z",
       "lastModel": "google/gemini-3.1-flash-lite",
       "retries": 0,
-      "lastReason": "manual_e2e_and_lint_fix_ready"
+      "lastReason": "manual_merged_to_epic"
     },
     {
       "id": "AB-1055",

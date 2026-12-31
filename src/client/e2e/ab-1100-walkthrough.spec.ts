@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { runDualViewportWalkthrough, moveAndClick, moveAndFill, moveAndSelect, showCaption } from './walkthrough-helper';
+import { runDualViewportWalkthrough, moveAndClick, moveAndFill, showCaption } from './walkthrough-helper';
 
 test('AB-1100 Walkthrough', async ({ page }) => {
   test.setTimeout(60000);
-  await runDualViewportWalkthrough(page, async (vp) => {
+  await runDualViewportWalkthrough(page, async () => {
     // 1. Successful reprice
     await showCaption(page, 'Scenario: Successful reprice', 2000);
     await moveAndClick(page, page.getByRole('link', { name: /builder/i }));
@@ -15,8 +15,10 @@ test('AB-1100 Walkthrough', async ({ page }) => {
     const row = page.getByRole('row', { name: 'Estimate E1' });
     await expect(row.getByRole('button', { name: /re-price/i })).toBeVisible();
     
-    const repriceResponse = await page.waitForResponse(resp => resp.url().includes('reprice-latest'));
-    await moveAndClick(page, row.getByRole('button', { name: /re-price/i }));
+    const [repriceResponse] = await Promise.all([
+      page.waitForResponse(resp => resp.url().includes('reprice-latest')),
+      moveAndClick(page, row.getByRole('button', { name: /re-price/i })),
+    ]);
     
     const status = repriceResponse.status();
     if (status === 200) {

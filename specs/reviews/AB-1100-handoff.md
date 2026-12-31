@@ -1,46 +1,46 @@
 # Automated Handoff & Diagnostic Snapshot - AB-1100
-- **Timestamp (UTC):** 2026-12-31T20:57:26.8556922Z
-- **Queue Status:** pending
-- **Reason / Gate Failure:** gate_retry
+- **Timestamp (UTC):** 2026-12-31T21:11:13.0237888Z
+- **Queue Status:** ESCALATED
+- **Reason / Gate Failure:** ai_review_rework_cap
 
 ## Working Tree Status (git status -s)
 ```text
-M specs/reviews/AB-1100-ai-review.md
+(clean working tree)
 ```
 
 ## Last 35 Lines of Execution Log
 ```text
-.../error-context.md                               | 491 +++++++++++++++++++++
- .../trace.zip                                      | Bin 0 -> 17031041 bytes
- .../video.webm                                     | Bin 0 -> 4102996 bytes
- specs/reviews/videos/ab-1101-manifest.json         |  11 -
- specs/reviews/videos/ab-1101.webm                  | Bin 667009 -> 0 bytes
- src/Pricing.Api/Controllers/EstimatesController.cs |  14 +
- src/Pricing.Application/EstimateDto.cs             |   1 +
- src/Pricing.Application/EstimateService.cs         |  68 ++-
- src/Pricing.Application/IEstimateRepository.cs     |   1 +
- src/Pricing.Application/PersonaDataModel.cs        |   1 +
- src/Pricing.Application/PersonaDto.cs              |   1 +
- src/Pricing.Application/PersonaService.cs          |   7 +-
- src/Pricing.Infrastructure/Estimate.cs             |   1 +
- src/Pricing.Infrastructure/EstimatorDbContext.cs   |   8 +-
- .../20261231193011_AddEstimateIsLocked.Designer.cs | 384 ++++++++++++++++
- .../20261231193011_AddEstimateIsLocked.cs          |  31 ++
- ...261231203234_AddCanRePriceToPersona.Designer.cs | 390 ++++++++++++++++
- .../20261231203234_AddCanRePriceToPersona.cs       |  51 +++
- .../Migrations/EstimatorDbContextModelSnapshot.cs  |   9 +
- src/Pricing.Infrastructure/PersonaEntity.cs        |   1 +
- .../Repositories/PersonaRepository.cs              |   1 +
- .../SqlEstimateRepository.cs                       |   4 +-
- src/client/e2e/ab-1100-walkthrough.spec.ts         |  54 +++
- src/client/src/app/builder/builder.html            |   3 +
- src/client/src/app/estimates/estimates.html        |   7 +
- src/client/src/app/i18n.ts                         |  24 +-
- src/client/src/app/pricing-state.service.ts        |  36 +-
- tests/Pricing.Tests/ApiIntegrationTests.cs         |  20 +
- tests/Pricing.Tests/ArchitectureTests.cs           |   2 +-
- tests/Pricing.Tests/EstimateServiceTests.cs        |   9 +-
- 42 files changed, 2247 insertions(+), 206 deletions(-)
+Test timeout of 60000ms exceeded.
+
+    Error: page.waitForResponse: Test timeout of 60000ms exceeded.
+
+      16 |     await expect(row.getByRole('button', { name: /re-price/i })).toBeVisible();
+      17 |     
+    > 18 |     const repriceResponse = await page.waitForResponse(resp => resp.url().includes('reprice-latest'));
+         |                                        ^
+      19 |     await moveAndClick(page, row.getByRole('button', { name: /re-price/i }));
+      20 |     
+      21 |     const status = repriceResponse.status();
+        at E:\dev\worktrees\AB-1100\src\client\e2e\ab-1100-walkthrough.spec.ts:18:40
+        at runDualViewportWalkthrough (E:\dev\worktrees\AB-1100\src\client\e2e\walkthrough-helper.ts:118:5)
+        at E:\dev\worktrees\AB-1100\src\client\e2e\ab-1100-walkthrough.spec.ts:6:3
+
+    attachment #1: video (video/webm) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+    ..\..\specs\reviews\videos\ab-1100-walkthrough-AB-1100-Walkthrough-feature-walkthrough\video.webm
+    Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+
+    Error Context: ..\..\specs\reviews\videos\ab-1100-walkthrough-AB-1100-Walkthrough-feature-walkthrough\error-context.md
+
+    attachment #3: trace (application/zip) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+    ..\..\specs\reviews\videos\ab-1100-walkthrough-AB-1100-Walkthrough-feature-walkthrough\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\specs\reviews\videos\ab-1100-walkthrough-AB-1100-Walkthrough-feature-walkthrough\trace.zip
+
+    Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+
+  1 failed
+    [feature-walkthrough] Ã¢â‚¬Âº e2e\ab-1100-walkthrough.spec.ts:4:1 Ã¢â‚¬Âº AB-1100 Walkthrough Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 [0m
 [0mÃ¢â€ Â [0mWrite specs/reviews/AB-1100-review-pack.md
 Wrote file successfully.

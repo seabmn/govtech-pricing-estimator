@@ -159,7 +159,7 @@ function Claim-NextPendingStory {
                 $x.status = "pending"
             }
         }
-        $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $unmergedIds = @($cfg.items | Where-Object { $_.status -ne "merged" } | ForEach-Object { $_.id }); $item = $cfg.items | Where-Object { $_.status -in @("design_pending","pending") -and (-not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) -and (-not ($_.PSObject.Properties["blockedBy"] -and (@($_.blockedBy | Where-Object { $unmergedIds -contains $_ }).Count -gt 0))) } | Sort-Object priority | Select-Object -First 1
+        $activeEpicBases = @($cfg.items | Where-Object { $_.status -in @("in_progress","READY FOR REVIEW","ESCALATED") -and $_.PSObject.Properties["baseBranch"] -and $_.baseBranch -and $_.baseBranch -ne "master" } | ForEach-Object { $_.baseBranch }); $unmergedIds = @($cfg.items | Where-Object { $_.status -ne "merged" } | ForEach-Object { $_.id }); $item = $cfg.items | Where-Object { $_.status -in @("idea","design_pending","pending") -and (-not ($_.PSObject.Properties["baseBranch"] -and $activeEpicBases -contains $_.baseBranch)) -and (-not ($_.PSObject.Properties["blockedBy"] -and (@($_.blockedBy | Where-Object { $unmergedIds -contains $_ }).Count -gt 0))) } | Sort-Object priority | Select-Object -First 1
         if (-not $item) { return $null }
         foreach ($i in $cfg.items) {
             if ($i.id -eq $item.id) {
@@ -471,7 +471,61 @@ while ($storiesProcessed -lt $storyLimit) {
     $hasRetries = $nextItem.PSObject.Properties["retries"]
     $attempt = if ($hasRetries) { [int]$nextItem.retries + 1 } else { 1 }
     $runModel = if ($attempt -ge 2 -and $config.escalationModel) { $config.escalationModel } else { $model }
-    $tmp = "overnight-logs\$($nextItem.id)-last.log"; if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
+    $tmp = "overnight-logs\$($nextItem.id)-last.log";     if ($nextItem.status -eq "idea") {
+        New-Item -ItemType Directory -Force -Path "backlog\drafts" | Out-Null
+        $ideaFile = Get-Item $nextItem.spec
+        $draftPath = "backlog/drafts/$($ideaFile.Name)"
+        $critPath = "backlog/drafts/$($nextItem.Id)-spec-critique.md"
+        if (-not (Test-Path $draftPath)) { Copy-Item $ideaFile.FullName $draftPath -Force }
+
+        Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] REFINING SPEC $($nextItem.id) (spec-refiner <-> spec-critic) on $runModel ===" -ForegroundColor Cyan
+        $specPassed = $false
+        $needsHuman = $false
+        for ($round = 1; $round -le 2; $round++) {
+            $critHint = if ($round -gt 1 -and (Test-Path $critPath)) { "Resolve EVERY finding in $critPath first. " } else { "" }
+            $rPrompt = $critHint + "Use the spec-refiner agent instructions in .opencode/agents/spec-refiner.md to audit and upgrade $draftPath in place. Read backlog/BACKLOG.md, specs/requirements.md, and relevant Domain/Application files first so every endpoint, granular Resource.Action permission, persona, and Gherkin scenario is exact."
+            $null = Invoke-OpenCodeSupervised -Agent "spec-refiner" -Model $runModel -WorkDir $PWD.Path -Prompt $rPrompt -OutLog $tmp -MaxMinutes 8 -IdleSeconds ([int]$policy.idleTimeoutSeconds)
+            Add-QuotaUsage -Model $runModel -EstimatedRequests 3
+
+            if ((Test-Path $draftPath) -and ((Get-Content $draftPath -Raw) -match "NEEDS HUMAN DECISION")) {
+                $needsHuman = $true
+                break
+            }
+
+            $cPrompt = "Use the spec-critic agent instructions in .opencode/agents/spec-critic.md to audit $draftPath against backlog/BACKLOG.md. Write your verdict ([PASS] or [REWORK REQUIRED] on line 1) to $critPath."
+            $null = Invoke-OpenCodeSupervised -Agent "spec-critic" -Model $runModel -WorkDir $PWD.Path -Prompt $cPrompt -OutLog $tmp -MaxMinutes 5 -IdleSeconds 120
+            Add-QuotaUsage -Model $runModel -EstimatedRequests 2
+
+            if ((Test-Path $critPath) -and ((Get-Content $critPath -TotalCount 1) -match "^\[PASS\]")) {
+                $specPassed = $true
+                break
+            }
+        }
+
+        $sLogRaw = Get-Content $tmp -Raw -ErrorAction SilentlyContinue
+        if ((Get-ProviderErrorClassification -LogText $sLogRaw) -eq "daily_rpd") {
+            Write-Host "[QUOTA] $runModel hit daily RPD cap during spec refinement -> failing over..." -ForegroundColor Yellow
+            Mark-ModelExhaustedToday -Model $runModel -Cap ([int]$policy.dailyCapPerModel)
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "idea" -Reason "rpd_exhausted"
+            $storiesProcessed--
+            continue
+        }
+
+        git add backlog\drafts\
+        git commit -m "docs(spec): refine $($nextItem.id) draft and spec-critic audit" -q 2>$null
+        if ($needsHuman) {
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "human_decision_required"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] ESCALATED: $($nextItem.id) -> NEEDS HUMAN DECISION (see $draftPath) ===" -ForegroundColor Yellow
+        } elseif ($specPassed) {
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "draft" -ModelUsed $runModel -Reason "spec_critic_passed"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] DRAFT READY FOR PO APPROVAL: $($nextItem.id) -> $draftPath ===" -ForegroundColor Green
+        } else {
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "spec_critic_rework_cap"
+            Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] ESCALATED: $($nextItem.id) -> spec-critic rework cap ===" -ForegroundColor Yellow
+        }
+        continue
+    }
+    if ($nextItem.status -eq "design_pending" -or $storyType -eq "design") {
         $sliceLower = $nextItem.id.ToLower()
         $critPath = "specs\design\$sliceLower-critique.md"
         Write-Host "`n=== [$(Get-Date -Format 'HH:mm:ss')] RUNNING DESIGN SLICE $($nextItem.id) (ui-designer -> Playwright PNG -> ux-critic) on $runModel ===" -ForegroundColor Cyan
@@ -649,6 +703,7 @@ while ($storiesProcessed -lt $storyLimit) {
     }
     Start-Sleep -Seconds 10
 }
+
 
 
 

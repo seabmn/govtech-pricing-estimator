@@ -25,98 +25,113 @@
   <header class="gt-header">
     <div class="gt-brand">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="#1d70b8" aria-hidden="true"><rect width="10" height="10" rx="2"/><rect x="14" width="10" height="10" rx="2" fill="#00703c"/><rect y="14" width="10" height="10" rx="2" fill="#fff"/><rect x="14" y="14" width="10" height="10" rx="2"/></svg>
-      <span>GovTech Commercial Pricing &amp; Bid Estimator</span>
+      <span data-i18n="appTitle">GovTech Commercial Pricing &amp; Bid Estimator</span>
     </div>
     <div class="gt-header-ctrls">
-      <div><label for="hRole" data-i18n="roleLbl">Active Role</label><select id="hRole" onchange="setRole(this.value)"><option>Commercial Director</option><option>Delivery Manager</option><option>Bid Reviewer (Read-Only)</option></select></div>
+      <div><label for="hRole" data-i18n="roleLbl">Active Role</label><select id="hRole" onchange="setRole(this.value)"><option value="CommercialDirector">Commercial Director</option><option value="DeliveryManager">Delivery Manager</option><option value="BidViewer">Bid Reviewer (Read-Only)</option></select></div>
       <div><label for="hLang" data-i18n="langLbl">Language</label><select id="hLang" onchange="setLang(this.value)"><option value="en-GB">English (en-GB)</option><option value="cy-GB">Cymraeg (cy-GB)</option><option value="gd-GB">G&agrave;idhlig (gd-GB)</option></select></div>
-      <button class="gt-burger" aria-expanded="false" onclick="const n=document.getElementById('gNav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">&#9776; Menu</button>
+      <button class="gt-burger" aria-expanded="false" data-i18n="menuBtn" onclick="const n=document.getElementById('gNav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">&#9776; Menu</button>
     </div>
   </header>
-  <div class="gt-phase"><span class="gt-badge blue">BETA</span><span>Global Design System v1.0 &mdash; Reusable Component Library</span></div>
-  <nav id="gNav" class="gt-nav" aria-label="Primary"><button class="active">Estimate Builder</button><button>Saved Estimates</button><button class="gt-comm-only">SFIA Rate Card (Admin)</button><button>RACI Assurance</button></nav>
-  <main><div id="toastBanner" class="gt-banner success" role="alert" style="display:none"><span id="toastText"></span><button class="gt-btn secondary" onclick="this.parentElement.style.display='none'">Dismiss</button></div><div id="roBanner" class="gt-inset" style="display:none"><strong>Read-Only Assurance Mode (UI-15):</strong> Mutating actions, file uploads, and admin tabs are security-trimmed for Bid Reviewer.</div>
-    <div class="gt-error-summary" role="alert" tabindex="-1"><h2 id="err-title" data-i18n="errHdr">There is a problem</h2><ul><li><a href="#fDisc">Discretionary discount must be 10% or less for Delivery Manager</a></li></ul></div>
+  <div class="gt-phase"><span class="gt-badge blue">BETA</span><span data-i18n="phaseTxt">Global Design System v1.0 &mdash; Reusable Component Library</span></div>
+  <nav id="gNav" class="gt-nav" aria-label="Primary">
+    <button class="active" data-i18n="nav1">Estimate Builder</button>
+    <button data-i18n="nav2">Saved Estimates</button>
+    <button class="gt-comm-only" data-i18n="nav3">SFIA Rate Card (Admin)</button>
+    <button data-i18n="nav4">RACI Assurance</button>
+  </nav>
+  <main>
+    <div id="toastBanner" class="gt-banner success" role="alert" tabindex="-1" style="display:none"><span id="toastText"></span><button class="gt-btn secondary" data-i18n="dismissBtn" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
+    <div id="roBanner" class="gt-inset" style="display:none" data-i18n="roTxt">Read-Only Assurance Mode (UI-15): Mutating actions, file uploads, and admin tabs are security-trimmed for Bid Reviewer.</div>
+
+    <div class="gt-error-summary" role="alert" tabindex="-1">
+      <h2 id="err-title" data-i18n="errHdr">There is a problem</h2>
+      <ul><li><a href="#fDisc" data-i18n="errLink">Discretionary discount must be 10% or less for Delivery Manager</a></li></ul>
+    </div>
+
     <section class="gt-card">
-      <h2>1. Dismissible Banners, Callouts &amp; Status Badges</h2>
-      <div class="gt-banner success" role="alert"><span><strong>Success:</strong> Estimate saved at 11:20:00.</span><button class="gt-btn secondary" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
-      <div class="gt-banner warning" role="alert"><span><strong>Warning:</strong> Gross margin (21.5%) is below the 25.0% target threshold.</span><button class="gt-btn secondary" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
-      <div class="gt-banner error" role="alert"><span><strong>Error:</strong> Bid Reviewer role has read-only access (403 Forbidden).</span><button class="gt-btn secondary" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
-      <div class="gt-inset"><strong>GDS Inset Callout (UI-16):</strong> Left-aligned advisory panel with 8px solid border and zero thin black wireframe boxes.</div>
-      <div><span class="gt-badge green">Approved</span><span class="gt-badge amber">In Review</span><span class="gt-badge blue">Rate Card v1.0</span><span class="gt-badge red">Locked</span></div>
+      <h2 data-i18n="sec1">1. Dismissible Banners, Callouts &amp; Status Badges</h2>
+      <div class="gt-banner success" role="alert"><span data-i18n="banOk">Success: Estimate saved at 11:20:00.</span><button class="gt-btn secondary" data-i18n="dismissBtn" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
+      <div class="gt-banner warning" role="alert"><span data-i18n="banWarn">Warning: Gross margin (21.5%) is below the 25.0% target threshold.</span><button class="gt-btn secondary" data-i18n="dismissBtn" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
+      <div class="gt-banner error" role="alert"><span data-i18n="banErr">Error: Bid Reviewer role has read-only access (403 Forbidden).</span><button class="gt-btn secondary" data-i18n="dismissBtn" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
+      <div class="gt-inset" data-i18n="insetTxt">GDS Inset Callout (UI-16): Left-aligned advisory panel with 8px solid border and zero thin black wireframe boxes.</div>
+      <div><span class="gt-badge green" data-i18n="tagApp">Approved</span><span class="gt-badge amber" data-i18n="tagRev">In Review</span><span class="gt-badge blue">Rate Card v1.0</span><span class="gt-badge red" data-i18n="tagLock">Locked</span></div>
     </section>
 
     <section class="gt-card">
-      <h2>2. Buttons, Hover States &amp; KPI / Progress Cards</h2>
+      <h2 data-i18n="sec2">2. Buttons, Hover States &amp; KPI / Progress Cards</h2>
       <div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1rem">
-        <button class="gt-btn" data-i18n="saveBtn">Save Estimate (CTA)</button>
-        <button class="gt-btn primary">Primary Action</button>
-        <button class="gt-btn secondary">Secondary / Cancel</button>
-        <button class="gt-btn destructive">Delete Bid</button>
-        <button class="gt-btn" disabled>Saving&hellip;</button>
+        <button class="gt-btn gt-mut" data-i18n="saveBtn">Save Estimate (CTA)</button>
+        <button class="gt-btn primary gt-mut" data-i18n="priBtn">Primary Action</button>
+        <button class="gt-btn secondary" data-i18n="secBtn">Secondary / Cancel</button>
+        <button class="gt-btn destructive gt-comm-only" data-i18n="delBtn">Delete Bid</button>
+        <button class="gt-btn" disabled data-i18n="savIng">Saving&hellip;</button>
       </div>
       <div class="gt-grid-4">
         <div class="gt-kpi"><small data-i18n="subLbl">Subtotal</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;21,500.00</div></div>
         <div class="gt-kpi"><small data-i18n="conLbl">Contingency (15%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;3,225.00</div></div>
         <div class="gt-kpi"><small data-i18n="vatLbl">VAT (20%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700">&pound;4,945.00</div></div>
-        <div class="gt-kpi positive"><small>Alpha Phase Spend (60%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700;color:var(--green)">&pound;13,000.00</div><div class="gt-bar"><span style="width:60%"></span></div></div>
+        <div class="gt-kpi positive"><small data-i18n="alphaLbl">Alpha Phase Spend (60%)</small><div class="gt-num" style="font-size:1.25rem;font-weight:700;color:var(--green)">&pound;13,000.00</div><div class="gt-bar"><span style="width:60%"></span></div></div>
       </div>
     </section>
 
     <section class="gt-card">
-      <h2>3. Form Inputs, Multi-Select, Calendar/Time Pickers &amp; Mobile Steppers</h2>
+      <h2 data-i18n="sec3">3. Form Inputs, Multi-Select, Calendar/Time Pickers &amp; Mobile Steppers</h2>
       <div class="gt-grid-2">
         <div>
-          <div class="gt-field"><label class="gt-label" for="fTitle" data-i18n="estTitle">Estimate Title</label><span class="gt-hint">Must be unique across active bids</span><input id="fTitle" class="gt-input" value="NHS Digital Alpha Bid"></div>
-          <div class="gt-field error"><label class="gt-label" for="fDisc">Discretionary Discount (%)</label><span class="gt-err-msg">Delivery Manager maximum discount is 10%</span><input id="fDisc" class="gt-input" value="15"></div>
+          <div class="gt-field"><label class="gt-label" for="fTitle" data-i18n="estTitle">Estimate Title</label><span class="gt-hint" data-i18n="estHint">Must be unique across active bids</span><input id="fTitle" class="gt-input gt-w-20" value="NHS Digital Alpha Bid"></div>
+          <div class="gt-field error"><label class="gt-label" for="fDisc" data-i18n="discLbl">Discretionary Discount (%)</label><span class="gt-err-msg" data-i18n="errLink">Discretionary discount must be 10% or less for Delivery Manager</span><input id="fDisc" class="gt-input gt-w-5" value="15"></div>
           <div class="gt-field">
-            <label class="gt-label" for="fMulti">Multi-Select Risk Factors</label>
+            <label class="gt-label" for="fMulti" data-i18n="riskLbl">Multi-Select Risk Factors</label>
             <div class="gt-multiselect">
               <div id="chips" class="gt-chip-list"><span class="gt-chip">SC / DV Clearance (+5%) <button type="button" aria-label="Remove" onclick="this.parentElement.remove()">&times;</button></span><span class="gt-chip">Legacy Integration (+10%) <button type="button" aria-label="Remove" onclick="this.parentElement.remove()">&times;</button></span></div>
-              <select id="fMulti" class="gt-select" onchange="if(this.value){document.getElementById('chips').insertAdjacentHTML('beforeend',`<span class='gt-chip'>${this.value} <button type='button' onclick='this.parentElement.remove()'>&times;</button></span>`);this.value=''}"><option value="">+ Add risk factor...</option><option>Hard Milestone Penalties (+5%)</option><option>Multi-Vendor Governance (+5%)</option></select>
+              <select id="fMulti" class="gt-select" onchange="if(this.value){document.getElementById('chips').insertAdjacentHTML('beforeend',`<span class='gt-chip'>${this.value} <button type='button' onclick='this.parentElement.remove()'>&times;</button></span>`);this.value=''}"><option value="" data-i18n="addRiskOpt">+ Add risk factor...</option><option>Hard Milestone Penalties (+5%)</option><option>Multi-Vendor Governance (+5%)</option></select>
             </div>
           </div>
         </div>
         <div>
-          <div class="gt-field"><label class="gt-label" for="fWs">Single Select Dropdown</label><select id="fWs" class="gt-select"><option>Discovery (Phase 1)</option><option>Alpha (Phase 2)</option><option>Beta (Phase 3)</option><option>Live (Phase 4)</option></select></div>
+          <div class="gt-field"><label class="gt-label" for="fWs" data-i18n="wsLbl">Workstream Phase</label><select id="fWs" class="gt-select"><option>Discovery (Phase 1)</option><option>Alpha (Phase 2)</option><option>Beta (Phase 3)</option><option>Live (Phase 4)</option></select></div>
           <div class="gt-grid-2">
-            <div class="gt-field"><label class="gt-label" for="fDate">Milestone Calendar Date</label><input id="fDate" type="date" class="gt-input" value="2027-02-15"></div>
-            <div class="gt-field"><label class="gt-label" for="fTime">Submission Cutoff Time</label><input id="fTime" type="time" class="gt-input" value="14:00"></div>
+            <div class="gt-field"><label class="gt-label" for="fDate" data-i18n="dateLbl">Milestone Calendar Date</label><input id="fDate" type="date" class="gt-input" value="2027-02-15"></div>
+            <div class="gt-field"><label class="gt-label" for="fTime" data-i18n="timeLbl">Submission Cutoff Time</label><input id="fTime" type="time" class="gt-input" value="14:00"></div>
           </div>
-          <div class="gt-field"><label class="gt-label" for="fDays">Mobile-Friendly Day Stepper</label><div class="gt-stepper"><button type="button" aria-label="Decrease" onclick="const i=document.getElementById('fDays');i.value=Math.max(1,Number(i.value)-1)">-</button><input id="fDays" class="gt-input gt-num" style="width:76px;text-align:center" value="10"><button type="button" aria-label="Increase" onclick="const i=document.getElementById('fDays');i.value=Number(i.value)+1">+</button></div></div>
+          <div class="gt-field"><label class="gt-label" for="fDays" data-i18n="stepLbl">Mobile-Friendly Day Stepper</label><div class="gt-stepper"><button type="button" aria-label="Decrease" onclick="const i=document.getElementById('fDays');i.value=Math.max(1,Number(i.value)-1)">-</button><input id="fDays" class="gt-input gt-num" style="width:76px;text-align:center" value="10"><button type="button" aria-label="Increase" onclick="const i=document.getElementById('fDays');i.value=Number(i.value)+1">+</button></div></div>
         </div>
       </div>
     </section>
 
     <section class="gt-card">
-      <h2>4. File Upload, Export Actions, Drag-and-Drop, Accordions &amp; Table</h2>
+      <h2 data-i18n="sec4">4. File Upload, Export Actions, Two-Stage Drag-and-Drop, Accordions &amp; Table</h2>
       <div class="gt-grid-2" style="margin-bottom:1rem">
-        <div class="gt-file-drop gt-mut" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="event.preventDefault();this.classList.remove('active');document.getElementById('fStatus').textContent='Selected: '+event.dataTransfer.files[0]?.name"><label class="gt-label" for="fUp">Upload SFIA CSV / Bid File (Click or Drop)</label><input id="fUp" type="file" accept=".csv,.md" onchange="document.getElementById('fStatus').textContent='Selected: '+this.files[0]?.name"><div id="fStatus" class="gt-hint" style="margin-top:.4rem">Supports .csv and .md up to 5 MB</div></div>
-        <div class="gt-card" style="margin:0"><strong style="display:block;margin-bottom:.4rem">Export Deliverables</strong><p class="gt-hint">Download role-redacted customer CSV or internal Markdown proposal</p><div class="gt-export-bar"><button class="gt-btn secondary" onclick="showToast('Exported bid-estimate.csv (role-redacted customer schedule).')">&darr; Export CSV</button><button class="gt-btn secondary" onclick="showToast('Exported bid-proposal.md (full commercial &amp; RACI pack).')">&darr; Export Markdown</button></div></div>
+        <div class="gt-file-drop gt-mut" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="event.preventDefault();this.classList.remove('active');document.getElementById('fStatus').textContent=event.dataTransfer.files[0]?.name"><label class="gt-label" for="fUp" data-i18n="upLbl">Upload SFIA CSV / Bid File (Click or Drop)</label><input id="fUp" type="file" accept=".csv,.md" onchange="document.getElementById('fStatus').textContent=this.files[0]?.name"><div id="fStatus" class="gt-hint" style="margin-top:.4rem" data-i18n="upHint">Supports .csv and .md up to 5 MB</div></div>
+        <div class="gt-card" style="margin:0"><strong style="display:block;margin-bottom:.4rem" data-i18n="expTitle">Export Deliverables</strong><p class="gt-hint" data-i18n="expHint">Download role-redacted customer CSV or internal Markdown proposal</p><div class="gt-export-bar"><button class="gt-btn secondary" data-i18n="expCsv" onclick="showToast('bid-estimate.csv')">&darr; Export CSV</button><button class="gt-btn secondary" data-i18n="expMd" onclick="showToast('bid-proposal.md')">&darr; Export Markdown</button></div></div>
       </div>
       <div class="gt-grid-2" style="margin-bottom:1rem">
-        <div class="gt-drag-card" draggable="true" ondragstart="this.classList.add('dragging');document.body.classList.add('gt-is-dragging')" ondragend="this.classList.remove('dragging');document.body.classList.remove('gt-is-dragging')"><strong>Draggable Role Card: Principal Architect</strong><div style="font-size:.85rem;color:var(--muted)" class="gt-num">&pound;850.00 / day &bull; SFIA Level 6</div></div>
-        <div class="gt-drop-zone" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="event.preventDefault();this.classList.remove('active');this.innerHTML='<strong>Dropped: Principal Architect into Discovery!</strong>'"><strong>Active Workstream Drop Zone</strong><div style="font-size:.85rem;color:var(--muted)">Drag the card on the left here to see active hover highlight</div></div>
+        <div class="gt-drag-card" draggable="true" ondragstart="this.classList.add('dragging');document.body.classList.add('gt-is-dragging')" ondragend="this.classList.remove('dragging');document.body.classList.remove('gt-is-dragging')"><strong data-i18n="dragTitle">Draggable Role Card: Principal Architect</strong><div style="font-size:.85rem;color:var(--muted)" class="gt-num">&pound;850.00 / day &bull; SFIA Level 6</div></div>
+        <div class="gt-drop-zone" ondragover="event.preventDefault();this.classList.add('active')" ondragleave="this.classList.remove('active')" ondrop="event.preventDefault();this.classList.remove('active');this.querySelector('strong').textContent='Principal Architect -> Discovery!'"><strong data-i18n="dropTitle">Active Workstream Drop Zone</strong><div style="font-size:.85rem;color:var(--muted)" data-i18n="dropHint">Lift the card on the left to illuminate all valid targets, then hover to intensify</div></div>
       </div>
-      <details class="gt-accordion" open><summary>Accordion: Commercial Calculation Rules &amp; Audit Notes <span>&#9662;</span></summary><div class="gt-acc-body">Contingency applies to Subtotal first, Discretionary Discount applies second, and 20% UK VAT applies to Net Total (rounded <code>MidpointRounding.AwayFromZero</code>).</div></details>
+      <details class="gt-accordion" open><summary><span data-i18n="accTitle">Accordion: Commercial Calculation Rules &amp; Audit Notes</span><span>&#9662;</span></summary><div class="gt-acc-body" data-i18n="accBody">Contingency applies to Subtotal first, Discretionary Discount applies second, and 20% UK VAT applies to Net Total.</div></details>
       <table class="gt-table">
-        <thead><tr><th>SFIA Role</th><th>Level</th><th class="gt-num">Day Rate</th><th>Status</th></tr></thead>
+        <thead><tr><th data-i18n="thRole">SFIA Role</th><th data-i18n="thLvl">Level</th><th class="gt-num" data-i18n="thRate">Day Rate</th><th data-i18n="thStat">Status</th></tr></thead>
         <tbody>
-          <tr><td><strong>Junior Dev</strong></td><td>Level 3</td><td class="gt-num">&pound;450.00</td><td><span class="gt-badge green">Active</span></td></tr>
-          <tr><td><strong>Principal Architect</strong></td><td>Level 6</td><td class="gt-num">&pound;850.00</td><td><span class="gt-badge green">Active</span></td></tr>
+          <tr><td><strong>Junior Dev</strong></td><td>Level 3</td><td class="gt-num">&pound;450.00</td><td><span class="gt-badge green" data-i18n="stAct">Active</span></td></tr>
+          <tr><td><strong>Principal Architect</strong></td><td>Level 6</td><td class="gt-num">&pound;850.00</td><td><span class="gt-badge green" data-i18n="stAct">Active</span></td></tr>
         </tbody>
       </table>
-      <div class="gt-summary-list" style="margin-top:1rem"><div class="gt-summary-row"><div class="gt-summary-key">Commercial Model</div><div class="gt-summary-val">Fixed Price (15% Risk Contingency)</div><a href="#fWs" style="color:var(--blue);font-weight:700">Change</a></div><div class="gt-summary-row"><div class="gt-summary-key">Rate Card Baseline</div><div class="gt-summary-val">v1.0 (Locked)</div><a href="#fTitle" style="color:var(--blue);font-weight:700">Change</a></div></div>
-      <nav class="gt-pagination" aria-label="Pagination"><button class="gt-page-btn">&larr; Previous</button><button class="gt-page-btn active" aria-current="page">1</button><button class="gt-page-btn">2</button><button class="gt-page-btn">Next &rarr;</button></nav>
+      <div class="gt-summary-list" style="margin-top:1rem">
+        <div class="gt-summary-row"><div class="gt-summary-key" data-i18n="sumModel">Commercial Model</div><div class="gt-summary-val">Fixed Price (15% Contingency)</div><a href="#fWs" style="color:var(--blue);font-weight:700" data-i18n="chgLink">Change</a></div>
+        <div class="gt-summary-row"><div class="gt-summary-key" data-i18n="sumRate">Rate Card Baseline</div><div class="gt-summary-val">v1.0 (Locked)</div><a href="#fTitle" style="color:var(--blue);font-weight:700" data-i18n="chgLink">Change</a></div>
+      </div>
+      <nav class="gt-pagination" aria-label="Pagination"><button class="gt-page-btn" data-i18n="prevBtn">&larr; Previous</button><button class="gt-page-btn active" aria-current="page">1</button><button class="gt-page-btn">2</button><button class="gt-page-btn" data-i18n="nextBtn">Next &rarr;</button></nav>
     </section>
   </main>
-  <footer class="gt-footer">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
+  <footer class="gt-footer" data-i18n="footerTxt">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
 </div>
 <script>
 const I18N={
-  "en-GB":{t:"GovTech Commercial Pricing & Bid Estimator",b1:"Estimate Builder",b2:"Saved Estimates",b3:"SFIA Rate Card (Admin)",b4:"RACI Assurance",roleLbl:"Active Role",langLbl:"Language",errHdr:"There is a problem",saveBtn:"Save Estimate (CTA)",subLbl:"Subtotal",conLbl:"Contingency (15%)",vatLbl:"VAT (20%)",estTitle:"Estimate Title"},
-  "cy-GB":{t:"Amcangyfrif Prisio a Bidio GovTech",b1:"Adeiladwr Amcangyfrif",b2:"Amcangyfrifon a Gadwyd",b3:"Cerdyn Cyfradd SFIA (Gweinyddol)",b4:"Sicrwydd RACI",roleLbl:"R\u00F4l Defnyddiwr",langLbl:"Iaith",errHdr:"Mae yna broblem",saveBtn:"Cadw'r Amcangyfrif",subLbl:"Is-gyfanswm",conLbl:"Wrth gefn (15%)",vatLbl:"TAW (20%)",estTitle:"Teitl yr Amcangyfrif"},
-  "gd-GB":{t:"Measgaiche Pr\u00ECsean is Tagraidh GovTech",b1:"Neach-togail Measgaiche",b2:"Measgaichean S\u00E0bhailte",b3:"Cairt Reata SFIA (Rianachd)",b4:"Dearbhadh RACI",roleLbl:"Dreuchd Gn\u00EComhach",langLbl:"C\u00E0nan",errHdr:"Tha duilgheadas ann",saveBtn:"S\u00E0bhail am Measgaiche",subLbl:"Fo-iomlan",conLbl:"C\u00F9l-taic (15%)",vatLbl:"CBL (20%)",estTitle:"Tiotal a' Mheasgaiche"}
+  "en-GB":{appTitle:"GovTech Commercial Pricing & Bid Estimator",roleLbl:"Active Role",langLbl:"Language",menuBtn:"\u2630 Menu",phaseTxt:"Global Design System v1.0 \u2014 Reusable Component Library",nav1:"Estimate Builder",nav2:"Saved Estimates",nav3:"SFIA Rate Card (Admin)",nav4:"RACI Assurance",dismissBtn:"Dismiss",roTxt:"Read-Only Assurance Mode (UI-15): Mutating actions, file uploads, and admin tabs are security-trimmed for Bid Reviewer.",errHdr:"There is a problem",errLink:"Discretionary discount must be 10% or less for Delivery Manager",sec1:"1. Dismissible Banners, Callouts & Status Badges",banOk:"Success: Estimate saved at 11:20:00.",banWarn:"Warning: Gross margin (21.5%) is below the 25.0% target threshold.",banErr:"Error: Bid Reviewer role has read-only access (403 Forbidden).",insetTxt:"GDS Inset Callout (UI-16): Left-aligned advisory panel with 8px solid border and zero thin black wireframe boxes.",tagApp:"Approved",tagRev:"In Review",tagLock:"Locked",sec2:"2. Buttons, Hover States & KPI / Progress Cards",saveBtn:"Save Estimate (CTA)",priBtn:"Primary Action",secBtn:"Secondary / Cancel",delBtn:"Delete Bid",savIng:"Saving\u2026",subLbl:"Subtotal",conLbl:"Contingency (15%)",vatLbl:"VAT (20%)",alphaLbl:"Alpha Phase Spend (60%)",sec3:"3. Form Inputs, Multi-Select, Calendar/Time Pickers & Mobile Steppers",estTitle:"Estimate Title",estHint:"Must be unique across active bids",discLbl:"Discretionary Discount (%)",riskLbl:"Multi-Select Risk Factors",addRiskOpt:"+ Add risk factor...",wsLbl:"Workstream Phase",dateLbl:"Milestone Calendar Date",timeLbl:"Submission Cutoff Time",stepLbl:"Mobile-Friendly Day Stepper",sec4:"4. File Upload, Export Actions, Two-Stage Drag-and-Drop, Accordions & Table",upLbl:"Upload SFIA CSV / Bid File (Click or Drop)",upHint:"Supports .csv and .md up to 5 MB",expTitle:"Export Deliverables",expHint:"Download role-redacted customer CSV or internal Markdown proposal",expCsv:"\u2193 Export CSV",expMd:"\u2193 Export Markdown",dragTitle:"Draggable Role Card: Principal Architect",dropTitle:"Active Workstream Drop Zone",dropHint:"Lift the card on the left to illuminate all valid targets, then hover to intensify",accTitle:"Accordion: Commercial Calculation Rules & Audit Notes",accBody:"Contingency applies to Subtotal first, Discretionary Discount applies second, and 20% UK VAT applies to Net Total.",thRole:"SFIA Role",thLvl:"Level",thRate:"Day Rate",thStat:"Status",stAct:"Active",sumModel:"Commercial Model",sumRate:"Rate Card Baseline",chgLink:"Change",prevBtn:"\u2190 Previous",nextBtn:"Next \u2192",footerTxt:"GovTech Pricing Estimator \u2014 Internal Bid & Commercial Tooling | \u00A9 2026 GovTech Engineering"},
+  "cy-GB":{appTitle:"Amcangyfrif Prisio a Bidio GovTech",roleLbl:"R\u00F4l Defnyddiwr",langLbl:"Iaith",menuBtn:"\u2630 Dewislen",phaseTxt:"System Dylunio Byd-eang v1.0 \u2014 Llyfrgell Cydrannau Ailddefnyddiadwy",nav1:"Adeiladwr Amcangyfrif",nav2:"Amcangyfrifon a Gadwyd",nav3:"Cerdyn Cyfradd SFIA (Gweinyddol)",nav4:"Sicrwydd RACI",dismissBtn:"Cau",roTxt:"Modd Darllen yn Unig (UI-15): Mae gweithredoedd newid a llwytho ffeiliau wedi'u cuddio ar gyfer Adolygydd Bid.",errHdr:"Mae yna broblem",errLink:"Rhaid i'r gostyngiad fod yn 10% neu lai ar gyfer Rheolwr Cyflenwi",sec1:"1. Baneri y Gellir eu Cau, Galwadau Allan a Bathodynnau Statws",banOk:"Llwyddiant: Cadwyd yr amcangyfrif am 11:20:00.",banWarn:"Rhybudd: Mae'r elw gros (21.5%) yn is na'r targed o 25.0%.",banErr:"Gwall: Mynediad darllen yn unig sydd gan yr Adolygydd Bid (403).",insetTxt:"Panel Cynghori GDS (UI-16): Panel wedi'i alinio i'r chwith gyda ffin 8px heb flychau gwifren du.",tagApp:"Cymeradwy",tagRev:"Yn cael ei Adolygu",tagLock:"Wedi'i Gloi",sec2:"2. Botymau, Cyflyrau Hofran a Chardiau Dangosyddion KPI",saveBtn:"Cadw'r Amcangyfrif",priBtn:"Gweithred Sylfaenol",secBtn:"Eilaidd / Canslo",delBtn:"Dileu Bid",savIng:"Yn cadw\u2026",subLbl:"Is-gyfanswm",conLbl:"Wrth gefn (15%)",vatLbl:"TAW (20%)",alphaLbl:"Gwariant Cam Alpha (60%)",sec3:"3. Meysydd Ffurflen, Aml-ddewis, Calendr/Amser a Stepwyr Symudol",estTitle:"Teitl yr Amcangyfrif",estHint:"Rhaid iddo fod yn unigryw ymhlith bidiau gweithredol",discLbl:"Gostyngiad Dewisol (%)",riskLbl:"Ffactorau Risg Aml-ddewis",addRiskOpt:"+ Ychwanegu ffactor risg...",wsLbl:"Cam Ffrwd Waith",dateLbl:"Dyddiad Carreg Filltir Calendr",timeLbl:"Amser Cau Cyflwyno",stepLbl:"Stepiwr Diwrnodau Symudol",sec4:"4. Llwytho Ffeiliau, Allforio, Llusgo a Gollwng, Acordion a Thabl",upLbl:"Llwytho Ffeil CSV SFIA / Bid (Cliciwch neu Gollwng)",upHint:"Yn cefnogi .csv a .md hyd at 5 MB",expTitle:"Allforio Dogfennau",expHint:"Lawrlwytho CSV cwsmer neu gynnig Markdown mewnol",expCsv:"\u2193 Allforio CSV",expMd:"\u2193 Allforio Markdown",dragTitle:"Cerdyn R\u00F4l Llusgadwy: Prif Bensaer",dropTitle:"Parth Gollwng Ffrwd Waith Gweithredol",dropHint:"Codwch y cerdyn ar y chwith i oleuo pob targed dilys",accTitle:"Acordion: Rheolau Cyfrifo Masnachol a Nodiadau Archwilio",accBody:"Mae wrth gefn yn berthnasol i'r Is-gyfanswm yn gyntaf, yna gostyngiad, ac yna 20% TAW y DU.",thRole:"R\u00F4l SFIA",thLvl:"Lefel",thRate:"Cyfradd Ddyddiol",thStat:"Statws",stAct:"Gweithredol",sumModel:"Model Masnachol",sumRate:"Sylfaen Cerdyn Cyfradd",chgLink:"Newid",prevBtn:"\u2190 Blaenorol",nextBtn:"Nesaf \u2192",footerTxt:"Amcangyfrif Prisio GovTech \u2014 Offer Bidio a Masnachol Mewnol | \u00A9 2026 Peirianneg GovTech"},
+  "gd-GB":{appTitle:"Measgaiche Pr\u00ECsean is Tagraidh GovTech",roleLbl:"Dreuchd Gn\u00EComhach",langLbl:"C\u00E0nan",menuBtn:"\u2630 Cl\u00E0r-taice",phaseTxt:"Siostam Dealbhaidh Cruinneil v1.0 \u2014 Leabharlann Ph\u00E0irtean Ath-chleachdadh",nav1:"Neach-togail Measgaiche",nav2:"Measgaichean S\u00E0bhailte",nav3:"Cairt Reata SFIA (Rianachd)",nav4:"Dearbhadh RACI",dismissBtn:"D\u00F9in",roTxt:"Modh Leughaidh a-mh\u00E0in (UI-15): Tha gn\u00EComhan atharrachaidh is luchdachadh suas falaichte airson Neach-sgr\u00F9daidh.",errHdr:"Tha duilgheadas ann",errLink:"Feumaidh an lasachadh a bhith 10% no nas lugha airson Manaidsear L\u00ECbhrigidh",sec1:"1. Brataichean, Brathan-taice is Suaicheantasan Inbhe",banOk:"Soirbheachas: Chaidh am measgaiche a sh\u00E0bhaladh aig 11:20:00.",banWarn:"Rabhadh: Tha prothaid iomlan (21.5%) nas \u00ECsle na an targaid 25.0%.",banErr:"Mearachd: Cead leughaidh a-mh\u00E0in aig an Neach-sgr\u00F9daidh (403).",insetTxt:"Brath-taice GDS (UI-16): Pannal air a cho-thaobhadh ris an taobh chl\u00EC le iomall 8px.",tagApp:"Aontaichte",tagRev:"Fo L\u00E8irmheas",tagLock:"Glaiste",sec2:"2. Putanan, Staid Hover is Cairtean Comharran KPI",saveBtn:"S\u00E0bhail am Measgaiche",priBtn:"Pr\u00EComh Ghn\u00EComh",secBtn:"\u00C0rd-sgoil / Sguir",delBtn:"Sguab \u00C0s Tairgse",savIng:"A' s\u00E0bhaladh\u2026",subLbl:"Fo-iomlan",conLbl:"C\u00F9l-taic (15%)",vatLbl:"CBL (20%)",alphaLbl:"Cosgais \u00CCre Alpha (60%)",sec3:"3. Raointean Foirm, Ioma-thaghadh, M\u00ECosachan/Am is Ceumannan",estTitle:"Tiotal a' Mheasgaiche",estHint:"Feumaidh e a bhith gun samhail am measg thairgsean gn\u00EComhach",discLbl:"Lasachadh Saor-thoileach (%)",riskLbl:"Factaran Cunnairt Ioma-thaghaidh",addRiskOpt:"+ Cuir factar cunnairt ris...",wsLbl:"\u00CCre Sruth-obrach",dateLbl:"Ceann-l\u00E0 M\u00ECosachain Clach-mh\u00ECle",timeLbl:"\u00C0m D\u00F9naidh Tagraidh",stepLbl:"Ceumnachadh L\u00E0ithean F\u00F2n-l\u00E0imhe",sec4:"4. Luchdadh Suas Fhaidhlichean, \u00C0s-phortadh, Slaodadh is Cl\u00E0r",upLbl:"Luchdaich Suas CSV SFIA / Faidhle Tagraidh (Cliog no Leig \u00C0s)",upHint:"A' toirt taic do .csv is .md suas gu 5 MB",expTitle:"\u00C0s-phortaich Sgr\u00ECobhainnean",expHint:"Luchdaich a-nuas CSV teachdaiche no moladh Markdown a-staigh",expCsv:"\u2193 \u00C0s-phortaich CSV",expMd:"\u2193 \u00C0s-phortaich Markdown",dragTitle:"Cairt Dreuchd Slaodach: Pr\u00EComh Ailtire",dropTitle:"Raon Leigeil Sruth-obrach Gn\u00EComhach",dropHint:"Tog a' chairt air an taobh chl\u00EC gus gach targaid dligheach a lasadh",accTitle:"Bosca-leudachaidh: Riaghailtean \u00C0ireamhachaidh is N\u00F2taichean Sgr\u00F9daidh",accBody:"Tha c\u00F9l-taic a' buntainn ris an fho-iomlan an toiseach, an uairsin lasachadh, agus 20% CBL na RA.",thRole:"Dreuchd SFIA",thLvl:"\u00CCre",thRate:"Reata L\u00E0itheil",thStat:"Inbhe",stAct:"Gn\u00EComhach",sumModel:"Modail Malairteach",sumRate:"Bun-loidhne Cairt Reata",chgLink:"Atharraich",prevBtn:"\u2190 Roimhe",nextBtn:"Air adhart \u2192",footerTxt:"Measgaiche Pr\u00ECsean GovTech \u2014 Innealan Tagraidh is Malairteach | \u00A9 2026 Innleadaireachd GovTech"}
 };
 function setVp(m){
   document.getElementById("frame").classList.toggle("mobile",m==="m");
@@ -126,9 +141,6 @@ function setVp(m){
 function setLang(l){
   const d=I18N[l]||I18N["en-GB"];
   document.documentElement.lang=l;
-  document.querySelector(".gt-brand span").textContent=d.t;
-  const btns=document.querySelectorAll("#gNav button");
-  btns[0].textContent=d.b1;btns[1].textContent=d.b2;btns[2].textContent=d.b3;btns[3].textContent=d.b4;
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k];});
 }
 function setRole(r){
@@ -137,20 +149,12 @@ function setRole(r){
   document.getElementById("roBanner").style.display=ro?"block":"none";
   document.querySelectorAll("main input,main select").forEach(e=>e.disabled=ro);
 }
-function showToast(msg){
+function showToast(file){
   const b=document.getElementById("toastBanner");
-  document.getElementById("toastText").textContent=msg;
+  document.getElementById("toastText").textContent="Exported: "+file;
   b.style.display="flex";
   b.focus();
 }
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-

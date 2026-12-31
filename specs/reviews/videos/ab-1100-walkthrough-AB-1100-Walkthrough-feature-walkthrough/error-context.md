@@ -15,7 +15,7 @@
 Error: expect(received).toEqual(expected) // deep equality
 
 - Expected  -   1
-+ Received  + 220
++ Received  + 240
 
 - Array []
 + Array [
@@ -39,7 +39,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         ],
 +         "failureSummary": "Fix any of the following:
 +   Text inside the element is not included in the accessible name",
-+         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798753108950\"> Clone &amp; Re-price </button>",
++         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798753194272\"> Clone &amp; Re-price </button>",
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
@@ -59,7 +59,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         ],
 +         "failureSummary": "Fix any of the following:
 +   Text inside the element is not included in the accessible name",
-+         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798753065619\"> Clone &amp; Re-price </button>",
++         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798753108950\"> Clone &amp; Re-price </button>",
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
@@ -79,7 +79,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         ],
 +         "failureSummary": "Fix any of the following:
 +   Text inside the element is not included in the accessible name",
-+         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798752961555\"> Clone &amp; Re-price </button>",
++         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798753065619\"> Clone &amp; Re-price </button>",
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
@@ -99,7 +99,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         ],
 +         "failureSummary": "Fix any of the following:
 +   Text inside the element is not included in the accessible name",
-+         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798752864150\"> Clone &amp; Re-price </button>",
++         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798752961555\"> Clone &amp; Re-price </button>",
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
@@ -119,11 +119,31 @@ Error: expect(received).toEqual(expected) // deep equality
 +         ],
 +         "failureSummary": "Fix any of the following:
 +   Text inside the element is not included in the accessible name",
-+         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798752627243\"> Clone &amp; Re-price </button>",
++         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798752864150\"> Clone &amp; Re-price </button>",
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
 +           "tr:nth-child(5) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
++         ],
++       },
++       Object {
++         "all": Array [],
++         "any": Array [
++           Object {
++             "data": null,
++             "id": "label-content-name-mismatch",
++             "impact": "serious",
++             "message": "Text inside the element is not included in the accessible name",
++             "relatedNodes": Array [],
++           },
++         ],
++         "failureSummary": "Fix any of the following:
++   Text inside the element is not included in the accessible name",
++         "html": "<button _ngcontent-ng-c4264985513=\"\" class=\"govuk-button btn btn-primary btn-sm\" aria-label=\"Re-price Estimate E1 1798752627243\"> Clone &amp; Re-price </button>",
++         "impact": "serious",
++         "none": Array [],
++         "target": Array [
++           "tr:nth-child(6) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
 +         ],
 +       },
 +       Object {
@@ -163,7 +183,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
-+           "tr:nth-child(7) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
++           "tr:nth-child(8) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
 +         ],
 +       },
 +       Object {
@@ -183,7 +203,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
-+           "tr:nth-child(8) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
++           "tr:nth-child(9) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
 +         ],
 +       },
 +       Object {
@@ -203,7 +223,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
-+           "tr:nth-child(9) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
++           "tr:nth-child(10) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
 +         ],
 +       },
 +       Object {
@@ -223,7 +243,7 @@ Error: expect(received).toEqual(expected) // deep equality
 +         "impact": "serious",
 +         "none": Array [],
 +         "target": Array [
-+           "tr:nth-child(10) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
++           "tr:nth-child(11) > .actions-cell.text-right > .btn-primary.btn-sm.btn:nth-child(2)",
 +         ],
 +       },
 +     ],
@@ -297,119 +317,130 @@ Error: expect(received).toEqual(expected) // deep equality
               - columnheader "Actions" [ref=f1e55]
           - rowgroup [ref=f1e56]:
             - row [ref=f1e57]:
-              - cell "v1.0 Estimate E1 1798753108950" [ref=f1e58]:
+              - cell "v1.0 Estimate E1 1798753194272" [ref=f1e58]:
                 - generic [ref=f1e59]: v1.0
-                - text: Estimate E1 1798753108950
+                - text: Estimate E1 1798753194272
               - cell "Dec 31, 2026" [ref=f1e60]
               - cell "£0.00" [ref=f1e61]
               - cell [ref=f1e62]:
                 - button "Audit" [ref=f1e63] [cursor=pointer]
-                - button "Re-price Estimate E1 1798753108950" [active] [ref=f1e64] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Estimate E1 1798753108950" [ref=f1e65] [cursor=pointer]: Load into Builder
-                - button "Delete Estimate E1 1798753108950" [ref=f1e66] [cursor=pointer]: Delete
+                - button "Re-price Estimate E1 1798753194272" [active] [ref=f1e64] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Estimate E1 1798753194272" [ref=f1e65] [cursor=pointer]: Load into Builder
+                - button "Delete Estimate E1 1798753194272" [ref=f1e66] [cursor=pointer]: Delete
             - row [ref=f1e67]:
-              - cell "v1.0 Estimate E1 1798753065619" [ref=f1e68]:
+              - cell "v1.0 Estimate E1 1798753108950" [ref=f1e68]:
                 - generic [ref=f1e69]: v1.0
-                - text: Estimate E1 1798753065619
+                - text: Estimate E1 1798753108950
               - cell "Dec 31, 2026" [ref=f1e70]
               - cell "£0.00" [ref=f1e71]
               - cell [ref=f1e72]:
                 - button "Audit" [ref=f1e73] [cursor=pointer]
-                - button "Re-price Estimate E1 1798753065619" [ref=f1e74] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Estimate E1 1798753065619" [ref=f1e75] [cursor=pointer]: Load into Builder
-                - button "Delete Estimate E1 1798753065619" [ref=f1e76] [cursor=pointer]: Delete
+                - button "Re-price Estimate E1 1798753108950" [ref=f1e74] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Estimate E1 1798753108950" [ref=f1e75] [cursor=pointer]: Load into Builder
+                - button "Delete Estimate E1 1798753108950" [ref=f1e76] [cursor=pointer]: Delete
             - row [ref=f1e77]:
-              - cell "v1.0 Estimate E1 1798752961555" [ref=f1e78]:
+              - cell "v1.0 Estimate E1 1798753065619" [ref=f1e78]:
                 - generic [ref=f1e79]: v1.0
-                - text: Estimate E1 1798752961555
+                - text: Estimate E1 1798753065619
               - cell "Dec 31, 2026" [ref=f1e80]
               - cell "£0.00" [ref=f1e81]
               - cell [ref=f1e82]:
                 - button "Audit" [ref=f1e83] [cursor=pointer]
-                - button "Re-price Estimate E1 1798752961555" [ref=f1e84] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Estimate E1 1798752961555" [ref=f1e85] [cursor=pointer]: Load into Builder
-                - button "Delete Estimate E1 1798752961555" [ref=f1e86] [cursor=pointer]: Delete
+                - button "Re-price Estimate E1 1798753065619" [ref=f1e84] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Estimate E1 1798753065619" [ref=f1e85] [cursor=pointer]: Load into Builder
+                - button "Delete Estimate E1 1798753065619" [ref=f1e86] [cursor=pointer]: Delete
             - row [ref=f1e87]:
-              - cell "v1.0 Estimate E1 1798752864150" [ref=f1e88]:
+              - cell "v1.0 Estimate E1 1798752961555" [ref=f1e88]:
                 - generic [ref=f1e89]: v1.0
-                - text: Estimate E1 1798752864150
+                - text: Estimate E1 1798752961555
               - cell "Dec 31, 2026" [ref=f1e90]
               - cell "£0.00" [ref=f1e91]
               - cell [ref=f1e92]:
                 - button "Audit" [ref=f1e93] [cursor=pointer]
-                - button "Re-price Estimate E1 1798752864150" [ref=f1e94] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Estimate E1 1798752864150" [ref=f1e95] [cursor=pointer]: Load into Builder
-                - button "Delete Estimate E1 1798752864150" [ref=f1e96] [cursor=pointer]: Delete
+                - button "Re-price Estimate E1 1798752961555" [ref=f1e94] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Estimate E1 1798752961555" [ref=f1e95] [cursor=pointer]: Load into Builder
+                - button "Delete Estimate E1 1798752961555" [ref=f1e96] [cursor=pointer]: Delete
             - row [ref=f1e97]:
-              - cell "v1.0 Estimate E1 1798752627243" [ref=f1e98]:
+              - cell "v1.0 Estimate E1 1798752864150" [ref=f1e98]:
                 - generic [ref=f1e99]: v1.0
-                - text: Estimate E1 1798752627243
+                - text: Estimate E1 1798752864150
               - cell "Dec 31, 2026" [ref=f1e100]
               - cell "£0.00" [ref=f1e101]
               - cell [ref=f1e102]:
                 - button "Audit" [ref=f1e103] [cursor=pointer]
-                - button "Re-price Estimate E1 1798752627243" [ref=f1e104] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Estimate E1 1798752627243" [ref=f1e105] [cursor=pointer]: Load into Builder
-                - button "Delete Estimate E1 1798752627243" [ref=f1e106] [cursor=pointer]: Delete
+                - button "Re-price Estimate E1 1798752864150" [ref=f1e104] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Estimate E1 1798752864150" [ref=f1e105] [cursor=pointer]: Load into Builder
+                - button "Delete Estimate E1 1798752864150" [ref=f1e106] [cursor=pointer]: Delete
             - row [ref=f1e107]:
-              - cell "v1.0 Estimate E1" [ref=f1e108]:
+              - cell "v1.0 Estimate E1 1798752627243" [ref=f1e108]:
                 - generic [ref=f1e109]: v1.0
-                - text: Estimate E1
+                - text: Estimate E1 1798752627243
               - cell "Dec 31, 2026" [ref=f1e110]
               - cell "£0.00" [ref=f1e111]
               - cell [ref=f1e112]:
                 - button "Audit" [ref=f1e113] [cursor=pointer]
-                - button "Re-price Estimate E1" [ref=f1e114] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Estimate E1" [ref=f1e115] [cursor=pointer]: Load into Builder
-                - button "Delete Estimate E1" [ref=f1e116] [cursor=pointer]: Delete
+                - button "Re-price Estimate E1 1798752627243" [ref=f1e114] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Estimate E1 1798752627243" [ref=f1e115] [cursor=pointer]: Load into Builder
+                - button "Delete Estimate E1 1798752627243" [ref=f1e116] [cursor=pointer]: Delete
             - row [ref=f1e117]:
-              - cell "v1.0 Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e118]:
+              - cell "v1.0 Estimate E1" [ref=f1e118]:
                 - generic [ref=f1e119]: v1.0
-                - text: Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96
+                - text: Estimate E1
               - cell "Dec 31, 2026" [ref=f1e120]
-              - cell "£3,105.00" [ref=f1e121]
+              - cell "£0.00" [ref=f1e121]
               - cell [ref=f1e122]:
                 - button "Audit" [ref=f1e123] [cursor=pointer]
-                - button "Re-price Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e124] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e125] [cursor=pointer]: Load into Builder
-                - button "Delete Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e126] [cursor=pointer]: Delete
+                - button "Re-price Estimate E1" [ref=f1e124] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Estimate E1" [ref=f1e125] [cursor=pointer]: Load into Builder
+                - button "Delete Estimate E1" [ref=f1e126] [cursor=pointer]: Delete
             - row [ref=f1e127]:
-              - cell "v1.0 Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e128]:
+              - cell "v1.0 Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e128]:
                 - generic [ref=f1e129]: v1.0
-                - text: Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc
+                - text: Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96
               - cell "Dec 31, 2026" [ref=f1e130]
               - cell "£3,105.00" [ref=f1e131]
               - cell [ref=f1e132]:
                 - button "Audit" [ref=f1e133] [cursor=pointer]
-                - button "Re-price Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e134] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e135] [cursor=pointer]: Load into Builder
-                - button "Delete Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e136] [cursor=pointer]: Delete
+                - button "Re-price Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e134] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e135] [cursor=pointer]: Load into Builder
+                - button "Delete Post Test 4e7233e1-7b9b-4a36-88d7-c3982e651d96" [ref=f1e136] [cursor=pointer]: Delete
             - row [ref=f1e137]:
-              - cell "v1.0 HMRC Public Service Beta & Live Implementation" [ref=f1e138]:
+              - cell "v1.0 Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e138]:
                 - generic [ref=f1e139]: v1.0
-                - text: HMRC Public Service Beta & Live Implementation
-              - cell "Dec 29, 2026" [ref=f1e140]
-              - cell "£0.00" [ref=f1e141]
+                - text: Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc
+              - cell "Dec 31, 2026" [ref=f1e140]
+              - cell "£3,105.00" [ref=f1e141]
               - cell [ref=f1e142]:
                 - button "Audit" [ref=f1e143] [cursor=pointer]
-                - button "Re-price HMRC Public Service Beta & Live Implementation" [ref=f1e144] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder HMRC Public Service Beta & Live Implementation" [ref=f1e145] [cursor=pointer]: Load into Builder
-                - button "Delete HMRC Public Service Beta & Live Implementation" [ref=f1e146] [cursor=pointer]: Delete
+                - button "Re-price Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e144] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e145] [cursor=pointer]: Load into Builder
+                - button "Delete Post Test 7a0953e2-82b4-47e3-b993-60dd204e90dc" [ref=f1e146] [cursor=pointer]: Delete
             - row [ref=f1e147]:
-              - cell "v1.0 GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e148]:
+              - cell "v1.0 HMRC Public Service Beta & Live Implementation" [ref=f1e148]:
                 - generic [ref=f1e149]: v1.0
-                - text: GOV.UK Digital Service Standard Discovery & Alpha
-              - cell "Dec 26, 2026" [ref=f1e150]
+                - text: HMRC Public Service Beta & Live Implementation
+              - cell "Dec 29, 2026" [ref=f1e150]
               - cell "£0.00" [ref=f1e151]
               - cell [ref=f1e152]:
                 - button "Audit" [ref=f1e153] [cursor=pointer]
-                - button "Re-price GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e154] [cursor=pointer]: Clone & Re-price
-                - button "Load into Builder GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e155] [cursor=pointer]: Load into Builder
-                - button "Delete GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e156] [cursor=pointer]: Delete
-    - contentinfo [ref=f1e157]:
-      - generic [ref=f1e158]:
-        - paragraph [ref=f1e160]: GovTech Pricing Estimator — Internal Bid & Commercial Tooling
-        - generic [ref=f1e161]: © 2026 GovTech Engineering
+                - button "Re-price HMRC Public Service Beta & Live Implementation" [ref=f1e154] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder HMRC Public Service Beta & Live Implementation" [ref=f1e155] [cursor=pointer]: Load into Builder
+                - button "Delete HMRC Public Service Beta & Live Implementation" [ref=f1e156] [cursor=pointer]: Delete
+            - row [ref=f1e157]:
+              - cell "v1.0 GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e158]:
+                - generic [ref=f1e159]: v1.0
+                - text: GOV.UK Digital Service Standard Discovery & Alpha
+              - cell "Dec 26, 2026" [ref=f1e160]
+              - cell "£0.00" [ref=f1e161]
+              - cell [ref=f1e162]:
+                - button "Audit" [ref=f1e163] [cursor=pointer]
+                - button "Re-price GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e164] [cursor=pointer]: Clone & Re-price
+                - button "Load into Builder GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e165] [cursor=pointer]: Load into Builder
+                - button "Delete GOV.UK Digital Service Standard Discovery & Alpha" [ref=f1e166] [cursor=pointer]: Delete
+    - contentinfo [ref=f1e167]:
+      - generic [ref=f1e168]:
+        - paragraph [ref=f1e170]: GovTech Pricing Estimator — Internal Bid & Commercial Tooling
+        - generic [ref=f1e171]: © 2026 GovTech Engineering
   - complementary "Walkthrough Caption": "Scenario 2: BidViewer role restricted from re-pricing"
 ```
 

@@ -1,5 +1,5 @@
 ﻿{
-    "dailyCapPerModel":  450,
+    "dailyCapPerModel":  5000,
     "models":  [
                    "google/gemini-3.5-flash-lite",
                    "google/gemini-3.1-flash-lite"
@@ -95,42 +95,6 @@
                       "port":  5090,
                       "needsAiReview":  true,
                       "lastModel":  "google/gemini-3.5-flash-lite"
-                  },
-                  {
-                      "id":  "AB-1052",
-                      "priority":  3,
-                      "status":  "pending",
-                      "branch":  "feat/AB-1052-blended-rates-margin",
-                      "spec":  "backlog/ready/AB-1052-blended-rates-margin.md",
-                      "port":  5052,
-                      "needsAiReview":  true,
-                      "retries":  0,
-                      "blockedBy":  [
-
-                                    ],
-                      "baseBranch":  "epic/AB-1052-commercial-core",
-                      "type":  "fullstack",
-                      "claimedAtUtc":  "2026-12-31T17:48:48.3496825Z",
-                      "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "spec_critic_passed"
-                  },
-                  {
-                      "id":  "AB-1053",
-                      "priority":  4,
-                      "status":  "pending",
-                      "branch":  "feat/AB-1053-tm-vs-fixed-price",
-                      "spec":  "backlog/ready/AB-1053-tm-vs-fixed-price.md",
-                      "port":  5053,
-                      "needsAiReview":  true,
-                      "retries":  0,
-                      "blockedBy":  [
-
-                                    ],
-                      "baseBranch":  "epic/AB-1052-commercial-core",
-                      "type":  "fullstack",
-                      "claimedAtUtc":  "2026-12-31T17:50:40.7136261Z",
-                      "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "spec_critic_passed"
                   },
                   {
                       "id":  "AB-1061",
@@ -344,17 +308,17 @@
                   {
                       "id":  "AB-1100",
                       "priority":  2,
-                      "status":  "pending",
+                      "status":  "ESCALATED",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1100-reprice-to-latest-rate-card",
                       "spec":  "backlog/ready/AB-1100-reprice-estimate-to-latest-rate-card.md",
                       "port":  5070,
                       "type":  "fullstack",
                       "needsAiReview":  true,
-                      "retries":  0,
+                      "claimedAtUtc":  "2026-12-31T20:57:26.8694197Z",
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "claimedAtUtc":  "2026-12-31T20:19:55.9133514Z",
-                      "lastReason":  "graceful_stop_requested"
+                      "retries":  3,
+                      "lastReason":  "ai_review_rework_cap"
                   },
                   {
                       "id":  "AB-1055",
@@ -446,6 +410,134 @@
                       "needsAiReview":  true,
                       "retries":  0,
                       "lastReason":  ""
+                  },
+                  {
+                      "id":  "AB-1052A",
+                      "priority":  3,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1052A-margin-backend",
+                      "spec":  "backlog/ready/AB-1052A-margin-engine-backend.md",
+                      "port":  5052,
+                      "type":  "backend",
+                      "needsAiReview":  false,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1100"
+                                    ],
+                      "lastReason":  "split_backend_slice"
+                  },
+                  {
+                      "id":  "AB-1052B",
+                      "priority":  4,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1052B-margin-ui",
+                      "spec":  "backlog/ready/AB-1052B-margin-sandbox-ui.md",
+                      "port":  5152,
+                      "type":  "frontend",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1052A"
+                                    ],
+                      "lastReason":  "split_frontend_slice"
+                  },
+                  {
+                      "id":  "AB-1053A",
+                      "priority":  5,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1053A-commercial-model-backend",
+                      "spec":  "backlog/ready/AB-1053A-commercial-model-backend.md",
+                      "port":  5053,
+                      "type":  "backend",
+                      "needsAiReview":  false,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1052B"
+                                    ],
+                      "lastReason":  "split_backend_slice"
+                  },
+                  {
+                      "id":  "AB-1053B",
+                      "priority":  6,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1053B-commercial-model-ui",
+                      "spec":  "backlog/ready/AB-1053B-commercial-model-ui.md",
+                      "port":  5153,
+                      "type":  "frontend",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1053A"
+                                    ],
+                      "lastReason":  "split_frontend_slice"
+                  },
+                  {
+                      "id":  "AB-1052A",
+                      "priority":  3,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1052A-margin-backend",
+                      "spec":  "backlog/ready/AB-1052A-margin-engine-backend.md",
+                      "port":  5052,
+                      "type":  "backend",
+                      "needsAiReview":  false,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1100"
+                                    ],
+                      "lastReason":  "split_backend_slice"
+                  },
+                  {
+                      "id":  "AB-1052B",
+                      "priority":  4,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1052B-margin-ui",
+                      "spec":  "backlog/ready/AB-1052B-margin-sandbox-ui.md",
+                      "port":  5152,
+                      "type":  "frontend",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1052A"
+                                    ],
+                      "lastReason":  "split_frontend_slice"
+                  },
+                  {
+                      "id":  "AB-1053A",
+                      "priority":  5,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1053A-commercial-model-backend",
+                      "spec":  "backlog/ready/AB-1053A-commercial-model-backend.md",
+                      "port":  5053,
+                      "type":  "backend",
+                      "needsAiReview":  false,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1052B"
+                                    ],
+                      "lastReason":  "split_backend_slice"
+                  },
+                  {
+                      "id":  "AB-1053B",
+                      "priority":  6,
+                      "status":  "pending",
+                      "baseBranch":  "epic/AB-1052-commercial-core",
+                      "branch":  "feat/AB-1053B-commercial-model-ui",
+                      "spec":  "backlog/ready/AB-1053B-commercial-model-ui.md",
+                      "port":  5153,
+                      "type":  "frontend",
+                      "needsAiReview":  true,
+                      "retries":  0,
+                      "blockedBy":  [
+                                        "AB-1053A"
+                                    ],
+                      "lastReason":  "split_frontend_slice"
                   }
               ],
     "utilityModel":  "google/gemini-3.1-flash-lite",

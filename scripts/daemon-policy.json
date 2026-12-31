@@ -3,8 +3,8 @@
                           "google/gemini-3.5-flash-lite",
                           "google/gemini-3.1-flash-lite"
                       ],
-    "dailyCapPerModel":  450,
-    "providerDailyLimit":  500,
+    "dailyCapPerModel":  5000,
+    "providerDailyLimit":  5000,
     "maxTurnsPerStory":  65,
     "maxStoriesPerRun":  3,
     "rpmBackoffSeconds":  65,
@@ -14,7 +14,7 @@
                                        "requireDotnet":  true,
                                        "requireClient":  true,
                                        "requireVideo":  true,
-                                       "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB importing runDualViewportWalkthrough, moveAndClick, moveAndFill, moveAndSelect, and showCaption from ./walkthrough-helper demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a '## Change & Deletion Rationale' section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
+                                       "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB importing runDualViewportWalkthrough, moveAndClick, moveAndFill, moveAndSelect, and showCaption from ./walkthrough-helper demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a \u0027## Change \u0026 Deletion Rationale\u0027 section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
                                    },
                      "infra":  {
                                    "requireDotnet":  false,
@@ -32,11 +32,9 @@
                                       "requireDotnet":  false,
                                       "requireClient":  true,
                                       "requireVideo":  true,
-                                      "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB importing runDualViewportWalkthrough, moveAndClick, moveAndFill, moveAndSelect, and showCaption from ./walkthrough-helper demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a '## Change & Deletion Rationale' section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
+                                      "promptTemplate":  "Complete {spec} ({id}) per AGENTS.md, .opencode/standards/*.md, specs/design/DESIGN-SYSTEM.md, and specs/mockups/MOCKUP-DECISIONS.md. Use DB {dbName}. Write src/client/e2e/{idLower}-walkthrough.spec.ts in en-GB importing runDualViewportWalkthrough, moveAndClick, moveAndFill, moveAndSelect, and showCaption from ./walkthrough-helper demonstrating EVERY Scenario in {spec} against the live .NET API (mock only 403/500 errors). Run ONLY npm --prefix src/client run test:e2e -- e2e/{idLower}-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos. Write specs/reviews/{id}-review-pack.md starting with the full verbatim Gherkin Feature/Scenarios at the top, git diff --stat master, Standards Audit, a \u0027## Change \u0026 Deletion Rationale\u0027 section explaining why any existing file, test, or method was deleted or hollowed, clickable link [Watch {id} Walkthrough Video](videos/{idLower}.webm), and unchecked - [ ] Human Sign-Off checkboxes. Do NOT merge to master."
                                   }
                  },
     "maxStoryMinutes":  25,
     "idleTimeoutSeconds":  180
 }
-
-

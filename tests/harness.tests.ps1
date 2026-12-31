@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 Set-Location "$PSScriptRoot\.."
 
 # 0. PowerShell AST syntax parse check on scripts/run-daemon.ps1
@@ -12,7 +12,7 @@ if ($daemonSrc -notmatch "FAIL-CLOSED: Missing policy file") { throw "FAIL: Miss
 
 # 2. Unapproved / paid model selected -> fail-closed
 $pol = Get-Content "scripts/daemon-policy.json" -Raw | ConvertFrom-Json
-if ($pol.dailyCapPerModel -ne 450) { throw "FAIL: Expected dailyCapPerModel 450" }
+if ($pol.dailyCapPerModel -ne 5000) { throw "FAIL: Expected dailyCapPerModel 5000" }
 if ($pol.allowedModels -contains "azure/gpt-41-mini") { throw "FAIL: Paid model in allowlist" }
 
 # 3. Transactional queue replacement preserves previous valid queue on write error

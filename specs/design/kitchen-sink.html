@@ -36,6 +36,7 @@
   <div class="gt-phase"><span class="gt-badge blue">BETA</span><span>Global Design System v1.0 &mdash; Reusable Component Library</span></div>
   <nav id="gNav" class="gt-nav" aria-label="Primary"><button class="active">Estimate Builder</button><button>Saved Estimates</button><button>SFIA Rate Card</button><button>RACI Assurance</button></nav>
   <main>
+    <div class="gt-error-summary" role="alert" tabindex="-1"><h2 id="err-title">There is a problem</h2><ul><li><a href="#fDisc">Discretionary discount must be 10% or less for Delivery Manager</a></li></ul></div>
     <section class="gt-card">
       <h2>1. Dismissible Banners, Callouts &amp; Status Badges</h2>
       <div class="gt-banner success" role="alert"><span><strong>Success:</strong> Estimate saved at 11:20:00.</span><button class="gt-btn secondary" onclick="this.parentElement.style.display='none'">Dismiss</button></div>
@@ -101,6 +102,8 @@
           <tr><td><strong>Principal Architect</strong></td><td>Level 6</td><td class="gt-num">&pound;850.00</td><td><span class="gt-badge green">Active</span></td></tr>
         </tbody>
       </table>
+      <div class="gt-summary-list" style="margin-top:1rem"><div class="gt-summary-row"><div class="gt-summary-key">Commercial Model</div><div class="gt-summary-val">Fixed Price (15% Risk Contingency)</div><a href="#fWs" style="color:var(--blue);font-weight:700">Change</a></div><div class="gt-summary-row"><div class="gt-summary-key">Rate Card Baseline</div><div class="gt-summary-val">v1.0 (Locked)</div><a href="#fTitle" style="color:var(--blue);font-weight:700">Change</a></div></div>
+      <nav class="gt-pagination" aria-label="Pagination"><button class="gt-page-btn">&larr; Previous</button><button class="gt-page-btn active" aria-current="page">1</button><button class="gt-page-btn">2</button><button class="gt-page-btn">Next &rarr;</button></nav>
     </section>
   </main>
   <footer class="gt-footer">GovTech Pricing Estimator &mdash; Internal Bid &amp; Commercial Tooling | &copy; 2026 GovTech Engineering</footer>
@@ -108,6 +111,7 @@
 <script>function setVp(m){document.getElementById('frame').classList.toggle('mobile',m==='m');document.getElementById('bMob').classList.toggle('active',m==='m');document.getElementById('bDesk').classList.toggle('active',m!=='m')}</script>
 </body>
 </html>
+
 
 
 

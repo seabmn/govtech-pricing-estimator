@@ -100,6 +100,9 @@ namespace Pricing.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("bit");
+
                     b.Property<decimal>("NetTotal")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");

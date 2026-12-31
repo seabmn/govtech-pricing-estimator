@@ -36,6 +36,7 @@ public class EstimatorDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.IsLocked);
             entity.HasIndex(e => e.Title).IsUnique(); if (Database.IsSqlite()) { entity.Property(e => e.RowVersion).ValueGeneratedNever(); }
             entity.HasMany(e => e.Allocations)
                   .WithOne(a => a.Estimate)

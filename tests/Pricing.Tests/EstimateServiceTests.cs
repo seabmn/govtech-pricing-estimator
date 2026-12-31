@@ -33,7 +33,7 @@ public class EstimateServiceTests
     {
         using var dbContext = GetInMemoryDbContext();
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo, new FakeAuditRepository());
+        var service = new EstimateService(repo, new FakeAuditRepository(), new Pricing.Infrastructure.Repositories.RateCardVersionRepository(dbContext));
 
         var dto = new CreateEstimateDto
         {
@@ -62,7 +62,7 @@ public class EstimateServiceTests
     {
         using var dbContext = GetInMemoryDbContext();
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo, new FakeAuditRepository());
+        var service = new EstimateService(repo, new FakeAuditRepository(), new Pricing.Infrastructure.Repositories.RateCardVersionRepository(dbContext));
 
         var created = await service.CreateEstimateAsync(new CreateEstimateDto
         {
@@ -95,7 +95,7 @@ public class EstimateServiceTests
     {
         using var dbContext = GetInMemoryDbContext();
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo, new FakeAuditRepository());
+        var service = new EstimateService(repo, new FakeAuditRepository(), new Pricing.Infrastructure.Repositories.RateCardVersionRepository(dbContext));
 
         var created = await service.CreateEstimateAsync(new CreateEstimateDto
         {
@@ -121,7 +121,7 @@ public class EstimateServiceTests
         await dbContext.SaveChangesAsync();
 
         var repo = new SqlEstimateRepository(dbContext);
-        var service = new EstimateService(repo, new FakeAuditRepository());
+        var service = new EstimateService(repo, new FakeAuditRepository(), new Pricing.Infrastructure.Repositories.RateCardVersionRepository(dbContext));
 
         var created = await service.CreateEstimateAsync(new CreateEstimateDto
         {
@@ -267,3 +267,4 @@ public class EstimatesApiIntegrationTests : IClassFixture<WebApplicationFactory<
         Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
     }
 }
+

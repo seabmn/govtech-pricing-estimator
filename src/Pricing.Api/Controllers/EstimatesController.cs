@@ -149,6 +149,19 @@ public class EstimatesController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id:guid}/reprice-latest")]
+    public async Task<ActionResult<EstimateDto>> RepriceLatest(Guid id, [FromHeader(Name = "X-Active-Persona")] string? activePersona, CancellationToken cancellationToken)
+    {
+        await AuthorizeAsync("Save", activePersona, cancellationToken);
+
+        var updated = await _estimateService.RepriceLatestAsync(id, activePersona, cancellationToken);
+        if (updated == null)
+        {
+            return NotFound();
+        }
+        return Ok(updated);
+    }
+
     private static decimal ResolveDayRate(decimal inputRate, string role)
     {
         if (inputRate > 0)

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Pricing.Api;
@@ -12,17 +13,6 @@ using Pricing.Application;
 using Pricing.Infrastructure;
 
 namespace Pricing.Tests;
-
-public class SqliteTestEstimatorDbContext : EstimatorDbContext
-{
-    public SqliteTestEstimatorDbContext(DbContextOptions<EstimatorDbContext> options) : base(options) { }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<Estimate>().Property(e => e.RowVersion).ValueGeneratedNever();
-    }
-}
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -35,18 +25,14 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         {
             services.RemoveAll<DbContextOptions<EstimatorDbContext>>();
             services.RemoveAll<EstimatorDbContext>();
+            services.RemoveAll(typeof(IDbContextOptionsConfiguration<EstimatorDbContext>));
 
             _sqliteConnection = new SqliteConnection("DataSource=:memory:");
             _sqliteConnection.Open();
 
-            services.AddScoped<EstimatorDbContext>(sp =>
-            {
-                var opts = new DbContextOptionsBuilder<EstimatorDbContext>()
-                    .UseSqlite(_sqliteConnection!)
-                    .AddInterceptors(sp.GetRequiredService<AuditInterceptor>())
-                    .Options;
-                return new SqliteTestEstimatorDbContext(opts);
-            });
+            services.AddDbContext<EstimatorDbContext>((sp, options) =>
+                options.UseSqlite(_sqliteConnection)
+                       .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
         });
     }
 

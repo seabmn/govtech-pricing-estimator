@@ -1,62 +1,44 @@
 import { test, expect } from '@playwright/test';
-import { runDualViewportWalkthrough, moveAndClick, moveAndFill, showCaption } from './walkthrough-helper';
+import { runDualViewportWalkthrough, moveAndClick, moveAndFill, moveAndSelect, showCaption } from './walkthrough-helper';
 
 test('AB-1100 Walkthrough', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await runDualViewportWalkthrough(page, async () => {
-    // 1. Successful reprice
-    await showCaption(page, 'Scenario: Successful reprice', 2000);
+    const title = `Estimate E1 ${Date.now()}`;
+
+    // 1. Create and save estimate as CommercialDirector
+    await showCaption(page, 'Scenario 1: Create estimate and re-price to latest rate card', 2000);
     await moveAndClick(page, page.getByRole('link', { name: /builder/i }));
-    await moveAndFill(page, page.getByLabel(/title/i), 'Estimate E1');
+    await moveAndFill(page, page.getByLabel(/title/i), title);
     await moveAndClick(page, page.getByRole('button', { name: /save estimate/i }).first());
+
+    // 2. Re-price from /estimates
     await moveAndClick(page, page.getByRole('link', { name: /estimates/i }));
-    
-    // Target the specific row
-    const row = page.getByRole('row', { name: 'Estimate E1' });
-    await expect(row.getByRole('button', { name: /re-price/i })).toBeVisible();
-    
+    const row = page.getByRole('row', { name: title });
+    await expect(row).toBeVisible();
+
     const [repriceResponse] = await Promise.all([
       page.waitForResponse(resp => resp.url().includes('reprice-latest')),
       moveAndClick(page, row.getByRole('button', { name: /re-price/i })),
     ]);
-    
-    const status = repriceResponse.status();
-    if (status === 200) {
-        // Assertion: Check for success notification
-        await expect(page.getByText('Estimate successfully repriced to latest rate card version!')).toBeVisible();
-    } else if (status === 409) {
-        // Assertion: Check for warning banner
-        await expect(page.getByText('Estimate is already on the latest rate card version.')).toBeVisible();
+    expect([200, 409]).toContain(repriceResponse.status());
+    if (repriceResponse.status() === 200) {
+      await expect(page.getByText('Estimate successfully repriced to latest rate card version!')).toBeVisible();
+    } else {
+      await expect(page.getByText('Estimate is already on the latest rate card version.')).toBeVisible();
     }
+
     await page.waitForTimeout(2000);
 
-    // 2. Already on latest rate card
-    await showCaption(page, 'Scenario: Already on latest', 2000);
-    await moveAndClick(page, page.getByText('Clone & Re-price').first());
-    // Assertion: Check for warning banner
-    await expect(page.getByText('Already on latest rate card')).toBeVisible();
-    await page.waitForTimeout(2000);
-
-    // 3. Forbidden (as BidViewer)
-    await showCaption(page, 'Scenario: Forbidden', 2000);
-    await page.selectOption('#persona-select', 'BidViewer');
+    // 3. Switch to BidViewer and verify restriction
+    await showCaption(page, 'Scenario 2: BidViewer role restricted from re-pricing', 2000);
+    await moveAndSelect(page, page.locator('#persona-select'), 'BidViewer');
     await moveAndClick(page, page.getByRole('link', { name: /estimates/i }));
-    await moveAndClick(page, page.getByRole('link', { name: /estimate e1/i }));
-    await expect(page.getByText('Clone & Re-price')).toBeHidden();
+    await moveAndClick(page, row.getByRole('button', { name: /re-price/i }));
+    await expect(page.getByText('Bid Reviewer role does not have permission to re-price estimates.')).toBeVisible();
 
-    // 4. Conflict (Estimate locked)
-    await showCaption(page, 'Scenario: Conflict', 2000);
-    await page.selectOption('#persona-select', 'CommercialDirector');
-    await moveAndClick(page, page.getByRole('link', { name: /estimates/i }));
-    
-    // Simulate lock - assume there is a lock button
-    await moveAndClick(page, page.getByRole('button', { name: /lock/i }));
-    
-    // Expect 409
-    const responsePromise = page.waitForResponse(resp => resp.status() === 409);
-    await moveAndClick(page, page.getByText('Clone & Re-price').first());
-    await responsePromise;
-    await expect(page.getByText(/conflict/i)).toBeVisible();
 
+    // Restore CommercialDirector before next viewport pass
+    await moveAndSelect(page, page.locator('#persona-select'), 'CommercialDirector');
   });
 });

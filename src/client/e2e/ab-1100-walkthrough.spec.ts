@@ -35,7 +35,7 @@ test('AB-1100 Walkthrough', async ({ page }) => {
     await moveAndSelect(page, page.locator('#persona-select'), 'BidViewer');
     await moveAndClick(page, page.getByRole('link', { name: /estimates/i }));
     await moveAndClick(page, row.getByRole('button', { name: /re-price/i }));
-    await expect(page.getByText('Bid Reviewer role does not have permission to re-price estimates.')).toBeVisible();
+    await expect(page.getByText('Bid Reviewer role does not have permission to re-price estimates.').first()).toBeVisible();
 
 
     // Restore CommercialDirector before next viewport pass

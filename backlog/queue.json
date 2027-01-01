@@ -1,4 +1,4 @@
-{
+﻿{
     "dailyCapPerModel":  5000,
     "models":  [
                    "google/gemini-3.5-flash-lite",
@@ -224,7 +224,7 @@
                   },
                   {
                       "id":  "AB-1054A",
-                      "priority":  3,
+                      "priority":  2,
                       "status":  "pending",
                       "branch":  "feat/AB-1054A-raci-core",
                       "spec":  "backlog/ready/AB-1054A-raci-core-persistence.md",
@@ -452,7 +452,7 @@
                   {
                       "id":  "AB-1053A",
                       "priority":  1,
-                      "status":  "in_progress",
+                      "status":  "merged",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1053A-commercial-model-backend",
                       "spec":  "backlog/ready/AB-1053A-commercial-model-backend.md",
@@ -463,12 +463,12 @@
                       "blockedBy":  [
                                         "AB-1052B"
                                     ],
-                      "lastReason":  "session_resume",
+                      "lastReason":  "auto_merged_to_epic",
                       "claimedAtUtc":  "2027-01-01T12:23:46.0228851Z"
                   },
                   {
                       "id":  "AB-1053B",
-                      "priority":  2,
+                      "priority":  1,
                       "status":  "pending",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1053B-commercial-model-ui",
@@ -476,11 +476,11 @@
                       "port":  5153,
                       "type":  "frontend",
                       "needsAiReview":  true,
-                      "retries":  0,
+                      "retries":  1,
                       "blockedBy":  [
                                         "AB-1053A"
                                     ],
-                      "lastReason":  "split_frontend_slice"
+                      "lastReason":  "gate_retry"
                   }
               ],
     "utilityModel":  "google/gemini-3.1-flash-lite",

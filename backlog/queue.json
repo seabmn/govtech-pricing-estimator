@@ -237,8 +237,8 @@
                       "type":  "fullstack",
                       "retries":  1,
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "lastReason":  "rpd_exhausted",
-                      "claimedAtUtc":  "2027-01-01T14:21:13.1806566Z"
+                      "lastReason":  "session_resume",
+                      "claimedAtUtc":  "2027-01-01T14:24:57.4878935Z"
                   },
                   {
                       "id":  "AB-1054B",

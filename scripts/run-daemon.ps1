@@ -626,6 +626,8 @@ while ($storiesProcessed -lt $storyLimit) {
 
     # Hierarchical Cascading Sync (master -> epic/* -> feat/*) & Guardrail Sync (0 tokens)
     if ($baseBranch -like "epic/*") {
+        Remove-Item "backlog/queue.json.bak" -Force -ErrorAction SilentlyContinue
+        git add backlog/queue.json; git commit -m "chore(queue): checkpoint before cascading sync" -q 2>$null
         git checkout $baseBranch -q
         git merge master --no-edit -q 2>$null
         $epicSyncOk = ($LASTEXITCODE -eq 0)
@@ -738,15 +740,20 @@ while ($storiesProcessed -lt $storyLimit) {
         if ($baseBranch -like "epic/*") {
             Remove-Item "backlog/queue.json.bak" -Force -ErrorAction SilentlyContinue; git add backlog/queue.json; git commit -m "chore(queue): checkpoint before epic merge" -q 2>$null; git checkout $baseBranch -q
             git merge $nextItem.branch --no-ff -m "Merge $($nextItem.id) into $baseBranch (AI Reviewer: PASS)"
-            if ($LASTEXITCODE -ne 0) {
-                git merge --abort 2>$null
+            $epicMergeOk = ($LASTEXITCODE -eq 0)
+            if (-not $epicMergeOk) { git merge --abort 2>$null }
+            git checkout master -q
+            if (-not $epicMergeOk) {
                 Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -ModelUsed $runModel -Reason "epic_merge_conflict"
                 continue
             }
             git worktree remove $wt --force 2>$null
+            if (Test-Path $wt) { Remove-Item $wt -Recurse -Force -ErrorAction SilentlyContinue }
+            git worktree prune
             git branch -D $nextItem.branch 2>$null
             .\scripts\cleanup-merged.ps1
             Update-QueueItemStatus -Id $nextItem.id -NewStatus "merged" -ModelUsed $runModel -Reason "auto_merged_to_epic"
+            git add backlog/queue.json; git commit -m "chore(queue): mark $($nextItem.id) merged into $baseBranch" -q 2>$null
             Write-Host "=== [$(Get-Date -Format 'HH:mm:ss')] AUTO-MERGED: $($nextItem.id) -> $baseBranch (AI Reviewer: PASS) ===" -ForegroundColor Green
         } else {
             Update-QueueItemStatus -Id $nextItem.id -NewStatus "READY FOR REVIEW" -ModelUsed $runModel -Reason "verified"

@@ -96,7 +96,9 @@ public class EstimatesController : ControllerBase
             domainAllocations,
             dto.DiscountPercent,
             dto.ContingencyPercent,
-            dto.VatPercent
+            dto.VatPercent,
+            dto.Model,
+            dto.RiskFactors
         );
 
         return Ok(breakdown);

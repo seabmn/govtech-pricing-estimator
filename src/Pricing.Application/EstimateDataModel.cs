@@ -1,9 +1,13 @@
+using Pricing.Domain;
+
 namespace Pricing.Application;
 
 public class EstimateDataModel
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
+    public CommercialModel Model { get; set; } = CommercialModel.FixedPrice;
+    public List<string> RiskFactors { get; set; } = new();
     public decimal Subtotal { get; set; }
     public decimal DiscountPercent { get; set; }
     public decimal DiscountAmount { get; set; }

@@ -2,6 +2,7 @@
 
 public record EstimateBreakdown
 {
+    public CommercialModel Model { get; init; } = CommercialModel.FixedPrice;
     public decimal Subtotal { get; init; }
     public decimal DiscountPercent { get; init; }
     public decimal DiscountAmount { get; init; }
@@ -16,12 +17,14 @@ public record EstimateBreakdown
     public decimal GrossMarginAmount { get; init; }
     public decimal GrossMarginPercent { get; init; }
     public IReadOnlyList<WorkstreamAllocation> Allocations { get; init; } = Array.Empty<WorkstreamAllocation>();
+    public IReadOnlyList<string> RiskFactors { get; init; } = Array.Empty<string>();
 
     public EstimateBreakdown()
     {
     }
 
     public EstimateBreakdown(
+        CommercialModel model,
         decimal subtotal,
         decimal discountPercent,
         decimal discountAmount,
@@ -35,8 +38,10 @@ public record EstimateBreakdown
         decimal totalInternalCost,
         decimal grossMarginAmount,
         decimal grossMarginPercent,
-        IReadOnlyList<WorkstreamAllocation>? allocations = null)
+        IReadOnlyList<WorkstreamAllocation>? allocations = null,
+        IEnumerable<string>? riskFactors = null)
     {
+        Model = model;
         Subtotal = subtotal;
         DiscountPercent = discountPercent;
         DiscountAmount = discountAmount;
@@ -51,5 +56,6 @@ public record EstimateBreakdown
         GrossMarginAmount = grossMarginAmount;
         GrossMarginPercent = grossMarginPercent;
         Allocations = allocations ?? Array.Empty<WorkstreamAllocation>();
+        RiskFactors = riskFactors?.ToList() ?? new List<string>();
     }
 }

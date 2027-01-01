@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
+using Pricing.Domain;
 
 namespace Pricing.Infrastructure;
 
@@ -12,6 +13,10 @@ public class Estimate
     public byte[] RowVersion { get; set; } = new byte[8];
 
     public string Title { get; set; } = string.Empty;
+
+    public CommercialModel Model { get; set; } = CommercialModel.FixedPrice;
+
+    public List<string> RiskFactors { get; set; } = new();
 
     [Precision(18, 2)]
     public decimal Subtotal { get; set; }

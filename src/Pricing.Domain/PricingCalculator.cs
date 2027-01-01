@@ -1,5 +1,7 @@
 ﻿namespace Pricing.Domain;
 
+using Pricing.Domain.Exceptions;
+
 public static class PricingCalculator
 {
     public const decimal DefaultContingencyPercent = 15.00m;
@@ -20,8 +22,19 @@ public static class PricingCalculator
         decimal subtotal,
         decimal discountPercent = 0m,
         decimal contingencyPercent = DefaultContingencyPercent,
-        decimal vatPercent = DefaultVatPercent)
+        decimal vatPercent = DefaultVatPercent,
+        CommercialModel commercialModel = CommercialModel.FixedPrice,
+        IEnumerable<string>? riskFactors = null)
     {
+        if (commercialModel == CommercialModel.TimeAndMaterials && contingencyPercent != 0m)
+        {
+            throw new DomainException("Time & Materials commercial model locks contingency to 0.00%.", 400);
+        }
+        else if (commercialModel == CommercialModel.FixedPrice && (contingencyPercent < 10.00m || contingencyPercent > 35.00m))
+        {
+            throw new DomainException("Fixed Price commercial model requires delivery risk contingency between 10.00% and 35.00%.", 400);
+        }
+
         var roundedSubtotal = Round(subtotal);
         var contingencyAmount = Round(roundedSubtotal * (contingencyPercent / 100m));
         var subtotalWithContingency = roundedSubtotal + contingencyAmount;
@@ -32,6 +45,7 @@ public static class PricingCalculator
         var grossTotal = netTotal + vatAmount;
 
         return new EstimateBreakdown(
+            model: commercialModel,
             subtotal: roundedSubtotal,
             discountPercent: discountPercent,
             discountAmount: discountAmount,
@@ -44,14 +58,18 @@ public static class PricingCalculator
             grossTotal: grossTotal,
             totalInternalCost: 0m,
             grossMarginAmount: 0m,
-            grossMarginPercent: 0m);
+            grossMarginPercent: 0m,
+            allocations: null,
+            riskFactors: riskFactors);
     }
 
     public static EstimateBreakdown Calculate(
         IEnumerable<WorkstreamAllocation> allocations,
         decimal discountPercent = 0m,
         decimal contingencyPercent = DefaultContingencyPercent,
-        decimal vatPercent = DefaultVatPercent)
+        decimal vatPercent = DefaultVatPercent,
+        CommercialModel commercialModel = CommercialModel.FixedPrice,
+        IEnumerable<string>? riskFactors = null)
     {
         ArgumentNullException.ThrowIfNull(allocations);
 
@@ -59,7 +77,7 @@ public static class PricingCalculator
         var subtotal = CalculateSubtotal(allocationList);
         var totalInternalCost = Round(allocationList.Sum(a => a.TotalInternalCost));
 
-        var breakdown = Calculate(subtotal, discountPercent, contingencyPercent, vatPercent);
+        var breakdown = Calculate(subtotal, discountPercent, contingencyPercent, vatPercent, commercialModel, riskFactors);
         
         var grossMarginAmount = breakdown.NetTotal - totalInternalCost;
         var grossMarginPercent = breakdown.NetTotal > 0 ? Round((grossMarginAmount / breakdown.NetTotal) * 100) : 0m;

@@ -25,6 +25,11 @@ public record WorkstreamAllocation
         InternalCostRate = internalCostRate;
     }
 
+    public WorkstreamAllocation(string workstream, string role, decimal days, decimal dayRate)
+        : this(workstream, role, days, dayRate, RoleRates.GetInternalRate(role))
+    {
+    }
+
     public WorkstreamAllocation(string workstream, string role, decimal days)
         : this(workstream, role, days, RoleRates.TryGetRate(role, out var rate) ? rate : 0m, RoleRates.GetInternalRate(role))
     {

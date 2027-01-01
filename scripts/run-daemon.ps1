@@ -245,7 +245,7 @@ function Invoke-AiReviewGate {
     New-Item -ItemType Directory -Force -Path $frameDir | Out-Null
     Remove-Item "$frameDir\*" -Force -ErrorAction SilentlyContinue
 
-    $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+    $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue; if (-not $ffmpeg -and (Test-Path "scripts/extract-frames.mjs")) { node "scripts/extract-frames.mjs" $destVid $framesDir $idLower 2>$null }
     if (-not $ffmpeg) {
         $pwFfmpeg = Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter "ffmpeg*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($pwFfmpeg) { $ffmpeg = $pwFfmpeg.FullName }

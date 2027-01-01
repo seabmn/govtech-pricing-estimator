@@ -1,4 +1,4 @@
-# AB#1053C ? Wave 1 Commercial Model, Payment Milestones, Error Sanitization & Re-Price UX Polish
+# AB#1053C -- Wave 1 Commercial Model, Payment Milestones, Error Sanitization & Re-Price UX Polish
 **Refiner Status**: READY FOR PO APPROVAL
 - **Priority**: P2 | **Sponsor**: Commercial Director & Bid Lead | **Status**: Ready | **Base Branch**: `epic/AB-1052-commercial-core`
 - **Scope**: `src/client` (`cost-summary.html`, `cost-summary.ts`, `estimates.html`, `pricing-state.service.ts`, `i18n.ts`, `e2e/ab-1053c-walkthrough.spec.ts`)

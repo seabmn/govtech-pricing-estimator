@@ -1,4 +1,4 @@
-﻿{
+{
     "dailyCapPerModel":  5000,
     "models":  [
                    "google/gemini-3.5-flash-lite",
@@ -452,7 +452,7 @@
                   {
                       "id":  "AB-1053A",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "in_progress",
                       "baseBranch":  "epic/AB-1052-commercial-core",
                       "branch":  "feat/AB-1053A-commercial-model-backend",
                       "spec":  "backlog/ready/AB-1053A-commercial-model-backend.md",
@@ -463,8 +463,8 @@
                       "blockedBy":  [
                                         "AB-1052B"
                                     ],
-                      "claimedAtUtc":  "2027-01-01T11:10:53.5608365Z",
-                      "lastReason":  "session_resume"
+                      "lastReason":  "session_resume",
+                      "claimedAtUtc":  "2027-01-01T12:23:46.0228851Z"
                   },
                   {
                       "id":  "AB-1053B",

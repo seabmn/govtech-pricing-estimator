@@ -264,7 +264,7 @@ function Invoke-AiReviewGate {
     $aiRevFile = "$WtPath\specs\reviews\$Id-ai-review.md"
     $revText = if (Test-Path $aiRevFile) { Get-Content $aiRevFile -Raw } elseif (Test-Path $revLog) { Get-Content $revLog -Raw } else { "" }
     if ($revText -match "\[HUMAN DECISION REQUIRED\]") { return "HUMAN_DECISION" }
-    if ($revText -match "\[REWORK REQUIRED\]") { return "REWORK" }
+    if ($revText -match "\[REWORK REQUIRED\]" -or $revText -notmatch "\[PASS\]") { return "REWORK" }
     return "PASS"
 }
 function Test-WorktreeGates {
@@ -679,7 +679,7 @@ while ($storiesProcessed -lt $storyLimit) {
             continue
         }
         if ($baseBranch -like "epic/*") {
-            git checkout $baseBranch -q
+            Remove-Item "backlog/queue.json.bak" -Force -ErrorAction SilentlyContinue; git add backlog/queue.json; git commit -m "chore(queue): checkpoint before epic merge" -q 2>$null; git checkout $baseBranch -q
             git merge $nextItem.branch --no-ff -m "Merge $($nextItem.id) into $baseBranch (AI Reviewer: PASS)"
             if ($LASTEXITCODE -ne 0) {
                 git merge --abort 2>$null

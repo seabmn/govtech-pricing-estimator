@@ -90,5 +90,31 @@
         <button class="govuk-button btn btn-primary btn-block" (click)="state.saveEstimate()">{{ state.t('saveEstimate') }}</button>
       }
     </div>
+
+    <div class="panel-section margin-sandbox">
+      <h2 class="govuk-heading-m">Margin Sandbox</h2>
+      <div class="summary-row">
+        <span>Total Internal Cost</span>
+        <span class="val">{{ state.formatCurrency(state.totalInternalCost()) }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Gross Margin (£)</span>
+        <span class="val">{{ state.formatCurrency(state.grossMarginAmount()) }}</span>
+      </div>
+      <div class="summary-row" [class.warning]="state.grossMarginPercent() < 25">
+        <span>Gross Margin (%)</span>
+        <span class="val">{{ state.grossMarginPercent() }}%</span>
+      </div>
+      @if (state.grossMarginPercent() < 25) {
+        <div class="govuk-warning-text">
+          <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+          <strong class="govuk-warning-text__text">
+            <span class="govuk-warning-text__assistive">Warning</span>
+            Margin below 25% threshold.
+          </strong>
+        </div>
+        <button class="govuk-button govuk-button--secondary">Simulate Swap (Senior -> Junior)</button>
+      }
+    </div>
   </div>
 </aside>

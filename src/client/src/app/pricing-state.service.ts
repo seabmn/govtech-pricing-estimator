@@ -29,6 +29,7 @@ export interface WorkstreamAllocationDto {
   days: number;
   dayRate: number;
   totalCost: number;
+  totalInternalCost: number;
 }
 
 export interface EstimateDto {
@@ -46,6 +47,9 @@ export interface EstimateDto {
   vatPercent: number;
   vatAmount: number;
   grossTotal: number;
+  totalInternalCost: number;
+  grossMarginAmount: number;
+  grossMarginPercent: number;
   createdAt: string;
   updatedAt?: string | null;
   allocations: WorkstreamAllocationDto[];
@@ -553,8 +557,33 @@ export class PricingStateService {
       });
   }
 
+  getInternalCostRate(role: string): number {
+    const internalRates: Record<string, number> = {
+      'Junior Dev': 300,
+      'Senior Dev': 420,
+      'Principal Architect': 550,
+      'Delivery Lead': 480,
+      'Junior Developer': 300,
+      'Senior Developer': 420,
+      'Delivery / Project Manager': 480
+    };
+    return internalRates[role] || (this.roles()[role] || 500) * 0.65;
+  }
+
   formatCurrency(amount: number): string {
     return '\u00A3' + (Number(amount) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
+
+  readonly totalInternalCost = computed(() => {
+    return Math.round(this.allocations().reduce((sum, item) => sum + (Number(item.days) || 0) * this.getInternalCostRate(item.role), 0) * 100) / 100;
+  });
+
+  readonly grossMarginAmount = computed(() => {
+    return this.netTotal() - this.totalInternalCost();
+  });
+
+  readonly grossMarginPercent = computed(() => {
+    return this.netTotal() > 0 ? Math.round((this.grossMarginAmount() / this.netTotal()) * 100) : 0;
+  });
 }
 

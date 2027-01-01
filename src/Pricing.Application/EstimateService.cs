@@ -60,7 +60,8 @@ public class EstimateService : IEstimateService
                 a.Workstream,
                 a.Role,
                 a.Days,
-                ResolveDayRate(a.DayRate, a.Role)
+                ResolveDayRate(a.DayRate, a.Role),
+                RoleRates.GetInternalRate(a.Role)
             )).ToList();
 
         var breakdown = PricingCalculator.Calculate(
@@ -141,7 +142,8 @@ public class EstimateService : IEstimateService
                 a.Workstream,
                 a.Role,
                 a.Days,
-                ResolveDayRate(a.DayRate, a.Role)
+                ResolveDayRate(a.DayRate, a.Role),
+                RoleRates.GetInternalRate(a.Role)
             )).ToList();
 
         var breakdown = PricingCalculator.Calculate(
@@ -191,7 +193,8 @@ public class EstimateService : IEstimateService
                 a.Workstream,
                 a.Role,
                 a.Days,
-                ResolveDayRate(a.DayRate, a.Role)
+                ResolveDayRate(a.DayRate, a.Role),
+                RoleRates.GetInternalRate(a.Role)
             )).ToList();
 
         var breakdown = PricingCalculator.Calculate(
@@ -274,7 +277,8 @@ public class EstimateService : IEstimateService
                 a.Workstream,
                 a.Role,
                 a.Days,
-                a.DayRate
+                a.DayRate,
+                RoleRates.GetInternalRate(a.Role)
             )).ToList();
 
         var breakdown = PricingCalculator.Calculate(

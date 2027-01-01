@@ -12,6 +12,9 @@ public record EstimateBreakdown
     public decimal VatPercent { get; init; }
     public decimal VatAmount { get; init; }
     public decimal GrossTotal { get; init; }
+    public decimal TotalInternalCost { get; init; }
+    public decimal GrossMarginAmount { get; init; }
+    public decimal GrossMarginPercent { get; init; }
     public IReadOnlyList<WorkstreamAllocation> Allocations { get; init; } = Array.Empty<WorkstreamAllocation>();
 
     public EstimateBreakdown()
@@ -29,6 +32,9 @@ public record EstimateBreakdown
         decimal vatPercent,
         decimal vatAmount,
         decimal grossTotal,
+        decimal totalInternalCost,
+        decimal grossMarginAmount,
+        decimal grossMarginPercent,
         IReadOnlyList<WorkstreamAllocation>? allocations = null)
     {
         Subtotal = subtotal;
@@ -41,6 +47,9 @@ public record EstimateBreakdown
         VatPercent = vatPercent;
         VatAmount = vatAmount;
         GrossTotal = grossTotal;
+        TotalInternalCost = totalInternalCost;
+        GrossMarginAmount = grossMarginAmount;
+        GrossMarginPercent = grossMarginPercent;
         Allocations = allocations ?? Array.Empty<WorkstreamAllocation>();
     }
 }

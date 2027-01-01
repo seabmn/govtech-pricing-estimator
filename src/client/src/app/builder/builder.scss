@@ -365,3 +365,14 @@ app-cost-summary {
   }
 }
 
+.margin-sandbox {
+  margin-top: 1.5rem;
+  border-top: 1px solid #b1b4b6;
+  padding-top: 1rem;
+  
+  .summary-row.warning {
+    color: #d4351c;
+    font-weight: 700;
+  }
+}
+

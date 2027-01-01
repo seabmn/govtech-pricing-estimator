@@ -6,24 +6,27 @@ public record WorkstreamAllocation
     public string Role { get; set; } = string.Empty;
     public decimal Days { get; set; }
     public decimal DayRate { get; set; }
+    public decimal InternalCostRate { get; set; }
 
     public decimal TotalCost => Math.Round(Days * DayRate, 2, MidpointRounding.AwayFromZero);
+    public decimal TotalInternalCost => Math.Round(Days * InternalCostRate, 2, MidpointRounding.AwayFromZero);
     public decimal Subtotal => TotalCost;
 
     public WorkstreamAllocation()
     {
     }
 
-    public WorkstreamAllocation(string workstream, string role, decimal days, decimal dayRate)
+    public WorkstreamAllocation(string workstream, string role, decimal days, decimal dayRate, decimal internalCostRate)
     {
         Workstream = workstream;
         Role = role;
         Days = days;
         DayRate = dayRate;
+        InternalCostRate = internalCostRate;
     }
 
     public WorkstreamAllocation(string workstream, string role, decimal days)
-        : this(workstream, role, days, RoleRates.TryGetRate(role, out var rate) ? rate : 0m)
+        : this(workstream, role, days, RoleRates.TryGetRate(role, out var rate) ? rate : 0m, RoleRates.GetInternalRate(role))
     {
     }
 }

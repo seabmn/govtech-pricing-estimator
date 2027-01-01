@@ -88,7 +88,8 @@ public class EstimatesController : ControllerBase
             a.Workstream,
             a.Role,
             a.Days,
-            ResolveDayRate(a.DayRate, a.Role)
+            ResolveDayRate(a.DayRate, a.Role),
+            RoleRates.GetInternalRate(a.Role)
         ));
 
         var breakdown = PricingCalculator.Calculate(

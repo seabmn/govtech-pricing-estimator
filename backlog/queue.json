@@ -1,4 +1,4 @@
-﻿{
+{
     "dailyCapPerModel":  5000,
     "models":  [
                    "google/gemini-3.5-flash-lite",
@@ -225,7 +225,7 @@
                   {
                       "id":  "AB-1054A",
                       "priority":  1,
-                      "status":  "pending",
+                      "status":  "in_progress",
                       "branch":  "feat/AB-1054A-raci-core",
                       "spec":  "backlog/ready/AB-1054A-raci-core-persistence.md",
                       "port":  5054,
@@ -237,8 +237,8 @@
                       "type":  "fullstack",
                       "retries":  1,
                       "lastModel":  "google/gemini-3.1-flash-lite",
-                      "claimedAtUtc":  "2027-01-01T10:45:05.7632051Z",
-                      "lastReason":  "session_resume"
+                      "lastReason":  "session_resume",
+                      "claimedAtUtc":  "2027-01-01T13:43:13.5941295Z"
                   },
                   {
                       "id":  "AB-1054B",

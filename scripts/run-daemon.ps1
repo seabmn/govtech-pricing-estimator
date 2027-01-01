@@ -301,8 +301,8 @@ function Test-WorktreeGates {
             if (-not (Select-String -Path "$WtPath\src\client\src\app\i18n.ts" -Pattern "appTitle:" -Quiet)) {
                 Write-Host "[GATE FAIL] i18n.ts missing core keys (appTitle)" -ForegroundColor Red; return $false
             }
-            npm --prefix "$WtPath\src\client" run lint --silent
-            if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] lint" -ForegroundColor Red; return $false }
+            $lintOut = (npm --prefix "$WtPath\src\client" run lint 2>&1 | Out-String).Trim()
+            if ($LASTEXITCODE -ne 0) { $script:lastGateFailureOutput = $lintOut; Write-Host "[GATE FAIL] lint`n$lintOut" -ForegroundColor Red; return $false }
             npm --prefix "$WtPath\src\client" run build --silent
             if ($LASTEXITCODE -ne 0) { Write-Host "[GATE FAIL] ng build" -ForegroundColor Red; return $false }
         }
@@ -407,6 +407,11 @@ function Write-StoryHandoff {
         "## Working Tree Status (git status -s)",
         '```text',
         $(if ($gitStat) { $gitStat } else { "(clean working tree)" }),
+        '```',
+        "",
+        "## Last Gate Failure Output",
+        '```text',
+        $(if ($script:lastGateFailureOutput) { $script:lastGateFailureOutput } else { "(none)" }),
         '```',
         "",
         "## Last 35 Lines of Execution Log",

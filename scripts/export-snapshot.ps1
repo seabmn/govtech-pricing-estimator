@@ -16,4 +16,4 @@ $wtSummary = Get-ChildItem "E:\dev\worktrees" -Directory -ErrorAction SilentlyCo
 $all = ($mainFiles + $mockupDocs + $starterFiles + $wtSummary) -join "`r`n"
 Set-Content -Path "E:\dev-source-snapshot.txt" -Value $all -Encoding UTF8
 Set-Clipboard -Value $all
-Write-Host "Exported $([math]::Round($all.Length/1KB, 1)) KB to E:\dev-source-snapshot.txt and copied to clipboard!" -ForegroundColor Green
+$b = (git rev-parse --abbrev-ref HEAD).Trim(); Write-Host "Branch: $b | Exported $([math]::Round($all.Length/1KB, 1)) KB to E:\dev-source-snapshot.txt and copied to clipboard!" -ForegroundColor Green

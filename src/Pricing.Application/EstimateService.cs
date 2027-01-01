@@ -68,12 +68,16 @@ public class EstimateService : IEstimateService
             domainAllocations,
             dto.DiscountPercent,
             dto.ContingencyPercent,
-            dto.VatPercent);
+            dto.VatPercent,
+            dto.Model,
+            dto.RiskFactors);
 
         var model = new EstimateDataModel
         {
             Id = Guid.NewGuid(),
             Title = dto.Title,
+            Model = breakdown.Model,
+            RiskFactors = breakdown.RiskFactors.ToList(),
             Subtotal = breakdown.Subtotal,
             DiscountPercent = breakdown.DiscountPercent,
             DiscountAmount = breakdown.DiscountAmount,
@@ -150,9 +154,13 @@ public class EstimateService : IEstimateService
             domainAllocations,
             dto.DiscountPercent,
             dto.ContingencyPercent,
-            dto.VatPercent);
+            dto.VatPercent,
+            dto.Model,
+            dto.RiskFactors);
 
         existing.Title = dto.Title;
+        existing.Model = breakdown.Model;
+        existing.RiskFactors = breakdown.RiskFactors.ToList();
         existing.Subtotal = breakdown.Subtotal;
         existing.DiscountPercent = breakdown.DiscountPercent;
         existing.DiscountAmount = breakdown.DiscountAmount;
@@ -201,7 +209,9 @@ public class EstimateService : IEstimateService
             domainAllocations,
             existing.DiscountPercent,
             existing.ContingencyPercent,
-            existing.VatPercent);
+            existing.VatPercent,
+            existing.Model,
+            existing.RiskFactors);
 
         existing.Subtotal = breakdown.Subtotal;
         existing.DiscountAmount = breakdown.DiscountAmount;
@@ -285,7 +295,9 @@ public class EstimateService : IEstimateService
             domainAllocations,
             estimate.DiscountPercent,
             estimate.ContingencyPercent,
-            estimate.VatPercent);
+            estimate.VatPercent,
+            estimate.Model,
+            estimate.RiskFactors);
 
         estimate.Subtotal = breakdown.Subtotal;
         estimate.DiscountAmount = breakdown.DiscountAmount;
@@ -306,6 +318,8 @@ public class EstimateService : IEstimateService
         {
             Id = model.Id,
             Title = model.Title,
+            Model = model.Model,
+            RiskFactors = model.RiskFactors ?? new List<string>(),
             RateCardVersionId = model.RateCardVersionId,
             RateCardVersionLabel = string.IsNullOrWhiteSpace(model.RateCardVersionLabel) ? "v1.0" : model.RateCardVersionLabel,
             IsLocked = model.IsLocked,

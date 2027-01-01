@@ -62,6 +62,8 @@ public class SqlEstimateRepository : IEstimateRepository
         {
             Id = estimate.Id == Guid.Empty ? Guid.NewGuid() : estimate.Id,
             Title = estimate.Title,
+            Model = estimate.Model,
+            RiskFactors = estimate.RiskFactors ?? new List<string>(),
             RateCardVersionId = versionId,
             IsLocked = estimate.IsLocked,
             Subtotal = estimate.Subtotal,
@@ -108,6 +110,8 @@ public class SqlEstimateRepository : IEstimateRepository
         _context.EstimateAllocations.RemoveRange(existing.Allocations);
 
         existing.Title = estimate.Title;
+        existing.Model = estimate.Model;
+        existing.RiskFactors = estimate.RiskFactors ?? new List<string>();
         existing.IsLocked = estimate.IsLocked;
         existing.Subtotal = estimate.Subtotal;
         existing.DiscountPercent = estimate.DiscountPercent;
@@ -163,6 +167,8 @@ public class SqlEstimateRepository : IEstimateRepository
         {
             Id = entity.Id,
             Title = entity.Title,
+            Model = entity.Model,
+            RiskFactors = entity.RiskFactors ?? new List<string>(),
             RateCardVersionId = entity.RateCardVersionId ?? Guid.Empty,
             RateCardVersionLabel = entity.RateCardVersion?.VersionLabel ?? "v1.0",
             IsLocked = entity.IsLocked || (entity.RateCardVersion?.IsLocked ?? false),

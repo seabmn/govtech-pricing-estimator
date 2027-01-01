@@ -39,3 +39,9 @@
 - **OWASP & Dependency Security Sweep:**
   - *Goal:* Automated check for OWASP Top 10 flaws (IDOR, missing `AuthorizeAsync` / `X-Active-Persona` checks, mass assignment, secret leaks, CORS/headers) plus `dotnet list package --vulnerable` and `npm audit`.
   - *Open Design Decision:* Decide whether to run as a **final `epic/* -> master` release gate** or a **nightly full-suite + security sweep agent**, and baseline/resolve existing transitive `npm audit` advisories first so they don't block feature slices.
+## 5. Parked Harness Upgrade (Apply on `master` After Current `-MaxStories 2` Run)
+1. **Self-Healing Control-Plane Startup & Epic Auto-Merge (`scripts/run-daemon.ps1`):**
+   - Always `git checkout master -q` immediately after `epic/*` auto-merges so `backlog/queue.json` is committed on `master` and never drifts onto an `epic/*` branch.
+   - At daemon startup, verify `master` is checked out, prune leftover `E:\dev\worktrees\<ID>` folders whose `queue.json` status is `merged`, and call `cleanup-merged.ps1`.
+   - Before spawning `opencode run` on any worktree `$wt`, copy `.opencode/agents/*.md`, `.opencode/standards/*.md`, and `tests/Pricing.Tests/MigrationSafetyTests.cs` from `master` into `$wt` so resumed worktrees always find `backend-builder` / `frontend-builder` and latest migration gates.
+2. **Zero-Fragile-Patching Rule:** Never apply multi-line string-replace PowerShell scripts blind; always inspect exact target lines first and use single-quoted `@' ... '@` here-strings to avoid `$` expansion or UTF-8 mangling.

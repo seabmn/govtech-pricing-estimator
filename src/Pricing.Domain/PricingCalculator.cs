@@ -41,7 +41,10 @@ public static class PricingCalculator
             netTotal: netTotal,
             vatPercent: vatPercent,
             vatAmount: vatAmount,
-            grossTotal: grossTotal);
+            grossTotal: grossTotal,
+            totalInternalCost: 0m,
+            grossMarginAmount: 0m,
+            grossMarginPercent: 0m);
     }
 
     public static EstimateBreakdown Calculate(
@@ -54,8 +57,18 @@ public static class PricingCalculator
 
         var allocationList = allocations.ToList();
         var subtotal = CalculateSubtotal(allocationList);
+        var totalInternalCost = Round(allocationList.Sum(a => a.TotalInternalCost));
 
         var breakdown = Calculate(subtotal, discountPercent, contingencyPercent, vatPercent);
-        return breakdown with { Allocations = allocationList };
+        
+        var grossMarginAmount = breakdown.NetTotal - totalInternalCost;
+        var grossMarginPercent = breakdown.NetTotal > 0 ? Round((grossMarginAmount / breakdown.NetTotal) * 100) : 0m;
+
+        return breakdown with { 
+            Allocations = allocationList,
+            TotalInternalCost = totalInternalCost,
+            GrossMarginAmount = grossMarginAmount,
+            GrossMarginPercent = grossMarginPercent
+        };
     }
 }

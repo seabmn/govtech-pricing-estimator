@@ -46,6 +46,30 @@ public static class RoleRates
         throw new KeyNotFoundException($"Role '{role}' is not recognized.");
     }
 
+    private static readonly Dictionary<string, decimal> InternalRates = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [JuniorDevRole] = 300m,
+        [SeniorDevRole] = 420m,
+        [PrincipalArchitectRole] = 550m,
+        [DeliveryProjectManagerRole] = 480m,
+        [UxDesignerRole] = 390m,
+        [QaTesterRole] = 325m,
+        [BusinessAnalystRole] = 375m,
+        ["Junior Developer"] = 300m,
+        ["Senior Developer"] = 420m,
+        ["Delivery Lead"] = 480m,
+    };
+
+    public static decimal GetInternalRate(string role)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+        if (InternalRates.TryGetValue(role, out var rate))
+        {
+            return rate;
+        }
+        return GetRate(role) * 0.65m;
+    }
+
     public static bool TryGetRate(string? role, out decimal rate)
     {
         if (string.IsNullOrWhiteSpace(role))

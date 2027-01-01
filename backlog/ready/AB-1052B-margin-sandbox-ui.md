@@ -1,9 +1,39 @@
-### AB#1052B — Blended Rate & Margin Sandbox UI, Role Swap & E2E
-* **Priority:** P1 | **Sponsor:** Commercial Director | **Status:** Ready | **Base Branch:** epic/AB-1052-commercial-core
-* **Type:** frontend | **Needs AI Review:** true
-* **Scope:** src/client, specs/reviews
-* **Approved Mockup:** specs/mockups/wave1-commercial-margin.html (Variant B)
-#### Requirements
-1. Render interactive Blended Rate & Margin Sandbox on /builder showing live Internal Cost, Sell Revenue, Gross Margin (amount and %), amber/red GOV.UK warning banner when margin < 25.00%, and one-click Simulate Swap (Senior -> Junior) button.
-2. Support trilingual localization (en-GB, cy-GB, gd-GB), role security-trimming (.ro read-only for BidViewer), and responsive reflow at 375x812.
-3. Capture src/client/e2e/ab-1052b-walkthrough.spec.ts and write specs/reviews/AB-1052B-review-pack.md.
+# AB#1052B — Margin Sandbox UI
+
+- **Priority**: P1 | **Sponsor**: Commercial Director | **Status**: In Progress
+- **Scope**: `src/client/src/app/builder/`
+- **Granular RBAC**:
+  - `CommercialDirector`: `Estimates.Read`, `Estimates.Write`, `Estimates.Delete`, `RateCards.Publish`, `Margin.Override`
+  - `DeliveryManager`: `Estimates.Read`, `Estimates.Write`, `Margin.View` (Discount capped at 10%)
+  - `BidViewer`: `Estimates.Read`
+- **Localization**: `en-GB`, `cy-GB`, `gd-GB`
+
+## Requirements
+1. Add an interactive **Blended Rate & Margin Sandbox** panel on `/builder` showing live £ and % margin, target minimum margin threshold (e.g., `25%` amber/red warning if breached), and one-click "Simulate Swap (Senior -> Junior)" so estimators can test role permutations to hit required margin.
+2. **Mobile Reflow**: Ensure sandbox layout stacks vertically (`375x812`) without overflow.
+
+## Behavioral Gherkin Scenarios
+    Feature: Blended Rate Cards, Internal Cost vs. Sell Rate & Margin Sandbox
+
+      Scenario: Estimator allocates roles and sees exact Gross Margin GBP and % in live sandbox (Valid)
+        Given the active persona is "CommercialDirector"
+        When an estimator allocates 10 Senior Dev days in Alpha (0% contingency, 0% discount)
+        Then Net Revenue equals £6,500.00, Total Internal Cost equals £4,200.00, Gross Margin equals £2,300.00 (35.38%)
+        And the UI is fully localized in "en-GB"
+
+      Scenario: Low margin below 25% target triggers amber/red GOV.UK margin warning (Empty/Warning)
+        Given an estimate has a 20% discount reducing Gross Margin below 25.00%
+        Then the Margin Sandbox displays an accessible GOV.UK warning banner
+        And the "Simulate Swap (Senior -> Junior)" button is enabled and accessible
+
+      Scenario: DeliveryManager attempts to apply discount > 10% on margin sandbox (409 Conflict)
+        Given the active persona is "DeliveryManager"
+        When the user attempts to apply a 15% discount to the estimate
+        Then the action is rejected with HTTP 409 Conflict
+        And a GDS notification banner displays "Discount capped at 10% for DeliveryManager" in "en-GB"
+
+      Scenario: BidViewer cannot persist blended rate overrides (403 Forbidden)
+        Given the active persona is "BidViewer"
+        When the user attempts `Estimates.Write` on the margin sandbox
+        Then the action is rejected with HTTP 403 Forbidden
+        And a GDS notification banner displays "Action not permitted for BidViewer" in "en-GB"

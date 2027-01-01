@@ -1,0 +1,11 @@
+{
+    "storyId":  "AB-1052B",
+    "runId":  "0cf910a269014a93b4a7f1398e713784",
+    "commitSha":  "34f1660576992cfc2c3b5c579168a8a94e1c3b99",
+    "originalVideoPath":  "E:\\dev\\worktrees\\AB-1052B\\specs\\reviews\\videos\\ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough\\video.webm",
+    "videoFile":  "specs/reviews/videos/ab-1052b.webm",
+    "sha256":  "b900a506fb5b3f181cf4f9138ba0bea287ea113d2cec0331a6ebd708d656055c",
+    "sizeBytes":  5779133,
+    "e2eExitCode":  0,
+    "verifiedAtUtc":  "2027-01-01T08:38:05.7251349Z"
+}

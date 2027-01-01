@@ -583,7 +583,7 @@ export class PricingStateService {
   });
 
   readonly grossMarginPercent = computed(() => {
-    return this.netTotal() > 0 ? Math.round((this.grossMarginAmount() / this.netTotal()) * 100) : 0;
+    return this.netTotal() > 0 ? Math.round((this.grossMarginAmount() / this.netTotal()) * 10000) / 100 : 0;
   });
 }
 

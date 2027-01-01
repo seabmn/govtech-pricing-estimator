@@ -602,7 +602,16 @@ while ($storiesProcessed -lt $storyLimit) {
         }
     }
 
-    New-Item -ItemType Directory -Force -Path "$wt\specs\reviews\videos" | Out-Null
+    # Deterministic 0-token pre-flight: sync latest agent/standards definitions & check for conflict markers
+    New-Item -ItemType Directory -Force -Path "$wt\.opencode\agents", "$wt\.opencode\standards", "$wt\specs\reviews\videos" | Out-Null
+    Copy-Item ".opencode\agents\*.md" "$wt\.opencode\agents\" -Force -ErrorAction SilentlyContinue
+    Copy-Item ".opencode\standards\*.md" "$wt\.opencode\standards\" -Force -ErrorAction SilentlyContinue
+    $unmerged = git -C $wt diff --name-only --diff-filter=U
+    if ($unmerged) {
+        Write-Host "[PREFLIGHT FAIL] Unmerged conflict markers in $wt -> escalating safely" -ForegroundColor Red
+        Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "unmerged_conflict_markers"
+        continue
+    }
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
     $env:ASPNETCORE_URLS = "http://127.0.0.1:$($nextItem.port)"
     $env:API_PORT = [string]$nextItem.port

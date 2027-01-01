@@ -235,7 +235,7 @@
                                     ],
                       "baseBranch":  "epic/AB-1054-raci",
                       "type":  "fullstack",
-                      "retries":  0,
+                      "retries":  1,
                       "lastModel":  "google/gemini-3.1-flash-lite",
                       "claimedAtUtc":  "2027-01-01T10:45:05.7632051Z",
                       "lastReason":  "session_resume"
@@ -476,10 +476,12 @@
                       "port":  5153,
                       "type":  "frontend",
                       "needsAiReview":  true,
-                      "retries":  1,
                       "blockedBy":  [
                                         "AB-1053A"
                                     ],
+                      "claimedAtUtc":  "2027-01-01T13:17:32.6493586Z",
+                      "lastModel":  "google/gemini-3.5-flash-lite",
+                      "retries":  1,
                       "lastReason":  "gate_retry"
                   }
               ],

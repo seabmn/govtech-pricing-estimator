@@ -19,38 +19,25 @@
 
 ## 3. Active Wave Roadmap & Current Status
 - **Wave 0 (Merged on `master`):** Core `.NET 10` + `Angular 22` + `govuk-frontend` foundation (`AB-1042`–`AB-1096`), `NetArchTest` (`AB-1068`), `MigrationSafetyTests` (`AB-1069`), `WebApplicationFactory` + SQLite CI + FsCheck (`AB-1085`), Azure Bicep UK South IaC (`AB-1075`).
-- **Wave 1 (`epic/AB-1052-commercial-core`):**
+- **Wave 1 (`epic/AB-1052-commercial-core` — Complete on Epic, Awaiting Human Release):**
   - `AB-1101` (Editable Draft Rate Cards) — **Merged to epic**
   - `AB-1100` (Re-Price to Latest Rate Card) — **Merged to epic**
   - `AB-1052A` & `AB-1052B` (Margin Engine & Sandbox UI) — **Merged to epic**
-  - `AB-1053A` (Commercial Model Backend) — **Pending (resuming from checkpoint)**
-  - `AB-1053B` (Commercial Model UI & E2E) — **Pending (`blockedBy: ["AB-1053A"]`)**
+  - `AB-1053A` & `AB-1053B` (Commercial Model Backend & UI/E2E) — **Merged to epic**
   - *Next Milestone:* Human review + `.\scripts\merge-epic.ps1 -EpicBranch epic/AB-1052-commercial-core` -> `master`.
 - **Wave 2 (`epic/AB-1054-raci`):**
-  - `AB-1054A` (Core RACI Persistence) — **Pending (resuming from checkpoint)**
+  - `AB-1054A` (Core RACI Persistence) — **In Progress / Gate Retry**
   - `AB-1054B` (3-Persona RBAC & Trilingual i18n) — **Draft (`blockedBy: ["AB-1054A"]`)**
   - `AB-1054C` (Rule & AI Governance Auditor) — **Draft (`spec_critic_passed`)**
   - `AB-1054D` (Unified RACI Walkthrough & Mobile Gate) — **Idea**
 - **Wave 3 ("Boss Demo Wow Pack"):** `AB-1055` (Export), `AB-1058` (`/compare`), `AB-1077` (`/assure` Scorecard), `AB-1062` (MCP Server), `AB-1084` (AI Bid Co-Pilot + 40-Doc Historical Corpus).
 - **Wave 4 (Assurance & Polish):** `AB-1099` (Audit Snapshot Restore), `AB-1063` (Schedules & Milestones), `AB-1086` (Unified Coverage), `AB-1102` (Stakeholder `/roadmap` AI Ideation).
 
-## 4. Deferred Architectural Improvements (Do Not Forget — Design TBD)
+## 4. Deferred Architectural & Harness Improvements (Do Not Forget)
+- **Dynamic Scenario-Proportional Playwright `bash` Timeout:** Update `.opencode/agents/frontend-builder.md` and `scripts/daemon-policy.json` so builders compute `timeout = max(300000, Scenarios × Viewports × AvgStepHoldMs × (1 + Contingency%))` (e.g., `Scenarios × 2 × 18000 × 1.35`) when invoking `npm run test:e2e`, preventing OpenCode's default `120000 ms` shell cap from killing dual-viewport walkthroughs mid-run.
+- **Dynamic Scenario + Milestone-Aware Wall-Clock Watchdog (`scripts/run-daemon.ps1`):** Keep the 180s idle watchdog and 6x loop breaker fast, but compute initial story wall-clock budget from scenario count (`15 min + Scenarios × 2 min`) and automatically extend by **+10 minutes** (up to a 45-minute hard cap) whenever `Build succeeded`, `Passed!  - Failed:     0`, `Application bundle generation complete`, or `1 passed` appears in the live log, plus require `specs/reviews/<ID>-progress.md` checkpoints.
+- **Calibrate Quota Heuristic (`$stepCount * 1`):** Update `scripts/run-daemon.ps1` to count `1` estimated request per assistant tool turn instead of `5` (since OpenCode uses 1 HTTP turn per tool call and `[QUOTA BREAKER]` already catches real `RequestsPerDay` 429s in 2 seconds).
 - **Upfront API & Schema Blueprint Stage (`blueprint_pending`):** Wire existing `solution-architect.md` <-> `arch-critic.md` into `run-daemon.ps1` so upcoming backend/fullstack stories get a reviewed DB schema + REST API contract (`specs/blueprints/<ID>-blueprint.md`) before `backend-builder` starts.
 - **OWASP & Dependency Security Sweep:**
   - *Goal:* Automated check for OWASP Top 10 flaws (IDOR, missing `AuthorizeAsync` / `X-Active-Persona` checks, mass assignment, secret leaks, CORS/headers) plus `dotnet list package --vulnerable` and `npm audit`.
   - *Open Design Decision:* Decide whether to run as a **final `epic/* -> master` release gate** or a **nightly full-suite + security sweep agent**, and baseline/resolve existing transitive `npm audit` advisories first so they don't block feature slices.
-## 5. Self-Healing Control-Plane & Agent Sync (Implemented & Verified on `master`)
-1. **Self-Healing Control-Plane Startup & Epic Auto-Merge (`scripts/run-daemon.ps1`):**
-   - Always `git checkout master -q` immediately after `epic/*` auto-merges so `backlog/queue.json` is committed on `master` and never drifts onto an `epic/*` branch.
-   - At daemon startup, verify `master` is checked out, prune leftover `E:\dev\worktrees\<ID>` folders whose `queue.json` status is `merged`, and call `cleanup-merged.ps1`.
-   - Before spawning `opencode run` on any worktree `$wt`, copy `.opencode/agents/*.md`, `.opencode/standards/*.md`, and `tests/Pricing.Tests/MigrationSafetyTests.cs` from `master` into `$wt` so resumed worktrees always find `backend-builder` / `frontend-builder` and latest migration gates.
-2. **Zero-Fragile-Patching Rule:** Never apply multi-line string-replace PowerShell scripts blind; always inspect exact target lines first and use single-quoted `@' ... '@` here-strings to avoid `$` expansion or UTF-8 mangling.
-
-## 6. Hierarchical Cascading Sync & Interim Artifact Hygiene (Implemented & Verified on `master`)
-1. **Hierarchical Cascading Sync (`master -> epic/* -> feat/*`):**
-   - `master` remains a strictly green trunk (passing `dotnet build --warnaserror`, `dotnet test`, `npm run lint`, `npm run build`, and `harness.tests.ps1`).
-   - Before claiming or resuming any story slice (including rework retries), `run-daemon.ps1` deterministically merges `master -> epic/*` first, then `epic/* -> feat/*` (`$wt`), escalating immediately if a conflict occurs before spending LLM tokens.
-   - Immediately after an `epic/*` auto-merge succeeds, `run-daemon.ps1` switches back to `master` so `backlog/queue.json` is always committed on `master` and never drifts onto an epic branch.
-2. **Un-Ignored Interim Visual Evidence (`specs/reviews/frames/`):**
-   - Remove `specs/reviews/frames/` from `.gitignore` so OpenCode's `Glob` and `Read` tools can inspect extracted `2.5s` PNG frames reliably on `feat/*` and `epic/*` branches during `review-gate` audits.
-   - Clean up transient `specs/reviews/frames/*` inside `merge-epic.ps1` right before merging the completed epic into `master` so `master` stays lightweight.

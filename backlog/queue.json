@@ -225,7 +225,7 @@
                   {
                       "id":  "AB-1054A",
                       "priority":  1,
-                      "status":  "in_progress",
+                      "status":  "pending",
                       "branch":  "feat/AB-1054A-raci-core",
                       "spec":  "backlog/ready/AB-1054A-raci-core-persistence.md",
                       "port":  5054,
@@ -237,8 +237,8 @@
                       "type":  "frontend",
                       "lastModel":  "google/gemini-3.1-flash-lite",
                       "retries":  1,
-                      "lastReason":  "gate_retry",
-                      "claimedAtUtc":  "2027-01-01T18:30:53.2933981Z"
+                      "claimedAtUtc":  "2027-01-01T18:30:53.2933981Z",
+                      "lastReason":  "rpd_exhausted"
                   },
                   {
                       "id":  "AB-1054B",

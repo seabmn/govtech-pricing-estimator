@@ -18,6 +18,7 @@ dotnet test tests/Pricing.Tests/Pricing.Tests.csproj --no-build -v quiet
 npm --prefix src/client run lint --silent
 npm --prefix src/client run build --silent
 
+if (Test-Path 'specs\reviews\frames') { Remove-Item 'specs\reviews\frames\*' -Force -ErrorAction SilentlyContinue; git add -A specs/reviews/frames; git commit -m 'chore(reviews): prune transient PNG frames before epic release' -q 2>$null }
 git checkout master -q
 git merge $EpicBranch --no-ff -m "Release Epic $EpicBranch to master (Human Sign-Off)"
 git branch -d $EpicBranch

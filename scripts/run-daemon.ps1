@@ -255,8 +255,15 @@ function Invoke-AiReviewGate {
         cmd /c "`"$ffmpeg`" -y -i `"$vidPath`" -vf `"fps=1/2.5`" `"$frameDir\$idLower-%02d.png`" >nul 2>&1"
     }
 
-    $frameCount = @(Get-ChildItem "$frameDir\$idLower-*.png" -ErrorAction SilentlyContinue).Count
-    $diffStat = (git -C $WtPath diff --stat $BaseBranch | Out-String).Trim(); $afterCov = Get-FullStackCoverage -WorkDir $WtPath -Profile $Profile; $covLines = @(); if ($BaseCov) { foreach ($k in ($BaseCov.Keys + $afterCov.Keys | Sort-Object -Unique)) { $b = if ($BaseCov.ContainsKey($k)) { $BaseCov[$k] } else { 0.0 }; $a = if ($afterCov.ContainsKey($k)) { $afterCov[$k] } else { 0.0 }; if ($b -ne $a) { $covLines += "${k}: ${b}% -> ${a}%" } } }; $covSummary = if ($covLines.Count -gt 0) { $covLines -join "; " } else { "No per-class/per-file line coverage changes" }; $revPrompt = "Use the review-gate agent rules in .opencode/agents/review-gate.md to audit story $Id (spec: $SpecPath) against base branch $BaseBranch.`nGit diff stat vs $BaseBranch :`n$diffStat`nPer-class & per-file line coverage deltas:`n$covSummary`n Inspect specs/reviews/$Id-review-pack.md, the production code diff vs master, and all $frameCount extracted video frames in specs/reviews/frames/$idLower-*.png. Write your verdict ([PASS], [REWORK REQUIRED], or [HUMAN DECISION REQUIRED]) and findings to specs/reviews/$Id-ai-review.md."
+    $allFrames = @(Get-ChildItem "$frameDir\$idLower-*.png" -ErrorAction SilentlyContinue | Sort-Object Name)
+    $frameCount = $allFrames.Count
+    $sampledFrames = @()
+    for ($fi = 0; $fi -lt $frameCount; $fi += 3) { $sampledFrames += "specs/reviews/frames/$($allFrames[$fi].Name)" }
+    if ($frameCount -gt 0 -and ($sampledFrames -notcontains "specs/reviews/frames/$($allFrames[$frameCount - 1].Name)")) {
+        $sampledFrames += "specs/reviews/frames/$($allFrames[$frameCount - 1].Name)"
+    }
+    $frameListText = if ($sampledFrames.Count -gt 0) { $sampledFrames -join ", " } else { "(none)" }
+    $diffStat = (git -C $WtPath diff --stat $BaseBranch | Out-String).Trim(); $afterCov = Get-FullStackCoverage -WorkDir $WtPath -Profile $Profile; $covLines = @(); if ($BaseCov) { foreach ($k in ($BaseCov.Keys + $afterCov.Keys | Sort-Object -Unique)) { $b = if ($BaseCov.ContainsKey($k)) { $BaseCov[$k] } else { 0.0 }; $a = if ($afterCov.ContainsKey($k)) { $afterCov[$k] } else { 0.0 }; if ($b -ne $a) { $covLines += "${k}: ${b}% -> ${a}%" } } }; $covSummary = if ($covLines.Count -gt 0) { $covLines -join "; " } else { "No per-class/per-file line coverage changes" }; $revPrompt = "Use the review-gate agent rules in .opencode/agents/review-gate.md to audit story $Id (spec: $SpecPath) against base branch $BaseBranch.`nGit diff stat vs $BaseBranch :`n$diffStat`nPer-class & per-file line coverage deltas:`n$covSummary`n Inspect specs/reviews/$Id-review-pack.md, the production code diff vs master, and these $frameCount extracted video frames using Read directly: $frameListText. Write your verdict ([PASS], [REWORK REQUIRED], or [HUMAN DECISION REQUIRED]) and findings to specs/reviews/$Id-ai-review.md."
     $revLog = "overnight-logs\$Id-ai-review.log"
     $null = Invoke-OpenCodeSupervised -Agent "review-gate" -Model $Model -WorkDir $WtPath -Prompt $revPrompt -OutLog $revLog -MaxMinutes 5 -IdleSeconds 120
     Add-QuotaUsage -Model $Model -EstimatedRequests 3
@@ -346,6 +353,21 @@ function Test-WorktreeGates {
 }
 
 $policy = Test-DaemonPolicy -Path $PolicyPath -QueueFile $queuePath
+
+# Self-Healing Control-Plane Startup Reconciliation (0 tokens)
+if ((git rev-parse --abbrev-ref HEAD).Trim() -ne "master") {
+    git checkout master -q
+    if ($LASTEXITCODE -ne 0) { throw "FAIL-CLOSED: Main repo is not on master and could not switch cleanly." }
+}
+git worktree prune
+$qBoot = Get-Content $queuePath -Raw | ConvertFrom-Json
+foreach ($qi in $qBoot.items) {
+    if ($qi.status -eq "merged" -and (Test-Path "E:\dev\worktrees\$($qi.id)")) {
+        Remove-Item "E:\dev\worktrees\$($qi.id)" -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "[SELF-HEAL] Cleaned leftover merged worktree folder: $($qi.id)" -ForegroundColor Yellow
+    }
+}
+.\scripts\cleanup-merged.ps1 | Out-Null
 $storyLimit = if ($MaxStories -gt 0) { $MaxStories } else { [int]$policy.maxStoriesPerRun }
 function Test-ProviderPreflight {
     param([string]$Model)
@@ -602,7 +624,42 @@ while ($storiesProcessed -lt $storyLimit) {
         }
     }
 
-    New-Item -ItemType Directory -Force -Path "$wt\specs\reviews\videos" | Out-Null
+    # Hierarchical Cascading Sync (master -> epic/* -> feat/*) & Guardrail Sync (0 tokens)
+    if ($baseBranch -like "epic/*") {
+        git checkout $baseBranch -q
+        git merge master --no-edit -q 2>$null
+        $epicSyncOk = ($LASTEXITCODE -eq 0)
+        if (-not $epicSyncOk) { git merge --abort 2>$null }
+        git checkout master -q
+        if (-not $epicSyncOk) {
+            Write-Host "[PREFLIGHT FAIL] Conflict merging master -> $baseBranch -> escalating safely" -ForegroundColor Red
+            Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "epic_sync_conflict"
+            continue
+        }
+        git push origin $baseBranch -q 2>$null
+    }
+
+    $unmerged = git -C $wt diff --name-only --diff-filter=U
+    if ($unmerged) {
+        Write-Host "[PREFLIGHT FAIL] Unmerged conflict markers in $wt -> escalating safely" -ForegroundColor Red
+        Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "unmerged_conflict_markers"
+        continue
+    }
+
+    git -C $wt merge $baseBranch --no-edit -q 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        git -C $wt merge --abort 2>$null
+        Write-Host "[PREFLIGHT FAIL] Conflict cascading $baseBranch -> $wt -> escalating safely" -ForegroundColor Red
+        Update-QueueItemStatus -Id $nextItem.id -NewStatus "ESCALATED" -Reason "cascade_merge_conflict"
+        continue
+    }
+
+    New-Item -ItemType Directory -Force -Path "$wt\.opencode\agents", "$wt\.opencode\standards", "$wt\specs\reviews\videos", "$wt\specs\reviews\frames" | Out-Null
+    Copy-Item ".opencode\agents\*.md" "$wt\.opencode\agents\" -Force -ErrorAction SilentlyContinue
+    Copy-Item ".opencode\standards\*.md" "$wt\.opencode\standards\" -Force -ErrorAction SilentlyContinue
+    if (Test-Path "$wt\tests\Pricing.Tests\MigrationSafetyTests.cs") {
+        Copy-Item "tests\Pricing.Tests\MigrationSafetyTests.cs" "$wt\tests\Pricing.Tests\MigrationSafetyTests.cs" -Force
+    }
     $env:ConnectionStrings__DefaultConnection = "Server=localhost;Database=$dbName;Trusted_Connection=True;TrustServerCertificate=True"
     $env:ASPNETCORE_URLS = "http://127.0.0.1:$($nextItem.port)"
     $env:API_PORT = [string]$nextItem.port

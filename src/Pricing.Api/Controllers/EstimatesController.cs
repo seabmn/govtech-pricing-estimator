@@ -27,6 +27,7 @@ public class EstimatesController : ControllerBase
         {
             "Save" => persona?.CanSave ?? false,
             "Delete" => persona?.CanDelete ?? false,
+            "RePrice" => persona?.CanRePrice ?? false,
             _ => true
         };
 
@@ -147,6 +148,19 @@ public class EstimatesController : ControllerBase
             return NotFound();
         }
         return NoContent();
+    }
+
+    [HttpPost("{id:guid}/reprice-latest")]
+    public async Task<ActionResult<EstimateDto>> RepriceLatest(Guid id, [FromHeader(Name = "X-Active-Persona")] string? activePersona, CancellationToken cancellationToken)
+    {
+        await AuthorizeAsync("RePrice", activePersona, cancellationToken);
+
+        var updated = await _estimateService.RepriceLatestAsync(id, activePersona, cancellationToken);
+        if (updated == null)
+        {
+            return NotFound();
+        }
+        return Ok(updated);
     }
 
     private static decimal ResolveDayRate(decimal inputRate, string role)

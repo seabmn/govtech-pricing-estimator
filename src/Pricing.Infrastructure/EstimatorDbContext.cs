@@ -5,7 +5,7 @@ namespace Pricing.Infrastructure;
 
 public class EstimatorDbContext : DbContext
 {
-    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator_AB1094;Trusted_Connection=True;TrustServerCertificate=True";
+    public const string DefaultConnectionString = "Server=localhost;Database=GovTechEstimator_AB1052A;Trusted_Connection=True;TrustServerCertificate=True";
     public DbSet<Estimate> Estimates => Set<Estimate>();
     public DbSet<EstimateAllocation> EstimateAllocations => Set<EstimateAllocation>();
     public DbSet<PersonaEntity> Personas => Set<PersonaEntity>();
@@ -26,6 +26,7 @@ public class EstimatorDbContext : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         // Connection string is configured via dependency injection.
+        optionsBuilder.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -36,6 +37,7 @@ public class EstimatorDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.IsLocked);
             entity.HasIndex(e => e.Title).IsUnique(); if (Database.IsSqlite()) { entity.Property(e => e.RowVersion).ValueGeneratedNever(); }
             entity.HasMany(e => e.Allocations)
                   .WithOne(a => a.Estimate)
@@ -81,9 +83,9 @@ public class EstimatorDbContext : DbContext
         });
 
         modelBuilder.Entity<PersonaEntity>().HasData(
-            new PersonaEntity { Code = "BidViewer", Name = "Bid Reviewer", Description = "Read-only access: browse estimates and rate card, inspect estimates, cannot save/delete or edit discounts.", CanSave = false, CanDelete = false, CanEditRateCard = false, MaxDiscount = 0m },
-            new PersonaEntity { Code = "DeliveryManager", Name = "Delivery Manager", Description = "Can build, save, and edit allocations up to 10% max discount.", CanSave = true, CanDelete = false, CanEditRateCard = false, MaxDiscount = 10m },
-            new PersonaEntity { Code = "CommercialDirector", Name = "Commercial Director", Description = "Full access: unrestricted discount %, delete saved estimates, and edit day rates on rate card.", CanSave = true, CanDelete = true, CanEditRateCard = true, MaxDiscount = 100m }
+            new PersonaEntity { Code = "BidViewer", Name = "Bid Reviewer", Description = "Read-only access: browse estimates and rate card, inspect estimates, cannot save/delete or edit discounts.", CanSave = false, CanDelete = false, CanEditRateCard = false, CanRePrice = false, MaxDiscount = 0m },
+            new PersonaEntity { Code = "DeliveryManager", Name = "Delivery Manager", Description = "Can build, save, and edit allocations up to 10% max discount.", CanSave = true, CanDelete = false, CanEditRateCard = false, CanRePrice = true, MaxDiscount = 10m },
+            new PersonaEntity { Code = "CommercialDirector", Name = "Commercial Director", Description = "Full access: unrestricted discount %, delete saved estimates, and edit day rates on rate card.", CanSave = true, CanDelete = true, CanEditRateCard = true, CanRePrice = true, MaxDiscount = 100m }
         );
 
         modelBuilder.Entity<RoleRateEntity>(entity =>

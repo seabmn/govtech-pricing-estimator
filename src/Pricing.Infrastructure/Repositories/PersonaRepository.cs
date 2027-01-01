@@ -23,6 +23,7 @@ public class PersonaRepository : IPersonaRepository
                 CanSave = p.CanSave,
                 CanDelete = p.CanDelete,
                 CanEditRateCard = p.CanEditRateCard,
+                CanRePrice = p.CanRePrice,
                 MaxDiscount = p.MaxDiscount
             })
             .ToListAsync(cancellationToken);

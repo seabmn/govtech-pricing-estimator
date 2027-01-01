@@ -7,11 +7,13 @@ public class EstimateService : IEstimateService
 {
     private readonly IEstimateRepository _repository;
     private readonly IAuditRepository _auditRepository;
+    private readonly IRateCardVersionRepository _rateCardVersionRepository;
 
-    public EstimateService(IEstimateRepository repository, IAuditRepository auditRepository)
+    public EstimateService(IEstimateRepository repository, IAuditRepository auditRepository, IRateCardVersionRepository rateCardVersionRepository)
     {
         _repository = repository;
         _auditRepository = auditRepository;
+        _rateCardVersionRepository = rateCardVersionRepository;
     }
 
     public async Task<IEnumerable<AuditEntryDto>> GetAuditEntriesAsync(Guid estimateId, CancellationToken cancellationToken = default)
@@ -231,6 +233,69 @@ public class EstimateService : IEstimateService
         return await _repository.DeleteAsync(id, cancellationToken);
     }
 
+    public async Task<EstimateDto?> RepriceLatestAsync(Guid id, string? activePersona, CancellationToken cancellationToken = default)
+    {
+        var estimate = await _repository.GetByIdAsync(id, cancellationToken);
+        if (estimate == null)
+        {
+            return null;
+        }
+
+        if (estimate.IsLocked)
+        {
+            throw new DomainException("Estimate is locked and cannot be repriced.", 409);
+        }
+
+        var latestVersion = await _rateCardVersionRepository.GetActiveLatestAsync(cancellationToken);
+        if (latestVersion == null)
+        {
+            throw new DomainException("No rate card versions found.", 400);
+        }
+
+        if (estimate.RateCardVersionId == latestVersion.Id)
+        {
+            throw new DomainException("Estimate is already on the latest rate card version.", 409);
+        }
+
+        foreach (var alloc in estimate.Allocations)
+        {
+            if (latestVersion.Rates.TryGetValue(alloc.Role, out var newRate))
+            {
+                alloc.DayRate = newRate;
+            }
+            alloc.TotalCost = alloc.Days * alloc.DayRate;
+        }
+
+        estimate.RateCardVersionId = latestVersion.Id;
+        estimate.RateCardVersionLabel = latestVersion.VersionLabel;
+
+        var domainAllocations = estimate.Allocations.Select(a =>
+            new WorkstreamAllocation(
+                a.Workstream,
+                a.Role,
+                a.Days,
+                a.DayRate
+            )).ToList();
+
+        var breakdown = PricingCalculator.Calculate(
+            domainAllocations,
+            estimate.DiscountPercent,
+            estimate.ContingencyPercent,
+            estimate.VatPercent);
+
+        estimate.Subtotal = breakdown.Subtotal;
+        estimate.DiscountAmount = breakdown.DiscountAmount;
+        estimate.DiscountedSubtotal = breakdown.DiscountedSubtotal;
+        estimate.ContingencyAmount = breakdown.ContingencyAmount;
+        estimate.NetTotal = breakdown.NetTotal;
+        estimate.VatAmount = breakdown.VatAmount;
+        estimate.GrossTotal = breakdown.GrossTotal;
+        estimate.UpdatedAt = DateTime.UtcNow;
+
+        await _repository.UpdateAsync(estimate, cancellationToken);
+        return MapToDto(estimate);
+    }
+
     private static EstimateDto MapToDto(EstimateDataModel model)
     {
         return new EstimateDto
@@ -239,6 +304,7 @@ public class EstimateService : IEstimateService
             Title = model.Title,
             RateCardVersionId = model.RateCardVersionId,
             RateCardVersionLabel = string.IsNullOrWhiteSpace(model.RateCardVersionLabel) ? "v1.0" : model.RateCardVersionLabel,
+            IsLocked = model.IsLocked,
             Subtotal = model.Subtotal,
             DiscountPercent = model.DiscountPercent,
             DiscountAmount = model.DiscountAmount,

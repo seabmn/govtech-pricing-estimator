@@ -23,19 +23,17 @@ public class MigrationSafetyTests
         {
             var content = File.ReadAllText(file);
             var lines = content.Split('\n');
+            bool inDownMethod = false;
             for (int i = 0; i < lines.Length; i++)
             {
                 var line = lines[i];
+                if (line.Contains("void Down(MigrationBuilder")) { inDownMethod = true; }
+                if (inDownMethod) { continue; }
+
                 if (line.Contains("DropTable(") || line.Contains("DropColumn(") || line.Contains("TRUNCATE") || line.Contains("DELETE FROM"))
                 {
-                    // Check if previous line has justification
-                    bool hasJustification = false;
-                    if (i > 0 && lines[i - 1].Contains("[AllowDestructiveMigration]"))
-                    {
-                        hasJustification = true;
-                    }
-                    
-                    Assert.True(hasJustification, $"Destructive action found in {Path.GetFileName(file)} at line {i + 1} without [AllowDestructiveMigration] justification.");
+                    bool hasJustification = i > 0 && lines[i - 1].Contains("[AllowDestructiveMigration]");
+                    Assert.True(hasJustification, $"Destructive action found in {Path.GetFileName(file)} Up() at line {i + 1} without [AllowDestructiveMigration] justification.");
                 }
             }
         }

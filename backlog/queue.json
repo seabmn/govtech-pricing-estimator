@@ -228,9 +228,9 @@
       "baseBranch": "epic/AB-1054-raci",
       "type": "fullstack",
       "retries": 0,
-      "claimedAtUtc": "2026-12-31T22:21:11.3120642Z",
       "lastModel": "google/gemini-3.1-flash-lite",
-      "lastReason": "requeued_after_fail_closed_gate_fix"
+      "claimedAtUtc": "2027-01-01T10:45:05.7632051Z",
+      "lastReason": "session_resume"
     },
     {
       "id": "AB-1054B",
@@ -253,16 +253,18 @@
     {
       "id": "AB-1054C",
       "priority": 7,
-      "status": "idea",
+      "status": "draft",
       "branch": "feat/AB-1054C-raci-auditor",
       "spec": "backlog/ideas/AB-1054C-raci-governance-auditor.md",
       "port": 5056,
       "needsAiReview": true,
       "retries": 0,
-      "lastReason": "",
       "blockedBy": [],
       "baseBranch": "epic/AB-1054-raci",
-      "type": "fullstack"
+      "type": "fullstack",
+      "claimedAtUtc": "2027-01-01T11:36:03.5489984Z",
+      "lastModel": "google/gemini-3.1-flash-lite",
+      "lastReason": "spec_critic_passed"
     },
     {
       "id": "AB-1054D",
@@ -449,7 +451,8 @@
       "blockedBy": [
         "AB-1052B"
       ],
-      "lastReason": "split_backend_slice"
+      "claimedAtUtc": "2027-01-01T11:10:53.5608365Z",
+      "lastReason": "session_resume"
     },
     {
       "id": "AB-1053B",

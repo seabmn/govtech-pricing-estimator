@@ -1,48 +1,46 @@
 # Automated Handoff & Diagnostic Snapshot - AB-1052B
-- **Timestamp (UTC):** 2027-01-01T08:27:52.1803555Z
-- **Queue Status:** pending
-- **Reason / Gate Failure:** gate_retry
+- **Timestamp (UTC):** 2027-01-01T08:38:46.0661595Z
+- **Queue Status:** ESCALATED
+- **Reason / Gate Failure:** epic_merge_conflict
 
 ## Working Tree Status (git status -s)
 ```text
-?? specs/reviews/AB-1052B-ai-review.md
+M specs/reviews/AB-1052B-ai-review.md
 ```
 
 ## Last 35 Lines of Execution Log
 ```text
-===================================================================
---- E:\dev\worktrees\AB-1052B\src\client\e2e\ab-1052b-walkthrough.spec.ts
-+++ E:\dev\worktrees\AB-1052B\src\client\e2e\ab-1052b-walkthrough.spec.ts
-@@ -1,8 +1,9 @@
- import { test, expect } from '@playwright/test';
- import { runDualViewportWalkthrough, moveAndClick, moveAndFill, moveAndSelect, showCaption } from './walkthrough-helper';
- 
- test('AB-1052B Margin Sandbox UI Walkthrough', async ({ page }) => {
-+  test.setTimeout(120000);
-   await runDualViewportWalkthrough(page, async (vpLabel) => {
-     // 1. CommercialDirector allocates roles and sees gross margin
-     await showCaption(page, 'Scenario 1: CommercialDirector checks Margin Sandbox');
-     // Click the button inside the role card for 'Senior Dev'
-
-[0m
-[0m$ [0mnpm --prefix src/client run test:e2e -- e2e/ab-1052b-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos
-> client@0.0.0 test:e2e
-> playwright test e2e/ab-1052b-walkthrough.spec.ts --project=feature-walkthrough --output=../../specs/reviews/videos
-
-
 Running 1 test using 1 worker
 
-  Ã¢Å“â€œ  1 [feature-walkthrough] Ã¢â‚¬Âº e2e\ab-1052b-walkthrough.spec.ts:4:1 Ã¢â‚¬Âº AB-1052B Margin Sandbox UI Walkthrough (43.7s)
+  Ã¢Å“â€œ  1 [feature-walkthrough] Ã¢â‚¬Âº e2e\ab-1052b-walkthrough.spec.ts:12:1 Ã¢â‚¬Âº AB-1052B Margin Sandbox UI Walkthrough (1.1m)
 
-  1 passed (52.3s)
+  1 passed (1.2m)
 [0m
-[0mÃ¢â€ Â [0mWrite specs/reviews/AB-1052B-review-pack.md
-Wrote file successfully.
-[0m
-[0m# [0mTodos
-[Ã¢Å“â€œ] Implement Margin Sandbox UI in `src/client/src/app/builder/`
-[Ã¢Å“â€œ] Write `src/client/e2e/ab-1052b-walkthrough.spec.ts`
-[Ã¢Å“â€œ] Run tests and capture walkthrough video
-[Ã¢Å“â€œ] Create review pack `specs/reviews/AB-1052B-review-pack.md`
+[0m$ [0mgit status
+On branch feat/AB-1052B-margin-ui
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   specs/reviews/AB-1052B-review-pack.md
+	modified:   specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-1.webm
+	modified:   specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-2.webm
+	modified:   specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video.webm
+	modified:   src/client/e2e/ab-1052b-walkthrough.spec.ts
+	modified:   src/client/src/app/pricing-state.service.ts
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	specs/reviews/AB-1052B-ai-review.md
+	specs/reviews/AB-1052B-handoff.md
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-10.webm
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-3.webm
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-4.webm
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-5.webm
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-6.webm
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-7.webm
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-8.webm
+	specs/reviews/videos/ab-1052b-walkthrough-AB-1052B-Margin-Sandbox-UI-Walkthrough-feature-walkthrough/video-9.webm
+
+no changes added to commit (use "git add" and/or "git commit -a")
 [0m
 ```

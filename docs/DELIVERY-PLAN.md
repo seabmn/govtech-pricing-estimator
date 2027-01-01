@@ -45,3 +45,12 @@
    - At daemon startup, verify `master` is checked out, prune leftover `E:\dev\worktrees\<ID>` folders whose `queue.json` status is `merged`, and call `cleanup-merged.ps1`.
    - Before spawning `opencode run` on any worktree `$wt`, copy `.opencode/agents/*.md`, `.opencode/standards/*.md`, and `tests/Pricing.Tests/MigrationSafetyTests.cs` from `master` into `$wt` so resumed worktrees always find `backend-builder` / `frontend-builder` and latest migration gates.
 2. **Zero-Fragile-Patching Rule:** Never apply multi-line string-replace PowerShell scripts blind; always inspect exact target lines first and use single-quoted `@' ... '@` here-strings to avoid `$` expansion or UTF-8 mangling.
+
+## 6. Hierarchical Cascading Sync & Interim Artifact Hygiene (Queued Harness Upgrades)
+1. **Hierarchical Cascading Sync (`master -> epic/* -> feat/*`):**
+   - `master` remains a strictly green trunk (passing `dotnet build --warnaserror`, `dotnet test`, `npm run lint`, `npm run build`, and `harness.tests.ps1`).
+   - Before claiming or resuming any story slice (including rework retries), `run-daemon.ps1` deterministically merges `master -> epic/*` first, then `epic/* -> feat/*` (`$wt`), escalating immediately if a conflict occurs before spending LLM tokens.
+   - Immediately after an `epic/*` auto-merge succeeds, `run-daemon.ps1` switches back to `master` so `backlog/queue.json` is always committed on `master` and never drifts onto an epic branch.
+2. **Un-Ignored Interim Visual Evidence (`specs/reviews/frames/`):**
+   - Remove `specs/reviews/frames/` from `.gitignore` so OpenCode's `Glob` and `Read` tools can inspect extracted `2.5s` PNG frames reliably on `feat/*` and `epic/*` branches during `review-gate` audits.
+   - Clean up transient `specs/reviews/frames/*` inside `merge-epic.ps1` right before merging the completed epic into `master` so `master` stays lightweight.

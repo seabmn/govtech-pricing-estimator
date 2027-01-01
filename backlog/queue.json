@@ -226,7 +226,7 @@
             "needsAiReview": true,
             "blockedBy": [],
             "baseBranch": "epic/AB-1054-raci",
-            "type": "fullstack",
+            "type": "frontend",
             "claimedAtUtc": "2027-01-01T16:50:48.4248490Z",
             "lastModel": "google/gemini-3.1-flash-lite",
             "retries": 1,

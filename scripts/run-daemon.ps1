@@ -483,7 +483,7 @@ while ($storiesProcessed -lt $storyLimit) {
     if (-not $model) {
         $waitSec = Get-SecondsUntilPacificMidnight
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Daily free quota reached ($($policy.dailyCapPerModel)/model). Sleeping ${waitSec}s until 00:00 PT (08:00 UK)..." -ForegroundColor Yellow
-        Start-Sleep -Seconds ([Math]::Min($waitSec, 900)); $initModel = Get-AvailableModel -Config (Get-Content $queuePath -Raw | ConvertFrom-Json) -Policy $policy; if ($initModel) { Test-ProviderPreflight -Model $initModel }
+        $sleepEnd = (Get-Date).AddSeconds([Math]::Min($waitSec, 900)); while ((Get-Date) -lt $sleepEnd) { if (Test-StopRequested) { exit 0 }; Start-Sleep -Seconds 2 }; $initModel = Get-AvailableModel -Config (Get-Content $queuePath -Raw | ConvertFrom-Json) -Policy $policy; if ($initModel) { Test-ProviderPreflight -Model $initModel }
         continue
     }
 

@@ -452,7 +452,7 @@ function Invoke-OpenCodeSupervised {
             if (Test-Path $OutLog) { $tLines = @(Get-Content $OutLog -Tail 12); $tLines | Select-Object -Last 5 | ForEach-Object { Write-Host $_ }; $toolLines = @($tLines | Where-Object { $_ -match "^(\u2192|\u2731|Read |Glob )" }); if ($toolLines.Count -ge 6 -and (@($toolLines | Select-Object -Unique).Count -eq 1)) { Write-Host "[LOOP BREAKER] Identical tool call repeated 6x -> aborting immediately!" -ForegroundColor Red; $status = "loop_detected"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break } }
             $lastLen = $curLen; $lastActivity = Get-Date
         } elseif (((Get-Date) - $lastActivity).TotalSeconds -ge 30 -and (((Get-Date) - $lastActivity).TotalSeconds % 30) -lt 2) {
-            Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [heartbeat] child running ($([int]((Get-Date) - $start).TotalSeconds)s elapsed)..." -ForegroundColor DarkGray
+            $curTailHb = if (Test-Path $OutLog) { (Get-Content $OutLog -Tail 25 | Out-String) } else { "" }; $msHb = ([regex]::Matches($curTailHb, "Build succeeded|Passed!\s+- Failed:\s+0|Application bundle generation complete|1 passed")).Count; $maxSecHb = [Math]::Min(45, $MaxMinutes + ($msHb * 8)) * 60; $idSecHb = [int]((Get-Date) - $lastActivity).TotalSeconds; Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [heartbeat] child running ($([int]((Get-Date) - $start).TotalSeconds)s / ${maxSecHb}s max, ${idSecHb}s idle / ${IdleSeconds}s)..." -ForegroundColor DarkGray
         }
         $curTail = if (Test-Path $OutLog) { (Get-Content $OutLog -Tail 25 | Out-String) } else { "" }
         $milestones = ([regex]::Matches($curTail, "Build succeeded|Passed!\s+- Failed:\s+0|Application bundle generation complete|1 passed")).Count

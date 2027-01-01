@@ -454,7 +454,10 @@ function Invoke-OpenCodeSupervised {
         } elseif (((Get-Date) - $lastActivity).TotalSeconds -ge 30 -and (((Get-Date) - $lastActivity).TotalSeconds % 30) -lt 2) {
             Write-Host "[$(Get-Date -Format 'HH:mm:ss')] [heartbeat] child running ($([int]((Get-Date) - $start).TotalSeconds)s elapsed)..." -ForegroundColor DarkGray
         }
-        if (((Get-Date) - $start).TotalMinutes -ge $MaxMinutes) { $status = "story_timeout"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
+        $curTail = if (Test-Path $OutLog) { (Get-Content $OutLog -Tail 25 | Out-String) } else { "" }
+        $milestones = ([regex]::Matches($curTail, "Build succeeded|Passed!\s+- Failed:\s+0|Application bundle generation complete|1 passed")).Count
+        $effectiveMaxMin = [Math]::Min(45, $MaxMinutes + ($milestones * 8))
+        if (((Get-Date) - $start).TotalMinutes -ge $effectiveMaxMin) { $status = "story_timeout"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
         if (((Get-Date) - $lastActivity).TotalSeconds -ge $IdleSeconds) { $status = "idle_stall"; taskkill /PID $proc.Id /T /F 2>$null | Out-Null; break }
     }
     Start-Sleep -Milliseconds 300; if (Test-Path $errLog) { Get-Content $errLog | Out-File $OutLog -Append -Encoding UTF8; Remove-Item $errLog -Force -ErrorAction SilentlyContinue }
